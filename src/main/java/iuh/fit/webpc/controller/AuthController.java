@@ -29,14 +29,14 @@ public class AuthController {
         if(!result.hasErrors())try{accounts.register(form);redirect.addFlashAttribute("success","Đăng ký thành công. Bạn có thể đăng nhập ngay.");return "redirect:/login";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}catch(DataIntegrityViolationException e){model.addAttribute("error","Tên đăng nhập hoặc email đã được sử dụng.");}
         fieldErrors(result,model);return "auth/register";
     }
-    @GetMapping("/account/profile")public String profile(Authentication auth,Model model){UserAccount u=accounts.require(auth);ProfileForm f=new ProfileForm();f.fullName=u.fullName;f.email=u.email;f.phone=u.phone;f.address=u.address;f.birthDate=u.birthDate;model.addAttribute("form",f);return "account/profile";}
+    @GetMapping("/account/profile")public String profile(Authentication auth,Model model){UserAccount u=accounts.require(auth);ProfileForm f=new ProfileForm();f.fullName=u.getFullName();f.email=u.getEmail();f.phone=u.getPhone();f.address=u.getAddress();f.birthDate=u.getBirthDate();model.addAttribute("form",f);return "account/profile";}
     @PostMapping("/account/profile")public String profile(@Valid @ModelAttribute("form")ProfileForm form,BindingResult result,Authentication auth,Model model,RedirectAttributes redirect){
-        if(!result.hasErrors())try{accounts.updateProfile(accounts.require(auth).id,form);redirect.addFlashAttribute("success","Đã cập nhật hồ sơ.");return "redirect:/account/profile";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}catch(DataIntegrityViolationException e){model.addAttribute("error","Email đã được sử dụng.");}
+        if(!result.hasErrors())try{accounts.updateProfile(accounts.require(auth).getId(),form);redirect.addFlashAttribute("success","Đã cập nhật hồ sơ.");return "redirect:/account/profile";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}catch(DataIntegrityViolationException e){model.addAttribute("error","Email đã được sử dụng.");}
         fieldErrors(result,model);return "account/profile";
     }
     @GetMapping("/account/password")public String password(Model model){model.addAttribute("form",new PasswordForm());return "account/password";}
     @PostMapping("/account/password")public String password(@Valid @ModelAttribute("form")PasswordForm form,BindingResult result,Authentication auth,HttpServletRequest request,HttpServletResponse response,Model model){
-        if(!result.hasErrors())try{accounts.changePassword(accounts.require(auth).id,form);new SecurityContextLogoutHandler().logout(request,response,auth);return "redirect:/login?changed";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}
+        if(!result.hasErrors())try{accounts.changePassword(accounts.require(auth).getId(),form);new SecurityContextLogoutHandler().logout(request,response,auth);return "redirect:/login?changed";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}
         fieldErrors(result,model);return "account/password";
     }
     @GetMapping("/forgot-password")public String forgot(Model model){model.addAttribute("form",new ForgotForm());return "auth/forgot";}
