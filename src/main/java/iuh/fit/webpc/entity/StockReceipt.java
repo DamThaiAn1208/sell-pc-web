@@ -1,6 +1,9 @@
 package iuh.fit.webpc.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -8,56 +11,47 @@ import java.util.List;
 
 @Entity
 @Table(name = "stock_receipts", uniqueConstraints = {@UniqueConstraint(name = "uk_receipt_code", columnNames = "code"), @UniqueConstraint(name = "uk_receipt_request", columnNames = "request_key")})
+@Getter
+@Setter
+@NoArgsConstructor
 public class StockReceipt {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+    private Long id;
 
     @Column(length = 64, nullable = false)
-    public String code;
+    private String code;
 
     @Column(length = 64, nullable = false)
-    public String requestKey;
+    private String requestKey;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "supplier_id", nullable = false)
-    public Supplier supplier;
+    private Supplier supplier;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "created_by_id", nullable = false)
-    public UserAccount createdBy;
+    private UserAccount createdBy;
 
     @Column(nullable = false)
-    public LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(nullable = true)
-    public LocalDateTime confirmedAt;
+    private LocalDateTime confirmedAt;
 
     @Column(nullable = false)
-    public boolean confirmed = false;
+    private boolean confirmed = false;
 
     @Column(nullable = false, precision = 19, scale = 2)
-    public BigDecimal total = BigDecimal.ZERO;
+    private BigDecimal total = BigDecimal.ZERO;
 
     @Version
     @Column(nullable = false)
-    public Long version;
+    private Long version;
 
     @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
-    public List<StockReceiptItem> items = new ArrayList<>();
+    private List<StockReceiptItem> items = new ArrayList<>();
 
-    public Long getId() { return id; }
-    public String getCode() { return code; }
-    public String getRequestKey() { return requestKey; }
-    public Supplier getSupplier() { return supplier; }
-    public UserAccount getCreatedBy() { return createdBy; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getConfirmedAt() { return confirmedAt; }
-    public boolean getConfirmed() { return confirmed; }
-    public boolean isConfirmed() { return confirmed; }
-    public BigDecimal getTotal() { return total; }
-    public Long getVersion() { return version; }
-    public List<StockReceiptItem> getItems() { return items; }
 }
 
