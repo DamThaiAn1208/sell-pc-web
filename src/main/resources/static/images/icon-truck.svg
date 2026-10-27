@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon &#194;&#183; truck" clip-path="url(#clip0_0_15)">
+<path id="Vector" d="M11.6667 6.66667V2.5H0.833333V14.1667H11.6667M11.6667 6.66667V14.1667M11.6667 6.66667H15L18.3333 10V14.1667H11.6667" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A7B3C8"/>
+<path id="Vector_2" d="M6.66667 15C6.66667 16.3807 5.54738 17.5 4.16667 17.5C2.78595 17.5 1.66667 16.3807 1.66667 15C1.66667 13.6193 2.78595 12.5 4.16667 12.5C5.54738 12.5 6.66667 13.6193 6.66667 15Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A7B3C8"/>
+<path id="Vector_3" d="M17.5 15C17.5 16.3807 16.3807 17.5 15 17.5C13.6193 17.5 12.5 16.3807 12.5 15C12.5 13.6193 13.6193 12.5 15 12.5C16.3807 12.5 17.5 13.6193 17.5 15Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A7B3C8"/>
+</g>
+<defs>
+<clipPath id="clip0_0_15">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>
