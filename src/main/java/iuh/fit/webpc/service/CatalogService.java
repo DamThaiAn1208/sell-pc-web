@@ -17,16 +17,16 @@ public class CatalogService {
     private final ProductRepository products;private final CategoryRepository categories;
     public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
     public List<Category> categories(){return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();}
-    private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.active || !seen.add(c.id))return false;c=c.parent;}return true;}
-    public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.category)).limit(4).toList();}
-    public List<String> brands(){return products.findByActiveTrueOrderByIdAsc().stream().map(p->p.brand).filter(Objects::nonNull).filter(s->!s.isBlank()).distinct().sorted().toList();}
-    public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.active || !visible(p.category))throw new NotFoundException();return p;}
-    public List<Product> related(Product product){return search(null,product.category.id,null,null,null,null,null,null,"newest",0).stream().filter(p->!p.id.equals(product.id)).limit(3).toList();}
+    private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
+    public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.getCategory())).limit(4).toList();}
+    public List<String> brands(){return products.findByActiveTrueOrderByIdAsc().stream().map(p->p.getBrand()).filter(Objects::nonNull).filter(s->!s.isBlank()).distinct().sorted().toList();}
+    public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
+    public List<Product> related(Product product){return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();}
     public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
         if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         List<Category> visible=categories();Set<Long> ids=new HashSet<>();
-        for(Category c:visible){if(categoryId==null){ids.add(c.id);continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.id.equals(categoryId)){ids.add(c.id);break;}ancestor=ancestor.parent;}}
+        for(Category c:visible){if(categoryId==null){ids.add(c.getId());continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}}
         Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
         Specification<Product> filter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));

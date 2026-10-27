@@ -36,19 +36,19 @@ public class CartService {
     @Transactional(readOnly=true)
     public int count(Authentication auth,HttpSession session){
         UserAccount account=accountService.current(auth);
-        return account==null?guest(session).values().stream().mapToInt(Integer::intValue).sum():items.findByAccountId(account.id).stream().mapToInt(i->i.quantity).sum();
+        return account==null?guest(session).values().stream().mapToInt(Integer::intValue).sum():items.findByAccountId(account.getId()).stream().mapToInt(i->i.getQuantity()).sum();
     }
     @Transactional(readOnly=true)
     public CartView view(Authentication auth,HttpSession session){
         UserAccount account=accountService.current(auth);List<CartLine> lines=new ArrayList<>();List<String> alerts=new ArrayList<>();
         if(account==null){guest(session).forEach((id,q)->products.findById(id).ifPresentOrElse(p->line(lines,alerts,p,q),()->alerts.add("Một sản phẩm không còn tồn tại.")));}
-        else for(CartItem item:items.findByAccountId(account.id))line(lines,alerts,item.product,item.quantity);
+        else for(CartItem item:items.findByAccountId(account.getId()))line(lines,alerts,item.getProduct(),item.getQuantity());
         return new CartView(lines,lines.stream().map(CartLine::lineTotal).reduce(BigDecimal.ZERO,BigDecimal::add),lines.stream().mapToInt(CartLine::quantity).sum(),alerts);
     }
     private void line(List<CartLine> lines,List<String> alerts,Product p,int requested){
-        if(!p.active || p.stock<=0){alerts.add(p.name+" đã hết hàng hoặc ngừng kinh doanh. Vui lòng xóa khỏi giỏ trước khi đặt hàng.");lines.add(new CartLine(p,requested,p.price.multiply(BigDecimal.valueOf(requested))));return;}
-        if(requested>p.stock)alerts.add(p.name+" chỉ còn "+p.stock+" sản phẩm. Vui lòng cập nhật số lượng.");
-        lines.add(new CartLine(p,requested,p.price.multiply(BigDecimal.valueOf(requested))));
+        if(!p.isActive() || p.getStock()<=0){alerts.add(p.getName()+" đã hết hàng hoặc ngừng kinh doanh. Vui lòng xóa khỏi giỏ trước khi đặt hàng.");lines.add(new CartLine(p,requested,p.getPrice().multiply(BigDecimal.valueOf(requested))));return;}
+        if(requested>p.getStock())alerts.add(p.getName()+" chỉ còn "+p.getStock()+" sản phẩm. Vui lòng cập nhật số lượng.");
+        lines.add(new CartLine(p,requested,p.getPrice().multiply(BigDecimal.valueOf(requested))));
     }
     @Transactional
     public void add(Authentication auth,HttpSession session,Long productId,int quantity){change(auth,session,productId,quantity,true);}
@@ -59,16 +59,16 @@ public class CartService {
         UserAccount u=accountService.current(auth);
         if(u!=null)u=lockAccount(u);
         Product p=products.findById(productId).orElseThrow(NotFoundException::new);
-        if(!p.active || p.stock<=0)throw new BusinessException("Sản phẩm đã hết hàng hoặc ngừng kinh doanh.");
+        if(!p.isActive() || p.getStock()<=0)throw new BusinessException("Sản phẩm đã hết hàng hoặc ngừng kinh doanh.");
         if(u==null){synchronized(session){Map<Long,Integer> cart=guest(session);int newQty=quantity+(add?cart.getOrDefault(productId,0):0);checkStock(p,newQty);cart.put(productId,newQty);session.setAttribute(GUEST_CART,cart);}}
-        else {CartItem item=items.findByAccountIdAndProductId(u.id,productId).orElseGet(CartItem::new);if(item.id!=null)em.refresh(item,LockModeType.PESSIMISTIC_WRITE);int newQty=quantity+(add && item.id!=null?item.quantity:0);checkStock(p,newQty);item.account=u;item.product=p;item.quantity=newQty;items.save(item);}
+        else {CartItem item=items.findByAccountIdAndProductId(u.getId(),productId).orElseGet(CartItem::new);if(item.getId()!=null)em.refresh(item,LockModeType.PESSIMISTIC_WRITE);int newQty=quantity+(add && item.getId()!=null?item.getQuantity():0);checkStock(p,newQty);item.setAccount(u);item.setProduct(p);item.setQuantity(newQty);items.save(item);}
     }
-    private void checkStock(Product p,int quantity){if(quantity>p.stock)throw new BusinessException(p.name+" chỉ còn "+p.stock+" sản phẩm.");}
+    private void checkStock(Product p,int quantity){if(quantity>p.getStock())throw new BusinessException(p.getName()+" chỉ còn "+p.getStock()+" sản phẩm.");}
     @Transactional
     public void remove(Authentication auth,HttpSession session,Long productId){
         UserAccount u=accountService.current(auth);
         if(u==null){synchronized(session){Map<Long,Integer> cart=guest(session);cart.remove(productId);session.setAttribute(GUEST_CART,cart);}}
-        else {lockAccount(u);items.findByAccountIdAndProductId(u.id,productId).ifPresent(items::delete);}
+        else {lockAccount(u);items.findByAccountIdAndProductId(u.getId(),productId).ifPresent(items::delete);}
     }
     @Transactional
     public List<String> mergeGuest(UserAccount account,HttpSession session){
@@ -81,14 +81,14 @@ public class CartService {
         UserAccount u=lockAccount(account);
         for(var entry:guest.entrySet()){
             Product p=products.findById(entry.getKey()).orElse(null);
-            if(p==null || !p.active || p.stock<=0){alerts.add("Một sản phẩm trong giỏ khách không còn bán.");continue;}
-            CartItem item=items.findByAccountIdAndProductId(u.id,p.id).orElseGet(CartItem::new);
-            if(item.id!=null)em.refresh(item,LockModeType.PESSIMISTIC_WRITE);
-            int combined=(item.id==null?0:item.quantity)+Math.max(0,entry.getValue()), accepted=Math.min(combined,p.stock);
-            if(accepted<combined)alerts.add("Giỏ hàng "+p.name+" đã được điều chỉnh còn "+accepted+" theo tồn kho.");
-            item.account=u;item.product=p;item.quantity=accepted;items.save(item);
+            if(p==null || !p.isActive() || p.getStock()<=0){alerts.add("Một sản phẩm trong giỏ khách không còn bán.");continue;}
+            CartItem item=items.findByAccountIdAndProductId(u.getId(),p.getId()).orElseGet(CartItem::new);
+            if(item.getId()!=null)em.refresh(item,LockModeType.PESSIMISTIC_WRITE);
+            int combined=(item.getId()==null?0:item.getQuantity())+Math.max(0,entry.getValue()), accepted=Math.min(combined,p.getStock());
+            if(accepted<combined)alerts.add("Giỏ hàng "+p.getName()+" đã được điều chỉnh còn "+accepted+" theo tồn kho.");
+            item.setAccount(u);item.setProduct(p);item.setQuantity(accepted);items.save(item);
         }
         return alerts;
     }
-    private UserAccount lockAccount(UserAccount account){UserAccount fresh=accounts.lockById(account.id).orElseThrow(NotFoundException::new);em.refresh(fresh,LockModeType.PESSIMISTIC_WRITE);if(!fresh.enabled)throw new BusinessException("Tài khoản đã bị khóa.");return fresh;}
+    private UserAccount lockAccount(UserAccount account){UserAccount fresh=accounts.lockById(account.getId()).orElseThrow(NotFoundException::new);em.refresh(fresh,LockModeType.PESSIMISTIC_WRITE);if(!fresh.isEnabled())throw new BusinessException("Tài khoản đã bị khóa.");return fresh;}
 }

@@ -30,7 +30,7 @@ public class AccountService {
     }
     public UserAccount require(Authentication authentication){
         UserAccount u=current(authentication);
-        if(u==null || !u.enabled)throw new AccessDeniedException("Vui lòng đăng nhập.");
+        if(u==null || !u.isEnabled())throw new AccessDeniedException("Vui lòng đăng nhập.");
         return u;
     }
     @Transactional
@@ -39,26 +39,26 @@ public class AccountService {
         String username=f.username.trim(), email=f.email.trim().toLowerCase(Locale.ROOT);
         if(accounts.existsByUsernameIgnoreCase(username))throw new BusinessException("Tên đăng nhập đã được sử dụng.");
         if(accounts.existsByEmailIgnoreCase(email))throw new BusinessException("Email đã được sử dụng.");
-        UserAccount u=new UserAccount();u.username=username;u.email=email;u.fullName=f.fullName.trim();u.phone=clean(f.phone);
-        u.passwordHash=passwords.encode(f.password);u.role=Role.CUSTOMER;u.enabled=true;u.createdAt=LocalDateTime.now(clock);
+        UserAccount u=new UserAccount();u.setUsername(username);u.setEmail(email);u.setFullName(f.fullName.trim());u.setPhone(clean(f.phone));
+        u.setPasswordHash(passwords.encode(f.password));u.setRole(Role.CUSTOMER);u.setEnabled(true);u.setCreatedAt(LocalDateTime.now(clock));
         return accounts.saveAndFlush(u);
     }
     @Transactional
     public void updateProfile(Long id,ProfileForm f){
         UserAccount u=accounts.lockById(id).orElseThrow(NotFoundException::new);
-        em.refresh(u,LockModeType.PESSIMISTIC_WRITE);if(!u.enabled)throw new AccessDeniedException("Tài khoản đã bị khóa.");
+        em.refresh(u,LockModeType.PESSIMISTIC_WRITE);if(!u.isEnabled())throw new AccessDeniedException("Tài khoản đã bị khóa.");
         String email=f.email.trim().toLowerCase(Locale.ROOT);
-        accounts.findByEmailIgnoreCase(email).filter(other->!other.id.equals(id)).ifPresent(other->{throw new BusinessException("Email đã được sử dụng.");});
-        u.fullName=f.fullName.trim();u.email=email;u.phone=clean(f.phone);u.address=clean(f.address);u.birthDate=f.birthDate;
+        accounts.findByEmailIgnoreCase(email).filter(other->!other.getId().equals(id)).ifPresent(other->{throw new BusinessException("Email đã được sử dụng.");});
+        u.setFullName(f.fullName.trim());u.setEmail(email);u.setPhone(clean(f.phone));u.setAddress(clean(f.address));u.setBirthDate(f.birthDate);
     }
     @Transactional
     public void changePassword(Long id,PasswordForm f){
         UserAccount u=accounts.lockById(id).orElseThrow(NotFoundException::new);
-        em.refresh(u,LockModeType.PESSIMISTIC_WRITE);if(!u.enabled)throw new AccessDeniedException("Tài khoản đã bị khóa.");
-        if(!passwords.matches(f.currentPassword,u.passwordHash))throw new BusinessException("Mật khẩu hiện tại không đúng.");
+        em.refresh(u,LockModeType.PESSIMISTIC_WRITE);if(!u.isEnabled())throw new AccessDeniedException("Tài khoản đã bị khóa.");
+        if(!passwords.matches(f.currentPassword,u.getPasswordHash()))throw new BusinessException("Mật khẩu hiện tại không đúng.");
         validatePassword(f.newPassword,f.confirmPassword);
-        if(passwords.matches(f.newPassword,u.passwordHash))throw new BusinessException("Mật khẩu mới phải khác mật khẩu hiện tại.");
-        u.passwordHash=passwords.encode(f.newPassword);
+        if(passwords.matches(f.newPassword,u.getPasswordHash()))throw new BusinessException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+        u.setPasswordHash(passwords.encode(f.newPassword));
     }
     public static void validatePassword(String password,String confirm){
         if(password==null || password.length()<8 || password.getBytes(StandardCharsets.UTF_8).length>72)

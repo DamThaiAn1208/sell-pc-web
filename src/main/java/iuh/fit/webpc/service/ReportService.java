@@ -49,9 +49,9 @@ public class ReportService {
         if (ChronoUnit.DAYS.between(actualFrom, actualTo) > 3660)
             throw new BusinessException("Khoảng báo cáo tối đa là 10 năm.");
         List<CustomerOrder> completed = orders.findAll().stream()
-                .filter(o -> o.status == OrderStatus.COMPLETED && o.completedAt != null)
-                .filter(o -> !o.completedAt.toLocalDate().isBefore(actualFrom) && !o.completedAt.toLocalDate().isAfter(actualTo))
-                .sorted(Comparator.comparing(o -> o.completedAt)).toList();
+                .filter(o -> o.getStatus() == OrderStatus.COMPLETED && o.getCompletedAt() != null)
+                .filter(o -> !o.getCompletedAt().toLocalDate().isBefore(actualFrom) && !o.getCompletedAt().toLocalDate().isAfter(actualTo))
+                .sorted(Comparator.comparing(o -> o.getCompletedAt())).toList();
         Map<String, Accumulator> buckets = new TreeMap<>();
         // Include zero periods so the chart accurately reflects days without revenue.
         if (actualGroup.equals("day")) {
@@ -63,24 +63,24 @@ public class ReportService {
         }
         for (CustomerOrder order : completed) {
             if (actualGroup.equals("category")) {
-                for (OrderItem item : order.items) {
-                    String label = item.product != null && item.product.category != null ? item.product.category.name : "Chưa phân loại";
+                for (OrderItem item : order.getItems()) {
+                    String label = item.getProduct() != null && item.getProduct().getCategory() != null ? item.getProduct().getCategory().getName() : "Chưa phân loại";
                     Accumulator a = buckets.computeIfAbsent(label, Accumulator::new);
-                    a.revenue = a.revenue.add(item.lineTotal); a.units += item.quantity; a.orderIds.add(order.id);
+                    a.revenue = a.revenue.add(item.getLineTotal()); a.units += item.getQuantity(); a.orderIds.add(order.getId());
                 }
             } else {
-                LocalDate date = order.completedAt.toLocalDate();
+                LocalDate date = order.getCompletedAt().toLocalDate();
                 String key = actualGroup.equals("month") ? date.toString().substring(0, 7) : date.toString();
                 Accumulator a = buckets.get(key);
-                a.revenue = a.revenue.add(order.total);
-                a.units += order.items.stream().mapToLong(item -> item.quantity).sum();
-                a.orderIds.add(order.id);
+                a.revenue = a.revenue.add(order.getTotal());
+                a.units += order.getItems().stream().mapToLong(item -> item.getQuantity()).sum();
+                a.orderIds.add(order.getId());
             }
         }
         List<ReportRow> rows = buckets.values().stream()
                 .map(a -> new ReportRow(a.label, a.revenue, a.orderIds.size(), a.units)).toList();
-        BigDecimal totalRevenue = completed.stream().map(o -> o.total).reduce(BigDecimal.ZERO, BigDecimal::add);
-        long totalUnits = completed.stream().flatMap(o -> o.items.stream()).mapToLong(i -> i.quantity).sum();
+        BigDecimal totalRevenue = completed.stream().map(o -> o.getTotal()).reduce(BigDecimal.ZERO, BigDecimal::add);
+        long totalUnits = completed.stream().flatMap(o -> o.getItems().stream()).mapToLong(i -> i.getQuantity()).sum();
         BigDecimal maxRevenue = rows.stream().map(ReportRow::getRevenue).max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
         return new ReportResult(actualGroup, actualFrom, actualTo, rows, totalRevenue, completed.size(), totalUnits, maxRevenue);
     }
