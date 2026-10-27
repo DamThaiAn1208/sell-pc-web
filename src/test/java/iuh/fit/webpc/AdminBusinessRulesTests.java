@@ -40,24 +40,24 @@ class AdminBusinessRulesTests {
     private Fixture fixture() {
         return tx(() -> {
             String suffix = UUID.randomUUID().toString().substring(0, 8);
-            UserAccount account = new UserAccount(); account.username = "admin-" + suffix;
-            account.email = suffix + "@pcspace.test"; account.passwordHash = "not-used-in-this-test";
-            account.fullName = "Quản trị kiểm thử"; account.enabled = true; account.role = Role.ADMIN;
+            UserAccount account = new UserAccount(); account.setUsername("admin-" + suffix);
+            account.setEmail(suffix + "@pcspace.test"); account.setPasswordHash("not-used-in-this-test");
+            account.setFullName("Quản trị kiểm thử"); account.setEnabled(true); account.setRole(Role.ADMIN);
             em.persist(account);
-            Category category = new Category(); category.name = "Loại " + suffix; category.active = true; em.persist(category);
-            Product product = new Product(); product.code = "TEST-" + suffix; product.name = "PC kiểm thử";
-            product.category = category; product.price = new BigDecimal("100.00"); product.stock = 10;
-            product.imageUrl = "/images/product-pc.svg"; em.persist(product);
+            Category category = new Category(); category.setName("Loại " + suffix); category.setActive(true); em.persist(category);
+            Product product = new Product(); product.setCode("TEST-" + suffix); product.setName("PC kiểm thử");
+            product.setCategory(category); product.setPrice(new BigDecimal("100.00")); product.setStock(10);
+            product.setImageUrl("/images/product-pc.svg"); em.persist(product);
             iuh.fit.webpc.entity.Supplier supplier = new iuh.fit.webpc.entity.Supplier();
-            supplier.name = "Nhà cung cấp " + suffix; supplier.active = true; em.persist(supplier);
+            supplier.setName("Nhà cung cấp " + suffix); supplier.setActive(true); em.persist(supplier);
             em.flush();
             return new Fixture(account, category, product, supplier);
         });
     }
 
     private ReceiptForm receiptForm(Fixture f, int quantity) {
-        ReceiptForm command = new ReceiptForm(); command.requestKey = UUID.randomUUID().toString(); command.supplierId = f.supplier.id;
-        ReceiptLine line = new ReceiptLine(); line.productId = f.product.id; line.quantity = quantity; line.unitCost = new BigDecimal("60.00");
+        ReceiptForm command = new ReceiptForm(); command.requestKey = UUID.randomUUID().toString(); command.supplierId = f.supplier.getId();
+        ReceiptLine line = new ReceiptLine(); line.productId = f.product.getId(); line.quantity = quantity; line.unitCost = new BigDecimal("60.00");
         command.lines.add(line); return command;
     }
 
@@ -66,10 +66,10 @@ class AdminBusinessRulesTests {
         Fixture f = fixture(); ReceiptForm command = receiptForm(f, 4);
         StockReceipt first = admin.receive(command, f.account);
         StockReceipt replay = admin.receive(command, f.account);
-        assertThat(replay.id).isEqualTo(first.id);
-        assertThat(products.findById(f.product.id).orElseThrow().stock).isEqualTo(14);
+        assertThat(replay.getId()).isEqualTo(first.getId());
+        assertThat(products.findById(f.product.getId()).orElseThrow().getStock()).isEqualTo(14);
         assertThat(tx(() -> em.createQuery("select count(m) from StockMovement m where m.product.id=:id", Long.class)
-                .setParameter("id", f.product.id).getSingleResult())).isEqualTo(1L);
+                .setParameter("id", f.product.getId()).getSingleResult())).isEqualTo(1L);
     }
 
     @Test
@@ -78,61 +78,61 @@ class AdminBusinessRulesTests {
         ReceiptLine missing = new ReceiptLine(); missing.productId = Long.MAX_VALUE; missing.quantity = 1; missing.unitCost = BigDecimal.ONE;
         command.lines.add(missing);
         assertThatThrownBy(() -> admin.receive(command, f.account)).isInstanceOf(BusinessException.class);
-        assertThat(products.findById(f.product.id).orElseThrow().stock).isEqualTo(10);
+        assertThat(products.findById(f.product.getId()).orElseThrow().getStock()).isEqualTo(10);
         assertThat(receipts.findByRequestKey(command.requestKey)).isEmpty();
         assertThat(tx(() -> em.createQuery("select count(m) from StockMovement m where m.product.id=:id", Long.class)
-                .setParameter("id", f.product.id).getSingleResult())).isZero();
+                .setParameter("id", f.product.getId()).getSingleResult())).isZero();
     }
 
     @Test
     void duplicateProductLinesAreConsolidatedWithTheirQuantity() {
         Fixture f = fixture(); ReceiptForm command = receiptForm(f, 2);
-        ReceiptLine duplicate = new ReceiptLine(); duplicate.productId = f.product.id; duplicate.quantity = 3; duplicate.unitCost = new BigDecimal("60.00");
+        ReceiptLine duplicate = new ReceiptLine(); duplicate.productId = f.product.getId(); duplicate.quantity = 3; duplicate.unitCost = new BigDecimal("60.00");
         command.lines.add(duplicate);
         StockReceipt receipt = admin.receive(command, f.account);
-        assertThat(receipt.items).hasSize(1);
-        assertThat(receipt.items.get(0).quantity).isEqualTo(5);
-        assertThat(receipt.total).isEqualByComparingTo("300.00");
-        assertThat(products.findById(f.product.id).orElseThrow().stock).isEqualTo(15);
+        assertThat(receipt.getItems()).hasSize(1);
+        assertThat(receipt.getItems().get(0).getQuantity()).isEqualTo(5);
+        assertThat(receipt.getTotal()).isEqualByComparingTo("300.00");
+        assertThat(products.findById(f.product.getId()).orElseThrow().getStock()).isEqualTo(15);
     }
 
     @Test
     void confirmingADraftTwiceHasOneInventoryEffect() {
         Fixture f = fixture();
         Long id = tx(() -> {
-            StockReceipt receipt = new StockReceipt(); receipt.code = "PN-" + UUID.randomUUID();
-            receipt.requestKey = UUID.randomUUID().toString(); receipt.supplier = em.getReference(iuh.fit.webpc.entity.Supplier.class, f.supplier.id);
-            receipt.createdBy = em.getReference(UserAccount.class, f.account.id); receipt.total = new BigDecimal("180.00");
-            StockReceiptItem item = new StockReceiptItem(); item.receipt = receipt;
-            item.product = em.getReference(Product.class, f.product.id); item.quantity = 3;
-            item.unitCost = new BigDecimal("60.00"); item.lineTotal = new BigDecimal("180.00");
-            receipt.items.add(item); em.persist(receipt); em.flush(); return receipt.id;
+            StockReceipt receipt = new StockReceipt(); receipt.setCode("PN-" + UUID.randomUUID());
+            receipt.setRequestKey(UUID.randomUUID().toString()); receipt.setSupplier(em.getReference(iuh.fit.webpc.entity.Supplier.class, f.supplier.getId()));
+            receipt.setCreatedBy(em.getReference(UserAccount.class, f.account.getId())); receipt.setTotal(new BigDecimal("180.00"));
+            StockReceiptItem item = new StockReceiptItem(); item.setReceipt(receipt);
+            item.setProduct(em.getReference(Product.class, f.product.getId())); item.setQuantity(3);
+            item.setUnitCost(new BigDecimal("60.00")); item.setLineTotal(new BigDecimal("180.00"));
+            receipt.getItems().add(item); em.persist(receipt); em.flush(); return receipt.getId();
         });
         admin.confirmReceipt(id, f.account); admin.confirmReceipt(id, f.account);
-        assertThat(products.findById(f.product.id).orElseThrow().stock).isEqualTo(13);
-        assertThat(receipts.findById(id).orElseThrow().confirmed).isTrue();
+        assertThat(products.findById(f.product.getId()).orElseThrow().getStock()).isEqualTo(13);
+        assertThat(receipts.findById(id).orElseThrow().isConfirmed()).isTrue();
     }
 
     @Test
     void categoryCannotBeMovedBelowItsOwnDescendant() {
         Fixture f = fixture();
         Long childId = tx(() -> {
-            Category child = new Category(); child.name = "Danh mục con " + UUID.randomUUID();
-            child.parent = em.getReference(Category.class, f.category.id); em.persist(child); em.flush(); return child.id;
+            Category child = new Category(); child.setName("Danh mục con " + UUID.randomUUID());
+            child.setParent(em.getReference(Category.class, f.category.getId())); em.persist(child); em.flush(); return child.getId();
         });
-        CategoryForm move = new CategoryForm(); move.id = f.category.id; move.name = f.category.name; move.parentId = childId;
+        CategoryForm move = new CategoryForm(); move.id = f.category.getId(); move.name = f.category.getName(); move.parentId = childId;
         assertThatThrownBy(() -> admin.saveCategory(move)).isInstanceOf(BusinessException.class).hasMessageContaining("vòng lặp");
-        assertThat(admin.category(f.category.id).parent).isNull();
+        assertThat(admin.category(f.category.getId()).getParent()).isNull();
     }
 
     @Test
     void administratorCannotLockOrDemoteTheCurrentAccount() {
         Fixture f = fixture(); AccountForm form = new AccountForm(); form.role = Role.CUSTOMER; form.enabled = false;
-        form.fullName = f.account.fullName; form.email = f.account.email;
-        assertThatThrownBy(() -> admin.updateAccount(f.account.id, form, f.account))
+        form.fullName = f.account.getFullName(); form.email = f.account.getEmail();
+        assertThatThrownBy(() -> admin.updateAccount(f.account.getId(), form, f.account))
                 .isInstanceOf(BusinessException.class).hasMessageContaining("chính mình");
-        assertThat(admin.account(f.account.id).enabled).isTrue();
-        assertThat(admin.account(f.account.id).role).isEqualTo(Role.ADMIN);
+        assertThat(admin.account(f.account.getId()).isEnabled()).isTrue();
+        assertThat(admin.account(f.account.getId()).getRole()).isEqualTo(Role.ADMIN);
     }
 
     @Test
@@ -163,15 +163,15 @@ class AdminBusinessRulesTests {
     }
 
     private void addOrder(Fixture fixture, OrderStatus status, LocalDateTime completedAt, int quantity) {
-        CustomerOrder order = new CustomerOrder(); order.code = "DH-" + UUID.randomUUID();
-        order.requestKey = UUID.randomUUID().toString(); order.account = em.getReference(UserAccount.class, fixture.account.id);
-        order.recipient = "Khách hàng"; order.phone = "0912345678"; order.address = "TP. Hồ Chí Minh";
-        order.paymentMethod = PaymentMethod.COD; order.paymentStatus = status == OrderStatus.COMPLETED ? PaymentStatus.PAID : PaymentStatus.UNPAID;
-        order.status = status; order.createdAt = completedAt.minusHours(2); order.completedAt = completedAt;
-        order.total = new BigDecimal("100.00").multiply(BigDecimal.valueOf(quantity));
-        OrderItem item = new OrderItem(); item.order = order; item.product = em.getReference(Product.class, fixture.product.id);
-        item.productName = fixture.product.name; item.quantity = quantity; item.unitPrice = new BigDecimal("100.00"); item.lineTotal = order.total;
-        order.items.add(item); em.persist(order);
+        CustomerOrder order = new CustomerOrder(); order.setCode("DH-" + UUID.randomUUID());
+        order.setRequestKey(UUID.randomUUID().toString()); order.setAccount(em.getReference(UserAccount.class, fixture.account.getId()));
+        order.setRecipient("Khách hàng"); order.setPhone("0912345678"); order.setAddress("TP. Hồ Chí Minh");
+        order.setPaymentMethod(PaymentMethod.COD); order.setPaymentStatus(status == OrderStatus.COMPLETED ? PaymentStatus.PAID : PaymentStatus.UNPAID);
+        order.setStatus(status); order.setCreatedAt(completedAt.minusHours(2)); order.setCompletedAt(completedAt);
+        order.setTotal(new BigDecimal("100.00").multiply(BigDecimal.valueOf(quantity)));
+        OrderItem item = new OrderItem(); item.setOrder(order); item.setProduct(em.getReference(Product.class, fixture.product.getId()));
+        item.setProductName(fixture.product.getName()); item.setQuantity(quantity); item.setUnitPrice(new BigDecimal("100.00")); item.setLineTotal(order.getTotal());
+        order.getItems().add(item); em.persist(order);
     }
 
     private record Fixture(UserAccount account, Category category, Product product, iuh.fit.webpc.entity.Supplier supplier) {}
