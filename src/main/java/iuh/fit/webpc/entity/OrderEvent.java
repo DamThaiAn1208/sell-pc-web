@@ -1,6 +1,9 @@
 package iuh.fit.webpc.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -8,33 +11,30 @@ import java.util.List;
 
 @Entity
 @Table(name = "order_events")
+@Getter
+@Setter
+@NoArgsConstructor
 public class OrderEvent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "order_id", nullable = false)
-    public CustomerOrder order;
+    private CustomerOrder order;
 
     @Column(length = 128, nullable = false)
-    public String actor;
+    private String actor;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32, columnDefinition = "varchar(32)")
-    public OrderStatus status = OrderStatus.PENDING;
+    private OrderStatus status = OrderStatus.PENDING;
 
     @Column(length = 1000, nullable = true)
-    public String note;
+    private String note;
 
     @Column(nullable = false)
-    public LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    public Long getId() { return id; }
-    public CustomerOrder getOrder() { return order; }
-    public String getActor() { return actor; }
-    public OrderStatus getStatus() { return status; }
-    public String getNote() { return note; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
 }
 
