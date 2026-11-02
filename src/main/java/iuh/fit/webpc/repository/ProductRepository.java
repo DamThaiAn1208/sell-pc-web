@@ -12,6 +12,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findByActiveTrueOrderByIdAsc();
     boolean existsByCategoryId(Long categoryId);
 
+    @Query("select distinct p.category.id from Product p where p.active = true")
+    List<Long> findActiveCategoryIds();
+
+    @Query("select distinct p.brand from Product p where p.active = true and p.brand is not null and p.brand <> '' order by p.brand")
+    List<String> findActiveBrands();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Product e where e.id = :id")
     Optional<Product> lockById(@Param("id") Long id);
