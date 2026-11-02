@@ -18,13 +18,22 @@ public class CatalogService {
     public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
     /** Visible categories that have active products, directly or through a descendant. */
     public List<Category> categories(){
+        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
         Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
         Set<Long> withProducts=new HashSet<>();
-        for(Category c:categories.findByActiveTrueOrderBySortOrderAscNameAsc()){
-            if(!visible(c) || !stocked.contains(c.getId()))continue;
+        for(Category c:active){
+            if(!stocked.contains(c.getId()))continue;
             for(Category a=c;a!=null && withProducts.add(a.getId());a=a.getParent());
         }
-        return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(c->withProducts.contains(c.getId()) && visible(c)).toList();
+        List<Category> tree=new ArrayList<>();
+        appendChildren(null,active.stream().filter(c->withProducts.contains(c.getId())).toList(),tree);
+        return tree;
+    }
+    private void appendChildren(Long parentId,List<Category> all,List<Category> tree){
+        for(Category c:all){
+            Long parent=c.getParent()==null?null:c.getParent().getId();
+            if(Objects.equals(parent,parentId)){tree.add(c);appendChildren(c.getId(),all,tree);}
+        }
     }
     private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
     public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.getCategory())).limit(4).toList();}
