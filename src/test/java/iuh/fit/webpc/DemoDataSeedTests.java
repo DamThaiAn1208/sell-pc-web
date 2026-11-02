@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import iuh.fit.webpc.config.DemoDataInitializer;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
+import iuh.fit.webpc.service.CatalogService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,6 +25,7 @@ class DemoDataSeedTests {
     @Autowired DemoDataInitializer seeder;
     @Autowired ProductRepository products;
     @Autowired ApplicationArguments args;
+    @Autowired CatalogService catalog;
 
     @Test
     void seedCreatesRealCatalogOnceAndEveryImageExists() throws Exception {
@@ -40,5 +42,34 @@ class DemoDataSeedTests {
             assertThat(p.getDescription()).contains("giá tham khảo");
         });
         assertThat(all.stream().map(Product::getImageUrl).distinct().count()).isEqualTo(all.size());
+    }
+
+    @Test
+    void everyProductImageIsARealRasterFile() throws Exception {
+        for (Product product : products.findAll()) {
+            byte[] bytes = Files.readAllBytes(Path.of("src/main/resources/static" + product.getImageUrl()));
+            boolean jpeg = (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8;
+            boolean webp = new String(bytes, 0, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF")
+                    && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
+            assertThat(jpeg || webp).as(product.getCode()).isTrue();
+        }
+    }
+
+    @Test
+    void featuredShowsOneInStockProductPerCategory() {
+        List<Product> featured = catalog.featured();
+        assertThat(featured).hasSize(4).allSatisfy(p -> assertThat(p.getStock()).isPositive());
+        assertThat(featured.stream().map(p -> p.getCategory().getId()).distinct().count()).isEqualTo(4);
+    }
+
+    @Test
+    void categoriesAreListedWithParentBeforeChildren() {
+        assertThat(catalog.categories()).extracting(c -> c.getName())
+                .containsExactly("Linh kiện máy tính", "CPU", "VGA", "RAM", "SSD");
+    }
+
+    @Test
+    void searchInUnknownCategoryReturnsEmptyPage() {
+        assertThat(catalog.search(null, 999999L, null, null, null, null, null, null, "newest", 0)).isEmpty();
     }
 }

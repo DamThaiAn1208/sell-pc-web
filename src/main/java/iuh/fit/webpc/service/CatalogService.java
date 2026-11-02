@@ -14,20 +14,42 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly=true)
 public class CatalogService {
+    private static final int FEATURED_LIMIT=4;
     private final ProductRepository products;private final CategoryRepository categories;
     public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
     /** Visible categories that have active products, directly or through a descendant. */
     public List<Category> categories(){
+        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
         Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
         Set<Long> withProducts=new HashSet<>();
-        for(Category c:categories.findByActiveTrueOrderBySortOrderAscNameAsc()){
-            if(!visible(c) || !stocked.contains(c.getId()))continue;
+        for(Category c:active){
+            if(!stocked.contains(c.getId()))continue;
             for(Category a=c;a!=null && withProducts.add(a.getId());a=a.getParent());
         }
-        return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(c->withProducts.contains(c.getId()) && visible(c)).toList();
+        List<Category> tree=new ArrayList<>();
+        appendChildren(null,active.stream().filter(c->withProducts.contains(c.getId())).toList(),tree);
+        return tree;
+    }
+    private void appendChildren(Long parentId,List<Category> all,List<Category> tree){
+        for(Category c:all){
+            Long parent=c.getParent()==null?null:c.getParent().getId();
+            if(Objects.equals(parent,parentId)){tree.add(c);appendChildren(c.getId(),all,tree);}
+        }
     }
     private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
-    public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.getCategory())).limit(4).toList();}
+    /** One in-stock product per category for variety, topped up with the newest products. */
+    public List<Product> featured(){
+        Map<Long,Product> picks=new LinkedHashMap<>();
+        for(Category c:categories()){
+            if(picks.size()==FEATURED_LIMIT)break;
+            products.findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(c.getId(),0).ifPresent(p->picks.put(p.getId(),p));
+        }
+        if(picks.size()<FEATURED_LIMIT)for(Product p:search(null,null,null,null,null,null,null,null,"newest",0)){
+            if(picks.size()==FEATURED_LIMIT)break;
+            picks.putIfAbsent(p.getId(),p);
+        }
+        return List.copyOf(picks.values());
+    }
     public List<String> brands(){return products.findActiveBrands();}
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
     public List<Product> related(Product product){return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();}
@@ -36,6 +58,7 @@ public class CatalogService {
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         List<Category> visible=categories();Set<Long> ids=new HashSet<>();
         for(Category c:visible){if(categoryId==null){ids.add(c.getId());continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}}
+        if(ids.isEmpty())return Page.empty(PageRequest.of(Math.max(0,page),12));
         Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
         Specification<Product> filter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
