@@ -7,9 +7,10 @@
   <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>
+<a th:fragment="skipLink" class="skip-link" href="#main">Bỏ qua điều hướng</a>
 <a th:fragment="brand" class="brand" th:href="@{/}" aria-label="PCSPACE - Trang chủ"><span class="brand-mark"><img th:src="@{/images/icon-brand.svg}" width="20" height="20" alt=""></span><span>PCSPACE</span></a>
 <header th:fragment="siteHeader" class="site-header" id="top">
-  <div class="utility-bar"><div class="container"><span>CÔNG NGHỆ CHO MỌI KHỞI ĐẦU</span><span class="utility-spacer" aria-hidden="true"></span><span>PC &amp; linh kiện chính hãng</span></div></div>
+  <div class="utility-bar"><div class="container"><span>CÔNG NGHỆ CHO MỌI KHỞI ĐẦU</span><span class="utility-spacer" aria-hidden="true"></span><span>PC &amp; linh kiện máy tính</span></div></div>
   <div class="container header-main">
     <a th:replace="~{fragments/layout :: brand}"></a>
     <form class="header-search" th:action="@{/products}" method="get" role="search">
@@ -23,21 +24,28 @@
     </details>
     <a class="header-action cart-action" th:href="@{/cart}"><img th:src="@{/images/icon-cart.svg}" width="22" height="22" alt=""><span><span class="cart-label">Giỏ hàng </span>(<span th:text="${cartCount}">0</span>)</span></a>
   </div>
-  <nav class="container nav-links" aria-label="Điều hướng chính"><a th:href="@{/products}">Tất cả sản phẩm</a><a th:href="@{/products(q='PC Gaming')}">PC Gaming</a><a th:href="@{/products(q='PC Văn phòng')}">PC Văn phòng</a><a th:href="@{/products(q='')}">Linh kiện máy tính</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng của tôi</a><a th:if="${currentUser == null}" th:href="@{/login}">Tài khoản</a></nav>
+  <nav class="container nav-links" aria-label="Điều hướng chính"><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent == null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng của tôi</a><a th:if="${currentUser == null}" th:href="@{/login}">Tài khoản</a></nav>
 </header>
-<footer th:fragment="siteFooter" class="site-footer"><div class="container"><a th:replace="~{fragments/layout :: brand}"></a><div><p>PC &amp; linh kiện cho góc làm việc của bạn.</p><p>© 2026 PCSPACE · Website bán PC và linh kiện máy tính</p></div><a href="#top">Về đầu trang ↑</a></div></footer>
+<footer th:fragment="siteFooter" class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand"><a th:replace="~{fragments/layout :: brand}"></a><p>PC và linh kiện máy tính cho học tập, làm việc và giải trí.</p></div>
+    <nav class="footer-col" aria-label="Sản phẩm"><h4>Sản phẩm</h4><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent != null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a></nav>
+    <nav class="footer-col" aria-label="Tài khoản"><h4>Tài khoản</h4><a th:href="@{/cart}">Giỏ hàng</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng của tôi</a><a th:if="${currentUser != null}" th:href="@{/account/profile}">Thông tin cá nhân</a><a th:if="${currentUser == null}" th:href="@{/login}">Đăng nhập</a><a th:if="${currentUser == null}" th:href="@{/register}">Đăng ký</a></nav>
+  </div>
+  <div class="container footer-bottom"><span>© 2026 PCSPACE · Website bán PC và linh kiện (dự án học tập)</span><a href="#top">Về đầu trang ↑</a></div>
+</footer>
 <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
   <div th:if="${success != null}" class="notice notice-success" role="status"><span th:text="${success}"></span><button class="notice-close" type="button" aria-label="Đóng thông báo">×</button></div>
   <div th:if="${error != null}" class="notice notice-error" role="alert"><span th:text="${error}"></span><button class="notice-close" type="button" aria-label="Đóng thông báo">×</button></div>
 </div>
 <span th:fragment="fieldError(name)" class="field-error" th:if="${fieldErrors != null and fieldErrors.containsKey(name)}" th:text="${fieldErrors.get(name)}"></span>
 <article th:fragment="productCard(product)" class="product-card">
-  <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}"><img th:src="${product.imageUrl}" th:alt="${product.name}" loading="lazy"></a>
-  <span class="availability" th:classappend="${product.stock <= 0 ? 'out' : ''}" th:text="${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}"></span>
+  <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true"><img th:src="${product.imageUrl}" alt="" loading="lazy" width="400" height="300"></a>
+  <div class="product-meta"><span class="product-brand" th:text="${product.brand}"></span><span class="availability" th:classappend="${product.stock <= 0 ? 'out' : ''}" th:text="${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}"></span></div>
   <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
   <p class="spec-summary" th:text="${product.configSummary}"></p>
   <p class="price" th:text="${@money.format(product.price)}"></p>
-  <a class="btn btn-secondary btn-block" th:href="@{/products/{id}(id=${product.id})}">Xem chi tiết</a>
+  <a class="btn btn-secondary btn-block" th:href="@{/products/{id}(id=${product.id})}" th:attr="aria-label=${'Xem chi tiết ' + product.name}">Xem chi tiết</a>
 </article>
 <nav th:fragment="pagination(page)" th:if="${page != null and page.totalPages > 0}" class="pagination" aria-label="Phân trang">
   <span th:text="${'Hiển thị ' + (page.number * page.size + 1) + '–' + (page.number * page.size + page.numberOfElements) + ' / ' + page.totalElements + ' kết quả'}"></span>
