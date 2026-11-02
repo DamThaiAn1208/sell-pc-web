@@ -562,3 +562,4 @@ td small{display:block;margin-top:3px}
 .table-product img{flex:none;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px}
 .utility-bar span{white-space:nowrap}
 .utility-spacer{flex:1 1 0;min-width:0}
+.cart-line-image{padding:6px;background:#fff;border:1px solid var(--border)}
