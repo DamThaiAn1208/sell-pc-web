@@ -37,3 +37,6 @@ build/
 uploads/
 *.log
 playwright-output/
+
+### Claude Code ###
+.claude/
