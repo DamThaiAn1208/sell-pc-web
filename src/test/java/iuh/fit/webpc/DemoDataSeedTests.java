@@ -1,0 +1,44 @@
+package iuh.fit.webpc;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import iuh.fit.webpc.config.DemoDataInitializer;
+import iuh.fit.webpc.entity.Product;
+import iuh.fit.webpc.repository.ProductRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:pcspace_seed;MODE=MariaDB;DB_CLOSE_DELAY=-1",
+        "app.seed-demo=true", "app.demo.admin-password=Admin@123456", "app.demo.customer-password=Customer@123456"})
+@ActiveProfiles("test")
+@DirtiesContext
+class DemoDataSeedTests {
+    @Autowired DemoDataInitializer seeder;
+    @Autowired ProductRepository products;
+    @Autowired ApplicationArguments args;
+
+    @Test
+    void seedCreatesRealCatalogOnceAndEveryImageExists() throws Exception {
+        // The initializer already ran at startup on the empty database; running it again must change nothing.
+        long before = products.count();
+        seeder.run(args);
+        seeder.run(args);
+        assertThat(products.count()).isEqualTo(before).isEqualTo(7);
+
+        List<Product> all = products.findAll();
+        assertThat(all).allSatisfy(p -> {
+            assertThat(p.getImageUrl()).startsWith("/images/products/");
+            assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + p.getImageUrl()))).as(p.getCode()).isTrue();
+            assertThat(p.getDescription()).contains("giá tham khảo");
+        });
+        assertThat(all.stream().map(Product::getImageUrl).distinct().count()).isEqualTo(all.size());
+    }
+}

@@ -16,10 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogService {
     private final ProductRepository products;private final CategoryRepository categories;
     public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
-    public List<Category> categories(){return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();}
+    /** Visible categories that have active products, directly or through a descendant. */
+    public List<Category> categories(){
+        Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
+        Set<Long> withProducts=new HashSet<>();
+        for(Category c:categories.findByActiveTrueOrderBySortOrderAscNameAsc()){
+            if(!visible(c) || !stocked.contains(c.getId()))continue;
+            for(Category a=c;a!=null && withProducts.add(a.getId());a=a.getParent());
+        }
+        return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(c->withProducts.contains(c.getId()) && visible(c)).toList();
+    }
     private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
     public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.getCategory())).limit(4).toList();}
-    public List<String> brands(){return products.findByActiveTrueOrderByIdAsc().stream().map(p->p.getBrand()).filter(Objects::nonNull).filter(s->!s.isBlank()).distinct().sorted().toList();}
+    public List<String> brands(){return products.findActiveBrands();}
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
     public List<Product> related(Product product){return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();}
     public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
