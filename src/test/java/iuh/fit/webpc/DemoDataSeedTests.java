@@ -45,6 +45,13 @@ class DemoDataSeedTests {
     }
 
     @Test
+    void featuredShowsOneInStockProductPerCategory() {
+        List<Product> featured = catalog.featured();
+        assertThat(featured).hasSize(4).allSatisfy(p -> assertThat(p.getStock()).isPositive());
+        assertThat(featured.stream().map(p -> p.getCategory().getId()).distinct().count()).isEqualTo(4);
+    }
+
+    @Test
     void categoriesAreListedWithParentBeforeChildren() {
         assertThat(catalog.categories()).extracting(c -> c.getName())
                 .containsExactly("Linh kiện máy tính", "CPU", "VGA", "RAM", "SSD");
