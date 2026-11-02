@@ -36,6 +36,7 @@ public class CatalogService {
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         List<Category> visible=categories();Set<Long> ids=new HashSet<>();
         for(Category c:visible){if(categoryId==null){ids.add(c.getId());continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}}
+        if(ids.isEmpty())return Page.empty(PageRequest.of(Math.max(0,page),12));
         Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
         Specification<Product> filter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
