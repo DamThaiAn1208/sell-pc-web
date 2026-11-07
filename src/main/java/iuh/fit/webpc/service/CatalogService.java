@@ -3,9 +3,11 @@ package iuh.fit.webpc.service;
 import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.*;
 import iuh.fit.webpc.repository.*;
+import iuh.fit.webpc.service.VectorSearchService.ScoredProduct;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.util.*;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -15,8 +17,25 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly=true)
 public class CatalogService {
     private static final int FEATURED_LIMIT=4;
-    private final ProductRepository products;private final CategoryRepository categories;
-    public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
+    private static final int PAGE_SIZE=12;
+    private final ProductRepository products;
+    private final CategoryRepository categories;
+    private final ObjectProvider<VectorSearchService> vectorSearch;
+
+    public record SemanticSearchResult(
+            Page<Product> page,
+            Map<Long, Integer> matchScores,
+            boolean semanticActive,
+            String activeModel,
+            long indexedVectors) {}
+
+    public CatalogService(ProductRepository products, CategoryRepository categories,
+                          ObjectProvider<VectorSearchService> vectorSearch) {
+        this.products = products;
+        this.categories = categories;
+        this.vectorSearch = vectorSearch;
+    }
+
     /** Visible categories that have active products, directly or through a descendant. */
     public List<Category> categories(){
         List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
@@ -52,17 +71,43 @@ public class CatalogService {
     }
     public List<String> brands(){return products.findActiveBrands();}
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
-    public List<Product> related(Product product){return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();}
+
+    /** Recommends related products using semantic vector similarity when available. */
+    public List<Product> related(Product product){
+        VectorSearchService vs = vectorSearch.getIfAvailable();
+        if (vs != null) {
+            Set<Long> visibleCatIds = visibleCategoryIds(null);
+            List<Product> activeCandidates = products.findAll((root, query, cb) -> cb.and(
+                    cb.isTrue(root.get("active")),
+                    root.get("category").get("id").in(visibleCatIds)
+            ));
+            List<ScoredProduct> similar = vs.findSimilarProducts(product, activeCandidates, 3);
+            if (!similar.isEmpty()) {
+                return similar.stream().map(ScoredProduct::product).toList();
+            }
+        }
+        return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();
+    }
+
     public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
+        return searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page).page();
+    }
+
+    public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
         if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
-        List<Category> visible=categories();Set<Long> ids=new HashSet<>();
-        for(Category c:visible){if(categoryId==null){ids.add(c.getId());continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}}
-        if(ids.isEmpty())return Page.empty(PageRequest.of(Math.max(0,page),12));
-        Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
-        Specification<Product> filter=(root,query,cb)->{
+        Set<Long> ids=visibleCategoryIds(categoryId);
+        int safePage=Math.max(0,page);
+        VectorSearchService vs = vectorSearch.getIfAvailable();
+        String modelName = vs != null ? vs.activeModelName() : VectorSearchService.LOCAL_MODEL;
+        long indexedCount = vs != null ? vs.stats().indexedCount() : 0L;
+
+        if(ids.isEmpty()){
+            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,indexedCount);
+        }
+
+        Specification<Product> baseFilter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
-            if(q!=null && !q.isBlank()){String pattern=like(q);p.add(cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\')));}
             if(brand!=null && !brand.isBlank())p.add(cb.equal(root.get("brand"),brand));
             if(minPrice!=null)p.add(cb.greaterThanOrEqualTo(root.get("price"),minPrice));if(maxPrice!=null)p.add(cb.lessThanOrEqualTo(root.get("price"),maxPrice));
             if(cpu!=null && !cpu.isBlank())p.add(cb.like(cb.lower(root.get("cpu")),like(cpu),'\\'));
@@ -70,7 +115,54 @@ public class CatalogService {
             if(gpu!=null && !gpu.isBlank())p.add(cb.like(cb.lower(root.get("gpu")),like(gpu),'\\'));
             return cb.and(p.toArray(Predicate[]::new));
         };
-        return products.findAll(filter,PageRequest.of(Math.max(0,page),12,ordering));
+
+        boolean hasQuery = q != null && !q.isBlank();
+        if (hasQuery && vs != null) {
+            List<Product> candidates = products.findAll(baseFilter);
+            List<ScoredProduct> scored = new ArrayList<>(vs.search(q, candidates));
+            applySecondarySort(scored, sort);
+
+            Map<Long, Integer> scoreMap = new LinkedHashMap<>();
+            for (ScoredProduct sp : scored) {
+                scoreMap.put(sp.product().getId(), sp.matchPercent());
+            }
+            List<Product> rankedProducts = scored.stream().map(ScoredProduct::product).toList();
+            int start = Math.min(rankedProducts.size(), safePage * PAGE_SIZE);
+            int end = Math.min(rankedProducts.size(), start + PAGE_SIZE);
+            Page<Product> resultPage = new PageImpl<>(
+                    rankedProducts.subList(start, end),
+                    PageRequest.of(safePage, PAGE_SIZE),
+                    rankedProducts.size());
+            return new SemanticSearchResult(resultPage, scoreMap, true, vs.activeModelName(), vs.stats().indexedCount());
+        }
+
+        Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
+        Specification<Product> filter=hasQuery ? baseFilter.and((root,query,cb)->{
+            String pattern=like(q);
+            return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
+        }) : baseFilter;
+        return new SemanticSearchResult(products.findAll(filter,PageRequest.of(safePage,PAGE_SIZE,ordering)),Map.of(),false,modelName,indexedCount);
     }
+
+    private Set<Long> visibleCategoryIds(Long categoryId) {
+        List<Category> visible=categories();Set<Long> ids=new HashSet<>();
+        for(Category c:visible){
+            if(categoryId==null){ids.add(c.getId());continue;}
+            Category ancestor=c;
+            while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}
+        }
+        return ids;
+    }
+
+    private void applySecondarySort(List<ScoredProduct> scored, String sort) {
+        if (sort == null) return;
+        switch (sort) {
+            case "priceAsc", "price_asc" -> scored.sort(Comparator.comparing(sp -> sp.product().getPrice()));
+            case "priceDesc", "price_desc" -> scored.sort(Comparator.comparing((ScoredProduct sp) -> sp.product().getPrice()).reversed());
+            case "name" -> scored.sort(Comparator.comparing(sp -> sp.product().getName(), String.CASE_INSENSITIVE_ORDER));
+            default -> { /* keep semantic similarity descending order */ }
+        }
+    }
+
     private String like(String text){return "%"+text.trim().toLowerCase(Locale.ROOT).replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%";}
 }
