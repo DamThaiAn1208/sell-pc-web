@@ -1,0 +1,44 @@
+package iuh.fit.webpc.service;
+
+import iuh.fit.webpc.entity.*;
+import iuh.fit.webpc.exception.*;
+import iuh.fit.webpc.repository.*;
+import jakarta.persistence.criteria.Predicate;
+import java.math.BigDecimal;
+import java.util.*;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly=true)
+public class CatalogService {
+    private final ProductRepository products;private final CategoryRepository categories;
+    public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
+    public List<Category> categories(){return categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();}
+    private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.active || !seen.add(c.id))return false;c=c.parent;}return true;}
+    public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.category)).limit(4).toList();}
+    public List<String> brands(){return products.findByActiveTrueOrderByIdAsc().stream().map(p->p.brand).filter(Objects::nonNull).filter(s->!s.isBlank()).distinct().sorted().toList();}
+    public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.active || !visible(p.category))throw new NotFoundException();return p;}
+    public List<Product> related(Product product){return search(null,product.category.id,null,null,null,null,null,null,"newest",0).stream().filter(p->!p.id.equals(product.id)).limit(3).toList();}
+    public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
+        if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
+        if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
+        List<Category> visible=categories();Set<Long> ids=new HashSet<>();
+        for(Category c:visible){if(categoryId==null){ids.add(c.id);continue;}Category ancestor=c;while(ancestor!=null){if(ancestor.id.equals(categoryId)){ids.add(c.id);break;}ancestor=ancestor.parent;}}
+        Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
+        Specification<Product> filter=(root,query,cb)->{
+            List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
+            if(q!=null && !q.isBlank()){String pattern=like(q);p.add(cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\')));}
+            if(brand!=null && !brand.isBlank())p.add(cb.equal(root.get("brand"),brand));
+            if(minPrice!=null)p.add(cb.greaterThanOrEqualTo(root.get("price"),minPrice));if(maxPrice!=null)p.add(cb.lessThanOrEqualTo(root.get("price"),maxPrice));
+            if(cpu!=null && !cpu.isBlank())p.add(cb.like(cb.lower(root.get("cpu")),like(cpu),'\\'));
+            if(ram!=null && !ram.isBlank())p.add(cb.like(cb.lower(root.get("ram")),like(ram),'\\'));
+            if(gpu!=null && !gpu.isBlank())p.add(cb.like(cb.lower(root.get("gpu")),like(gpu),'\\'));
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+        return products.findAll(filter,PageRequest.of(Math.max(0,page),12,ordering));
+    }
+    private String like(String text){return "%"+text.trim().toLowerCase(Locale.ROOT).replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%";}
+}
