@@ -1,5 +1,31 @@
 <!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('PC & linh kiện máy tính')}"></head><body><header th:replace="~{fragments/layout :: siteHeader}"></header>
-<main id="main" class="container main"><div class="page-heading"><h1>PC &amp; linh kiện máy tính</h1><p>Chọn cấu hình phù hợp với cách bạn học, làm việc và giải trí — hỗ trợ <strong>Tìm kiếm theo ngữ nghĩa (Vector Search)</strong>.</p>
+<main id="main" class="container main">
+  <!-- Cây thư mục Breadcrumbs chuẩn CellphoneS khi lọc theo danh mục hoặc hãng -->
+  <nav class="breadcrumbs" aria-label="Đường dẫn">
+    <a th:href="@{/}" class="breadcrumb-home"><span class="breadcrumb-home-icon">🏠</span><span>Trang chủ</span></a>
+    <span class="breadcrumb-sep">/</span>
+    <a th:if="${categoryId != null or (brand != null and !brand.isBlank())}" th:href="@{/products}">Sản phẩm</a>
+    <span th:if="${categoryId == null and (brand == null or brand.isBlank())}" class="breadcrumb-current">Tất cả sản phẩm</span>
+
+    <th:block th:each="cat, iterStat : ${categoryTrail}">
+      <span class="breadcrumb-sep">/</span>
+      <!-- Nếu là mục cuối và không có brand thì là text thường, còn có brand thì là link -->
+      <a th:if="${!iterStat.last or (brand != null and !brand.isBlank())}" th:href="@{/products(categoryId=${cat.id})}" th:text="${cat.name}"></a>
+      <span th:if="${iterStat.last and (brand == null or brand.isBlank())}" class="breadcrumb-current" th:text="${cat.name}"></span>
+    </th:block>
+
+    <th:block th:if="${brand != null and !brand.isBlank()}">
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current" th:text="${brand}"></span>
+    </th:block>
+  </nav>
+
+  <div class="page-heading">
+    <h1 th:if="${selectedCategory != null and (brand != null and !brand.isBlank())}" th:text="${selectedCategory.name + ' ' + brand}"></h1>
+    <h1 th:if="${selectedCategory != null and (brand == null or brand.isBlank())}" th:text="${selectedCategory.name}"></h1>
+    <h1 th:if="${selectedCategory == null and (brand != null and !brand.isBlank())}" th:text="${'Sản phẩm ' + brand}"></h1>
+    <h1 th:if="${selectedCategory == null and (brand == null or brand.isBlank())}">PC &amp; linh kiện máy tính</h1>
+    <p>Chọn cấu hình phù hợp với cách bạn học, làm việc và giải trí — hỗ trợ <strong>Tìm kiếm theo ngữ nghĩa (Vector Search)</strong>.</p>
 <div class="semantic-suggestions"><span class="muted small">Gợi ý ngữ nghĩa:</span><a class="semantic-chip" th:href="@{/products(q='máy chơi game mượt')}">máy chơi game mượt</a><a class="semantic-chip" th:href="@{/products(q='ổ cứng tốc độ cao làm đồ họa')}">ổ cứng tốc độ cao làm đồ họa</a><a class="semantic-chip" th:href="@{/products(q='card màn hình dựng phim 3D')}">card màn hình dựng phim 3D</a><a class="semantic-chip" th:href="@{/products(q='bộ nhớ đa nhiệm mở nhiều tab')}">bộ nhớ đa nhiệm mở nhiều tab</a><a class="semantic-chip" th:href="@{/products(q='chip tiết kiệm điện mát mẻ')}">chip tiết kiệm điện mát mẻ</a></div>
 </div><div th:replace="~{fragments/layout :: flash}"></div>
 <div class="catalog-layout"><form class="card" th:action="@{/products}" method="get" id="catalog-filter"><details class="filter-disclosure" open><summary>Bộ lọc</summary><div class="filter-panel">
