@@ -31,12 +31,99 @@
   <nav class="container nav-links" aria-label="Điều hướng chính"><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent == null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng</a><a th:if="${currentUser != null}" th:href="@{/account/profile}">Tài khoản</a></nav>
 </header>
 <footer th:fragment="siteFooter" class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-brand"><a th:replace="~{fragments/layout :: brand}"></a><p>PC và linh kiện máy tính cho học tập, làm việc và giải trí.</p></div>
-    <nav class="footer-col" aria-label="Sản phẩm"><h4>Sản phẩm</h4><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent != null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a></nav>
-    <nav class="footer-col" aria-label="Tài khoản"><h4>Tài khoản</h4><a th:href="@{/cart}">Giỏ hàng</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng của tôi</a><a th:if="${currentUser != null}" th:href="@{/account/profile}">Thông tin cá nhân</a><a th:if="${currentUser == null}" th:href="@{/login}">Đăng nhập</a><a th:if="${currentUser == null}" th:href="@{/register}">Đăng ký</a></nav>
+  <!-- Thanh cam kết dịch vụ (Service Highlights) chuẩn E-commerce -->
+  <div class="footer-highlights">
+    <div class="container footer-highlights-grid">
+      <div class="highlight-item">
+        <span class="highlight-icon">🚚</span>
+        <div>
+          <strong>Giao hàng toàn quốc</strong>
+          <small>Nhanh chóng, đóng gói cẩn thận</small>
+        </div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-icon">🛡️</span>
+        <div>
+          <strong>100% Chính hãng</strong>
+          <small>Bảo hành chính hãng uy tín</small>
+        </div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-icon">🔄</span>
+        <div>
+          <strong>Đổi trả dễ dàng</strong>
+          <small>Hỗ trợ đổi mới trong 7 ngày</small>
+        </div>
+      </div>
+      <div class="highlight-item">
+        <span class="highlight-icon">💬</span>
+        <div>
+          <strong>Hỗ trợ kỹ thuật 24/7</strong>
+          <small>Tư vấn cấu hình chuyên nghiệp</small>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="container footer-bottom"><span>© 2026 PCSPACE · Website bán PC và linh kiện (dự án học tập)</span><a href="#top">Về đầu trang ↑</a></div>
+
+  <div class="container footer-grid">
+    <!-- Cột 1: Thông tin thương hiệu & Địa chỉ -->
+    <div class="footer-brand-col">
+      <a th:replace="~{fragments/layout :: brand}"></a>
+      <p class="brand-desc">Hệ thống bán lẻ máy tính và linh kiện PC hàng đầu dành cho học tập, làm việc và giải trí.</p>
+      
+      <div class="company-contact">
+        <p class="contact-line">
+          <span class="contact-icon">📍</span>
+          <span>12 Nguyễn Văn Bảo, P.4, Q. Gò Vấp, TP.HCM<br><small class="muted-light">Trường ĐH Công nghiệp TP.HCM (IUH)</small></span>
+        </p>
+        <p class="contact-line">
+          <span class="contact-icon">📞</span>
+          <span>Hotline: <a href="tel:0123456789" class="hotline-link">0123 456 789</a> <small class="muted-light">(8:00 - 21:30)</small></span>
+        </p>
+        <p class="contact-line">
+          <span class="contact-icon">✉️</span>
+          <span>Email: <a href="mailto:support@pcspace.vn">support@pcspace.vn</a></span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Cột 2: Sản phẩm & Linh kiện -->
+    <nav class="footer-col" aria-label="Sản phẩm & Linh kiện">
+      <h4>Sản phẩm</h4>
+      <a th:href="@{/products}">Tất cả sản phẩm</a>
+      <a th:each="c : ${categories}" th:if="${c.parent != null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
+    </nav>
+
+    <!-- Cột 3: Chính sách & Dịch vụ -->
+    <nav class="footer-col" aria-label="Chính sách & Hỗ trợ">
+      <h4>Chính sách &amp; Dịch vụ</h4>
+      <a th:href="@{/products}">Hướng dẫn mua hàng</a>
+      <a th:href="@{/products}">Chính sách bảo hành</a>
+      <a th:href="@{/products}">Chính sách đổi trả 7 ngày</a>
+      <a th:href="@{/products}">Chính sách vận chuyển</a>
+      <a th:href="@{/products}">Bảo mật thông tin khách hàng</a>
+    </nav>
+
+    <!-- Cột 4: Tài khoản & Khách hàng -->
+    <nav class="footer-col" aria-label="Tài khoản khách hàng">
+      <h4>Khách hàng</h4>
+      <a th:href="@{/cart}">Giỏ hàng của bạn</a>
+      <a th:if="${currentUser != null}" th:href="@{/orders}">Theo dõi đơn hàng</a>
+      <a th:if="${currentUser != null}" th:href="@{/account/profile}">Thông tin tài khoản</a>
+      <a th:if="${currentUser == null}" th:href="@{/login}">Đăng nhập tài khoản</a>
+      <a th:if="${currentUser == null}" th:href="@{/register}">Đăng ký thành viên mới</a>
+    </nav>
+  </div>
+
+  <!-- Thanh bản quyền cuối cùng -->
+  <div class="container footer-bottom">
+    <div class="footer-bottom-info">
+      <span>© 2026 PCSPACE · Website bán máy tính và linh kiện PC.</span>
+      <span class="divider-dot">·</span>
+      <span>Dự án Công nghệ Web - ĐH Công nghiệp TP.HCM (IUH)</span>
+    </div>
+    <a href="#top" class="back-to-top">Về đầu trang ↑</a>
+  </div>
 </footer>
 <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
   <div th:if="${success != null}" class="notice notice-success" role="status"><span th:text="${success}"></span><button class="notice-close" type="button" aria-label="Đóng thông báo">×</button></div>
