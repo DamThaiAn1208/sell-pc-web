@@ -583,6 +583,46 @@ td small{display:block;margin-top:3px}
 .image-preview{background:#fff;border:1px solid var(--border)}
 .nav-links{scrollbar-width:none}
 .nav-links::-webkit-scrollbar{display:none}
+
+/* Toastify custom style */
+.toastify{
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 30px rgba(16, 29, 58, 0.18) !important;
+  padding: 14px 20px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.45;
+  z-index: 99999 !important;
+}
+.toastify.toast-success{
+  background: linear-gradient(135deg, #12734c, #0b5436) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.toastify.toast-error{
+  background: linear-gradient(135deg, #c23838, #972222) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.toastify.toast-info{
+  background: linear-gradient(135deg, #245be8, #183eb0) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.toast-close{
+  color: #fff !important;
+  opacity: 0.7 !important;
+  margin-left: 10px;
+  font-size: 16px;
+  line-height: 1;
+}
+.toast-close:hover{
+  opacity: 1 !important;
+}
 .semantic-suggestions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .semantic-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);color:var(--ink);font-size:12px;font-weight:500;transition:border-color .15s,background .15s,color .15s}
 .semantic-chip:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
