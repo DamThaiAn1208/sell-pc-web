@@ -17,7 +17,7 @@ public class AccountStatusFilter extends OncePerRequestFilter {
         var authentication=SecurityContextHolder.getContext().getAuthentication();
         if(authentication!=null && authentication.getPrincipal() instanceof AppPrincipal principal){
             var current=accounts.findById(principal.id()).orElse(null);
-            if(current==null || !current.enabled || !current.role.name().equals(principal.role()) || !current.passwordHash.equals(principal.passwordHash())){
+            if(current==null || !current.isEnabled() || !current.getRole().name().equals(principal.role()) || !current.getPasswordHash().equals(principal.passwordHash())){
                 SecurityContextHolder.clearContext();var session=request.getSession(false);if(session!=null)session.invalidate();
                 response.sendRedirect(request.getContextPath()+"/login?expired");return;
             }
