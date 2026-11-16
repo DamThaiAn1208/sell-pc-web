@@ -55,14 +55,14 @@ public class AdminService {
         LocalDate currentMonth = LocalDate.now(ZONE).withDayOfMonth(1);
         LocalDate nextMonth = currentMonth.plusMonths(1);
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("revenue", allOrders.stream().filter(o -> o.status == OrderStatus.COMPLETED && o.completedAt != null
-                        && !o.completedAt.toLocalDate().isBefore(currentMonth) && o.completedAt.toLocalDate().isBefore(nextMonth))
-                .map(o -> o.total).reduce(BigDecimal.ZERO, BigDecimal::add));
+        result.put("revenue", allOrders.stream().filter(o -> o.getStatus() == OrderStatus.COMPLETED && o.getCompletedAt() != null
+                        && !o.getCompletedAt().toLocalDate().isBefore(currentMonth) && o.getCompletedAt().toLocalDate().isBefore(nextMonth))
+                .map(o -> o.getTotal()).reduce(BigDecimal.ZERO, BigDecimal::add));
         result.put("orderCount", (long) allOrders.size());
         result.put("productCount", (long) allProducts.size());
-        result.put("lowStockCount", allProducts.stream().filter(p -> p.active && p.stock <= p.lowStockThreshold).count());
+        result.put("lowStockCount", allProducts.stream().filter(p -> p.isActive() && p.getStock() <= p.getLowStockThreshold()).count());
         result.put("accountCount", accounts.count());
-        result.put("pendingCount", allOrders.stream().filter(o -> o.status == OrderStatus.PENDING).count());
+        result.put("pendingCount", allOrders.stream().filter(o -> o.getStatus() == OrderStatus.PENDING).count());
         return result;
     }
 
@@ -71,8 +71,8 @@ public class AdminService {
     }
 
     public List<Product> lowStock() {
-        return products.findAll().stream().filter(p -> p.active && p.stock <= p.lowStockThreshold)
-                .sorted(Comparator.comparingInt(p -> p.stock)).limit(8).toList();
+        return products.findAll().stream().filter(p -> p.isActive() && p.getStock() <= p.getLowStockThreshold())
+                .sorted(Comparator.comparingInt(p -> p.getStock())).limit(8).toList();
     }
 
     public List<Product> allProducts() { return products.findAll(Sort.by("name")); }
@@ -93,39 +93,39 @@ public class AdminService {
 
     public Page<Product> productPage(String q, Long categoryId, String state, int page) {
         return page(products.findAll().stream()
-                .filter(p -> contains(q, p.name, p.code, p.brand))
-                .filter(p -> categoryId == null || (p.category != null && Objects.equals(p.category.id, categoryId)))
-                .filter(p -> !"active".equals(state) || p.active)
-                .filter(p -> !"stopped".equals(state) || !p.active)
-                .sorted(Comparator.comparing((Product p) -> p.id).reversed()).toList(), page);
+                .filter(p -> contains(q, p.getName(), p.getCode(), p.getBrand()))
+                .filter(p -> categoryId == null || (p.getCategory() != null && Objects.equals(p.getCategory().getId(), categoryId)))
+                .filter(p -> !"active".equals(state) || p.isActive())
+                .filter(p -> !"stopped".equals(state) || !p.isActive())
+                .sorted(Comparator.comparing((Product p) -> p.getId()).reversed()).toList(), page);
     }
 
     @Transactional
     public Product saveProduct(ProductForm f, MultipartFile image) {
         String code = f.code == null || f.code.isBlank()
-                ? (f.id == null ? "PC" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT) : product(f.id).code)
+                ? (f.id == null ? "PC" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT) : product(f.id).getCode())
                 : required(f.code, "Mã sản phẩm", 40).toUpperCase(Locale.ROOT);
         String name = required(f.name, "Tên sản phẩm", 180);
         if (!code.matches("[A-Z0-9_-]{2,40}")) throw new BusinessException("Mã sản phẩm chỉ gồm chữ, số, dấu gạch ngang và gạch dưới.");
         if (f.categoryId == null) throw new BusinessException("Vui lòng chọn loại sản phẩm.");
         Category cat = category(f.categoryId);
-        if (f.active && !cat.active) throw new BusinessException("Không thể kinh doanh sản phẩm thuộc loại đang ngừng hoạt động.");
+        if (f.active && !cat.isActive()) throw new BusinessException("Không thể kinh doanh sản phẩm thuộc loại đang ngừng hoạt động.");
         BigDecimal price = money(f.price, "Giá bán", false);
         if (f.lowStockThreshold < 0 || f.lowStockThreshold > 1000000) throw new BusinessException("Ngưỡng cảnh báo phải từ 0 đến 1.000.000.");
-        products.findByCode(code).filter(p -> !Objects.equals(p.id, f.id)).ifPresent(p -> {
+        products.findByCode(code).filter(p -> !Objects.equals(p.getId(), f.id)).ifPresent(p -> {
             throw new BusinessException("Mã sản phẩm đã tồn tại.");
         });
         Product p = f.id == null ? new Product() : products.lockById(f.id)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy sản phẩm."));
         if (f.id != null) em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
-        p.code = code; p.name = name; p.category = cat;
-        p.brand = optional(f.brand, 100); p.cpu = optional(f.cpu, 150);
-        p.ram = optional(f.ram, 100); p.gpu = optional(f.gpu, 150);
-        p.storage = optional(f.storage, 150); p.configSummary = optional(f.configSummary, 500);
-        p.description = optional(f.description, 20000); p.price = price;
-        p.active = f.active; p.lowStockThreshold = f.lowStockThreshold;
-        if (p.purchasePrice == null) p.purchasePrice = BigDecimal.ZERO;
-        p.imageUrl = localImagePath(f.imageUrl == null || f.imageUrl.isBlank() ? "/images/product-pc.svg" : f.imageUrl);
+        p.setCode(code); p.setName(name); p.setCategory(cat);
+        p.setBrand(optional(f.brand, 100)); p.setCpu(optional(f.cpu, 150));
+        p.setRam(optional(f.ram, 100)); p.setGpu(optional(f.gpu, 150));
+        p.setStorage(optional(f.storage, 150)); p.setConfigSummary(optional(f.configSummary, 500));
+        p.setDescription(optional(f.description, 20000)); p.setPrice(price);
+        p.setActive(f.active); p.setLowStockThreshold(f.lowStockThreshold);
+        if (p.getPurchasePrice() == null) p.setPurchasePrice(BigDecimal.ZERO);
+        p.setImageUrl(localImagePath(f.imageUrl == null || f.imageUrl.isBlank() ? "/images/product-pc.svg" : f.imageUrl));
         List<String> additional = new ArrayList<>();
         if (f.additionalImages != null && !f.additionalImages.isBlank()) {
             for (String item : f.additionalImages.split("[\\r\\n]+")) {
@@ -133,8 +133,8 @@ public class AdminService {
             }
         }
         if (additional.size() > 10) throw new BusinessException("Tối đa 10 ảnh bổ sung cho một sản phẩm.");
-        if (image != null && !image.isEmpty()) p.imageUrl = storeImage(image);
-        p.images.clear(); p.images.addAll(additional.stream().distinct().toList());
+        if (image != null && !image.isEmpty()) p.setImageUrl(storeImage(image));
+        p.getImages().clear(); p.getImages().addAll(additional.stream().distinct().toList());
         return products.saveAndFlush(p);
     }
 
@@ -189,16 +189,16 @@ public class AdminService {
         Category c = f.id == null ? new Category() : category(f.id);
         Category parent = f.parentId == null ? null : category(f.parentId);
         Set<Long> visited = new HashSet<>();
-        for (Category ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
-            if (!visited.add(ancestor.id) || Objects.equals(ancestor.id, c.id))
+        for (Category ancestor = parent; ancestor != null; ancestor = ancestor.getParent()) {
+            if (!visited.add(ancestor.getId()) || Objects.equals(ancestor.getId(), c.getId()))
                 throw new BusinessException("Danh mục cha không hợp lệ: không được tạo vòng lặp.");
         }
-        boolean duplicate = hierarchy.stream().anyMatch(other -> !Objects.equals(other.id, c.id)
-                && other.name.equalsIgnoreCase(name)
-                && Objects.equals(other.parent == null ? null : other.parent.id, f.parentId));
+        boolean duplicate = hierarchy.stream().anyMatch(other -> !Objects.equals(other.getId(), c.getId())
+                && other.getName().equalsIgnoreCase(name)
+                && Objects.equals(other.getParent() == null ? null : other.getParent().getId(), f.parentId));
         if (duplicate) throw new BusinessException("Tên loại đã tồn tại trong cùng danh mục cha.");
         if (f.sortOrder < 0 || f.sortOrder > 100000) throw new BusinessException("Thứ tự hiển thị phải từ 0 đến 100.000.");
-        c.name = name; c.parent = parent; c.sortOrder = f.sortOrder; c.active = f.active;
+        c.setName(name); c.setParent(parent); c.setSortOrder(f.sortOrder); c.setActive(f.active);
         categories.saveAndFlush(c);
     }
 
@@ -216,21 +216,21 @@ public class AdminService {
     public Page<CustomerOrder> orderPage(String q, OrderStatus status, LocalDate from, LocalDate to, int page) {
         validateDates(from, to);
         return page(orders.findAll().stream()
-                .filter(o -> contains(q, o.code, o.recipient, o.phone, o.account.username))
-                .filter(o -> status == null || o.status == status)
-                .filter(o -> within(o.createdAt, from, to))
-                .sorted(Comparator.comparing((CustomerOrder o) -> o.createdAt).reversed()).toList(), page);
+                .filter(o -> contains(q, o.getCode(), o.getRecipient(), o.getPhone(), o.getAccount().getUsername()))
+                .filter(o -> status == null || o.getStatus() == status)
+                .filter(o -> within(o.getCreatedAt(), from, to))
+                .sorted(Comparator.comparing((CustomerOrder o) -> o.getCreatedAt()).reversed()).toList(), page);
     }
 
     public Page<Product> stockPage(String q, String state, int page) {
         Predicate<Product> stateFilter = switch (state == null ? "" : state) {
-            case "empty" -> p -> p.stock == 0;
-            case "low" -> p -> p.stock > 0 && p.stock <= p.lowStockThreshold;
-            case "available" -> p -> p.stock > p.lowStockThreshold;
+            case "empty" -> p -> p.getStock() == 0;
+            case "low" -> p -> p.getStock() > 0 && p.getStock() <= p.getLowStockThreshold();
+            case "available" -> p -> p.getStock() > p.getLowStockThreshold();
             default -> p -> true;
         };
-        return page(products.findAll().stream().filter(p -> contains(q, p.code, p.name))
-                .filter(stateFilter).sorted(Comparator.comparingInt(p -> p.stock)).toList(), page);
+        return page(products.findAll().stream().filter(p -> contains(q, p.getCode(), p.getName()))
+                .filter(stateFilter).sorted(Comparator.comparingInt(p -> p.getStock())).toList(), page);
     }
 
     public List<StockMovement> recentMovements() {
@@ -242,12 +242,12 @@ public class AdminService {
         if (threshold < 0 || threshold > 1000000) throw new BusinessException("Ngưỡng cảnh báo phải từ 0 đến 1.000.000.");
         Product p = products.lockById(id).orElseThrow(() -> new BusinessException("Không tìm thấy sản phẩm."));
         em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
-        p.lowStockThreshold = threshold;
+        p.setLowStockThreshold(threshold);
     }
 
     public Page<StockReceipt> receiptPage(String q, int page) {
-        return page(receipts.findAll().stream().filter(r -> contains(q, r.code, r.supplier.name))
-                .sorted(Comparator.comparing((StockReceipt r) -> r.createdAt).reversed()).toList(), page);
+        return page(receipts.findAll().stream().filter(r -> contains(q, r.getCode(), r.getSupplier().getName()))
+                .sorted(Comparator.comparing((StockReceipt r) -> r.getCreatedAt()).reversed()).toList(), page);
     }
 
     public StockReceipt receipt(Long id) {
@@ -256,28 +256,28 @@ public class AdminService {
 
     @Transactional
     public StockReceipt confirmReceipt(Long id, UserAccount actor) {
-        UserAccount lockedActor = accounts.lockById(actor.id).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
+        UserAccount lockedActor = accounts.lockById(actor.getId()).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
         em.refresh(lockedActor, LockModeType.PESSIMISTIC_WRITE);
-        if (!lockedActor.enabled || lockedActor.role != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền nhập kho.");
+        if (!lockedActor.isEnabled() || lockedActor.getRole() != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền nhập kho.");
         StockReceipt receipt = receipts.lockById(id).orElseThrow(() -> new BusinessException("Không tìm thấy phiếu nhập."));
         em.refresh(receipt, LockModeType.PESSIMISTIC_WRITE);
-        if (receipt.confirmed) return receipt;
-        if (receipt.items.isEmpty()) throw new BusinessException("Phiếu nhập chưa có sản phẩm.");
-        if (!receipt.supplier.active) throw new BusinessException("Nhà cung cấp đã ngừng hoạt động.");
+        if (receipt.isConfirmed()) return receipt;
+        if (receipt.getItems().isEmpty()) throw new BusinessException("Phiếu nhập chưa có sản phẩm.");
+        if (!receipt.getSupplier().isActive()) throw new BusinessException("Nhà cung cấp đã ngừng hoạt động.");
         LocalDateTime confirmedAt = LocalDateTime.now(ZONE);
-        for (StockReceiptItem item : receipt.items.stream().sorted(Comparator.comparing(i -> i.product.id)).toList()) {
-            if (item.quantity <= 0) throw new BusinessException("Số lượng phiếu nhập không hợp lệ.");
-            money(item.unitCost, "Đơn giá nhập", true);
-            Product product = products.lockById(item.product.id).orElseThrow(() -> new BusinessException("Sản phẩm không còn tồn tại."));
+        for (StockReceiptItem item : receipt.getItems().stream().sorted(Comparator.comparing(i -> i.getProduct().getId())).toList()) {
+            if (item.getQuantity() <= 0) throw new BusinessException("Số lượng phiếu nhập không hợp lệ.");
+            money(item.getUnitCost(), "Đơn giá nhập", true);
+            Product product = products.lockById(item.getProduct().getId()).orElseThrow(() -> new BusinessException("Sản phẩm không còn tồn tại."));
             em.refresh(product, LockModeType.PESSIMISTIC_WRITE);
-            if (product.stock > 10000000 - item.quantity) throw new BusinessException("Số lượng tồn kho vượt giới hạn cho phép.");
-            product.stock += item.quantity; product.purchasePrice = item.unitCost;
-            StockMovement movement = new StockMovement(); movement.product = product;
-            movement.delta = item.quantity; movement.balance = product.stock;
-            movement.reference = receipt.code; movement.reason = "Xác nhận phiếu nhập từ " + receipt.supplier.name;
-            movement.actor = actor.username; movement.createdAt = confirmedAt; movements.save(movement);
+            if (product.getStock() > 10000000 - item.getQuantity()) throw new BusinessException("Số lượng tồn kho vượt giới hạn cho phép.");
+            product.setStock(product.getStock() + item.getQuantity()); product.setPurchasePrice(item.getUnitCost());
+            StockMovement movement = new StockMovement(); movement.setProduct(product);
+            movement.setDelta(item.getQuantity()); movement.setBalance(product.getStock());
+            movement.setReference(receipt.getCode()); movement.setReason("Xác nhận phiếu nhập từ " + receipt.getSupplier().getName());
+            movement.setActor(actor.getUsername()); movement.setCreatedAt(confirmedAt); movements.save(movement);
         }
-        receipt.confirmed = true; receipt.confirmedAt = confirmedAt;
+        receipt.setConfirmed(true); receipt.setConfirmedAt(confirmedAt);
         return receipts.saveAndFlush(receipt);
     }
 
@@ -285,16 +285,16 @@ public class AdminService {
     public StockReceipt receive(ReceiptForm f, UserAccount actor) {
         if (f.requestKey == null || !f.requestKey.matches("[A-Za-z0-9_-]{16,64}"))
             throw new BusinessException("Phiên lập phiếu không hợp lệ. Vui lòng mở lại trang nhập hàng.");
-        UserAccount lockedActor = accounts.lockById(actor.id).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
+        UserAccount lockedActor = accounts.lockById(actor.getId()).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
         em.refresh(lockedActor, LockModeType.PESSIMISTIC_WRITE);
-        if (!lockedActor.enabled || lockedActor.role != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền nhập kho.");
+        if (!lockedActor.isEnabled() || lockedActor.getRole() != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền nhập kho.");
         Optional<StockReceipt> existing = receipts.findByRequestKey(f.requestKey);
         if (existing.isPresent()) {
-            if (!Objects.equals(existing.get().createdBy.id, actor.id)) throw new BusinessException("Phiếu nhập không thuộc phiên của bạn.");
+            if (!Objects.equals(existing.get().getCreatedBy().getId(), actor.getId())) throw new BusinessException("Phiếu nhập không thuộc phiên của bạn.");
             return existing.get();
         }
         if (f.supplierId == null) throw new BusinessException("Vui lòng chọn nhà cung cấp.");
-        Supplier supplier = suppliers.findById(f.supplierId).filter(s -> s.active)
+        Supplier supplier = suppliers.findById(f.supplierId).filter(s -> s.isActive())
                 .orElseThrow(() -> new BusinessException("Nhà cung cấp không tồn tại hoặc đã ngừng hoạt động."));
         if (f.lines == null || f.lines.isEmpty() || f.lines.size() > 100)
             throw new BusinessException("Phiếu nhập phải có từ 1 đến 100 dòng sản phẩm.");
@@ -316,23 +316,23 @@ public class AdminService {
         }
         if (consolidated.isEmpty()) throw new BusinessException("Vui lòng thêm ít nhất một sản phẩm.");
         StockReceipt receipt = new StockReceipt();
-        receipt.code = "PN" + LocalDate.now(ZONE).toString().replace("-", "") + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
-        receipt.requestKey = f.requestKey; receipt.supplier = supplier; receipt.createdBy = lockedActor;
-        receipt.createdAt = LocalDateTime.now(ZONE); receipt.confirmedAt = receipt.createdAt;
-        receipt.confirmed = true; receipt.total = BigDecimal.ZERO;
+        receipt.setCode("PN" + LocalDate.now(ZONE).toString().replace("-", "") + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
+        receipt.setRequestKey(f.requestKey); receipt.setSupplier(supplier); receipt.setCreatedBy(lockedActor);
+        receipt.setCreatedAt(LocalDateTime.now(ZONE)); receipt.setConfirmedAt(receipt.getCreatedAt());
+        receipt.setConfirmed(true); receipt.setTotal(BigDecimal.ZERO);
         for (ReceiptLine line : consolidated.values()) {
             Product p = products.lockById(line.productId).orElseThrow(() -> new BusinessException("Sản phẩm nhập kho không tồn tại."));
             em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
-            if (p.stock > 10000000 - line.quantity) throw new BusinessException("Số lượng tồn kho vượt giới hạn cho phép.");
+            if (p.getStock() > 10000000 - line.quantity) throw new BusinessException("Số lượng tồn kho vượt giới hạn cho phép.");
             StockReceiptItem item = new StockReceiptItem();
-            item.receipt = receipt; item.product = p; item.quantity = line.quantity; item.unitCost = line.unitCost;
-            item.lineTotal = line.unitCost.multiply(BigDecimal.valueOf(line.quantity));
-            receipt.items.add(item); receipt.total = receipt.total.add(item.lineTotal);
-            p.stock += line.quantity; p.purchasePrice = line.unitCost;
+            item.setReceipt(receipt); item.setProduct(p); item.setQuantity(line.quantity); item.setUnitCost(line.unitCost);
+            item.setLineTotal(line.unitCost.multiply(BigDecimal.valueOf(line.quantity)));
+            receipt.getItems().add(item); receipt.setTotal(receipt.getTotal().add(item.getLineTotal()));
+            p.setStock(p.getStock() + line.quantity); p.setPurchasePrice(line.unitCost);
             StockMovement movement = new StockMovement();
-            movement.product = p; movement.delta = line.quantity; movement.balance = p.stock;
-            movement.reference = receipt.code; movement.reason = "Nhập hàng từ " + supplier.name;
-            movement.actor = actor.username; movement.createdAt = receipt.createdAt;
+            movement.setProduct(p); movement.setDelta(line.quantity); movement.setBalance(p.getStock());
+            movement.setReference(receipt.getCode()); movement.setReason("Nhập hàng từ " + supplier.getName());
+            movement.setActor(actor.getUsername()); movement.setCreatedAt(receipt.getCreatedAt());
             movements.save(movement);
         }
         return receipts.saveAndFlush(receipt);
@@ -341,19 +341,19 @@ public class AdminService {
     @Transactional
     public void saveSupplier(SupplierForm f) {
         String name = required(f.name, "Tên nhà cung cấp", 180);
-        if (suppliers.findAll().stream().anyMatch(s -> s.name.equalsIgnoreCase(name)))
+        if (suppliers.findAll().stream().anyMatch(s -> s.getName().equalsIgnoreCase(name)))
             throw new BusinessException("Nhà cung cấp đã tồn tại.");
-        Supplier s = new Supplier(); s.name = name; s.email = email(f.email, false);
-        s.phone = phone(f.phone, false); s.address = optional(f.address, 500); s.active = true;
+        Supplier s = new Supplier(); s.setName(name); s.setEmail(email(f.email, false));
+        s.setPhone(phone(f.phone, false)); s.setAddress(optional(f.address, 500)); s.setActive(true);
         suppliers.saveAndFlush(s);
     }
 
     public Page<UserAccount> accountPage(String q, Role role, String state, int page) {
-        return page(accounts.findAll().stream().filter(a -> contains(q, a.username, a.email, a.fullName, a.phone))
-                .filter(a -> role == null || a.role == role)
-                .filter(a -> !"active".equals(state) || a.enabled)
-                .filter(a -> !"locked".equals(state) || !a.enabled)
-                .sorted(Comparator.comparing((UserAccount a) -> a.id).reversed()).toList(), page);
+        return page(accounts.findAll().stream().filter(a -> contains(q, a.getUsername(), a.getEmail(), a.getFullName(), a.getPhone()))
+                .filter(a -> role == null || a.getRole() == role)
+                .filter(a -> !"active".equals(state) || a.isEnabled())
+                .filter(a -> !"locked".equals(state) || !a.isEnabled())
+                .sorted(Comparator.comparing((UserAccount a) -> a.getId()).reversed()).toList(), page);
     }
 
     @Transactional
@@ -362,24 +362,24 @@ public class AdminService {
         em.createQuery("select a from UserAccount a where a.role = :role order by a.id", UserAccount.class)
                 .setParameter("role", Role.ADMIN).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList()
                 .forEach(a -> em.refresh(a, LockModeType.PESSIMISTIC_WRITE));
-        UserAccount currentActor = accounts.lockById(actor.id).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
+        UserAccount currentActor = accounts.lockById(actor.getId()).orElseThrow(() -> new BusinessException("Tài khoản không tồn tại."));
         em.refresh(currentActor, LockModeType.PESSIMISTIC_WRITE);
-        if (!currentActor.enabled || currentActor.role != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền quản trị.");
+        if (!currentActor.isEnabled() || currentActor.getRole() != Role.ADMIN) throw new BusinessException("Tài khoản không có quyền quản trị.");
         UserAccount a = accounts.lockById(id).orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản."));
         em.refresh(a, LockModeType.PESSIMISTIC_WRITE);
         if (f.role == null) throw new BusinessException("Vui lòng chọn vai trò hợp lệ.");
-        if (Objects.equals(a.id, actor.id) && (!f.enabled || f.role != Role.ADMIN))
+        if (Objects.equals(a.getId(), actor.getId()) && (!f.enabled || f.role != Role.ADMIN))
             throw new BusinessException("Bạn không thể khóa hoặc hạ vai trò của chính mình.");
-        if (a.enabled && a.role == Role.ADMIN && (!f.enabled || f.role != Role.ADMIN)
+        if (a.isEnabled() && a.getRole() == Role.ADMIN && (!f.enabled || f.role != Role.ADMIN)
                 && accounts.countByRoleAndEnabledTrue(Role.ADMIN) <= 1)
             throw new BusinessException("Phải giữ ít nhất một quản trị viên đang hoạt động.");
         String newEmail = email(f.email, true);
-        accounts.findByEmailIgnoreCase(newEmail).filter(other -> !Objects.equals(other.id, id)).ifPresent(other -> {
+        accounts.findByEmailIgnoreCase(newEmail).filter(other -> !Objects.equals(other.getId(), id)).ifPresent(other -> {
             throw new BusinessException("Email đã được sử dụng bởi tài khoản khác.");
         });
-        a.fullName = required(f.fullName, "Họ tên", 150); a.email = newEmail;
-        a.phone = phone(f.phone, false); a.address = optional(f.address, 500);
-        a.role = f.role; a.enabled = f.enabled;
+        a.setFullName(required(f.fullName, "Họ tên", 150)); a.setEmail(newEmail);
+        a.setPhone(phone(f.phone, false)); a.setAddress(optional(f.address, 500));
+        a.setRole(f.role); a.setEnabled(f.enabled);
         accounts.saveAndFlush(a);
     }
 
