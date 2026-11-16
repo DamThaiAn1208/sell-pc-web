@@ -30,7 +30,7 @@ public class SecurityConfig {
                 List<String> alerts=cart.mergeGuest(account,request.getSession());
                 if(!alerts.isEmpty())request.getSession().setAttribute("cartMergeNotice",String.join(" ",alerts));
                 var saved=new org.springframework.security.web.savedrequest.HttpSessionRequestCache().getRequest(request,response);
-                if(saved==null && account.role==iuh.fit.webpc.entity.Role.ADMIN){response.sendRedirect(request.getContextPath()+"/admin");return;}
+                if(saved==null && account.getRole()==iuh.fit.webpc.entity.Role.ADMIN){response.sendRedirect(request.getContextPath()+"/admin");return;}
                 success.onAuthenticationSuccess(request,response,authentication);
             }).failureUrl("/login?error").permitAll())
             .logout(l->l.logoutSuccessUrl("/login?logout").invalidateHttpSession(true).deleteCookies("JSESSIONID"))

@@ -53,8 +53,8 @@ public class DemoDataInitializer implements ApplicationRunner {
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")).withNano(0);
         UserAccount admin = account("admin", "admin@pcspace.example", "Quản trị viên", Role.ADMIN, adminPassword, now);
         UserAccount customer = account("thaian", "thaian@pcspace.example", "Đàm Thái An", Role.CUSTOMER, customerPassword, now);
-        customer.phone = "0912345678";
-        customer.address = "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh";
+        customer.setPhone("0912345678");
+        customer.setAddress("20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh");
 
         Category gaming = category("PC Gaming", null, 1);
         Category office = category("PC Văn phòng", null, 2);
@@ -85,11 +85,11 @@ public class DemoDataInitializer implements ApplicationRunner {
                 "Core i5 · 16GB · SSD 512GB", "9990000", "/images/product-pc.svg", 5);
 
         Supplier supplier = new Supplier();
-        supplier.name = "Công ty phân phối Công Nghệ Việt";
-        supplier.email = "demo-supplier@pcspace.example";
-        supplier.phone = "02812345678";
-        supplier.address = "TP. Hồ Chí Minh (dữ liệu minh họa)";
-        supplier.active = true;
+        supplier.setName("Công ty phân phối Công Nghệ Việt");
+        supplier.setEmail("demo-supplier@pcspace.example");
+        supplier.setPhone("02812345678");
+        supplier.setAddress("TP. Hồ Chí Minh (dữ liệu minh họa)");
+        supplier.setActive(true);
         em.persist(supplier);
 
         Map<Product, Integer> opening = new LinkedHashMap<>();
@@ -100,7 +100,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         opening.put(work, 12);
         receipt("PN1021", "demo-receipt-opening", supplier, admin, opening, true, now.minusDays(30));
         // Creator Studio deliberately has stock 0, matching the out-of-stock design.
-        studio.stock = 0;
+        studio.setStock(0);
 
         order("DH1021", customer, OrderStatus.COMPLETED, PaymentMethod.COD, false,
                 Map.of(nova, 1, intel, 1), now.minusDays(5));
@@ -129,23 +129,23 @@ public class DemoDataInitializer implements ApplicationRunner {
     private UserAccount account(String username, String email, String name, Role role,
                                 String password, LocalDateTime now) {
         UserAccount account = new UserAccount();
-        account.username = username;
-        account.email = email;
-        account.fullName = name;
-        account.passwordHash = encoder.encode(password);
-        account.role = role;
-        account.enabled = true;
-        account.createdAt = now.minusDays(45);
+        account.setUsername(username);
+        account.setEmail(email);
+        account.setFullName(name);
+        account.setPasswordHash(encoder.encode(password));
+        account.setRole(role);
+        account.setEnabled(true);
+        account.setCreatedAt(now.minusDays(45));
         em.persist(account);
         return account;
     }
 
     private Category category(String name, Category parent, int order) {
         Category category = new Category();
-        category.name = name;
-        category.parent = parent;
-        category.sortOrder = order;
-        category.active = true;
+        category.setName(name);
+        category.setParent(parent);
+        category.setSortOrder(order);
+        category.setActive(true);
         em.persist(category);
         return category;
     }
@@ -154,25 +154,25 @@ public class DemoDataInitializer implements ApplicationRunner {
                             String cpu, String ram, String gpu, String storage,
                             String summary, String price, String image, int threshold) {
         Product product = new Product();
-        product.code = code;
-        product.name = name;
-        product.category = category;
-        product.brand = brand;
-        product.cpu = cpu;
-        product.ram = ram;
-        product.gpu = gpu;
-        product.storage = storage;
-        product.configSummary = summary;
-        product.description = name + " là lựa chọn phù hợp cho học tập, làm việc và giải trí. "
+        product.setCode(code);
+        product.setName(name);
+        product.setCategory(category);
+        product.setBrand(brand);
+        product.setCpu(cpu);
+        product.setRam(ram);
+        product.setGpu(gpu);
+        product.setStorage(storage);
+        product.setConfigSummary(summary);
+        product.setDescription(name + " là lựa chọn phù hợp cho học tập, làm việc và giải trí. "
                 + "Sản phẩm chính hãng, thông tin cấu hình và giá bán minh bạch. "
-                + "Dữ liệu này dùng để trình diễn ứng dụng PCSPACE.";
-        product.price = new BigDecimal(price);
-        product.purchasePrice = product.price.multiply(new BigDecimal("0.80")).setScale(2);
-        product.imageUrl = image;
-        product.images.add(image);
-        product.stock = 0;
-        product.lowStockThreshold = threshold;
-        product.active = true;
+                + "Dữ liệu này dùng để trình diễn ứng dụng PCSPACE.");
+        product.setPrice(new BigDecimal(price));
+        product.setPurchasePrice(product.getPrice().multiply(new BigDecimal("0.80")).setScale(2));
+        product.setImageUrl(image);
+        product.getImages().add(image);
+        product.setStock(0);
+        product.setLowStockThreshold(threshold);
+        product.setActive(true);
         em.persist(product);
         return product;
     }
@@ -180,27 +180,27 @@ public class DemoDataInitializer implements ApplicationRunner {
     private void receipt(String code, String key, Supplier supplier, UserAccount admin,
                          Map<Product, Integer> lines, boolean confirmed, LocalDateTime time) {
         StockReceipt receipt = new StockReceipt();
-        receipt.code = code;
-        receipt.requestKey = key;
-        receipt.supplier = supplier;
-        receipt.createdBy = admin;
-        receipt.createdAt = time;
-        receipt.confirmed = confirmed;
-        receipt.confirmedAt = confirmed ? time.plusMinutes(5) : null;
-        receipt.total = BigDecimal.ZERO;
+        receipt.setCode(code);
+        receipt.setRequestKey(key);
+        receipt.setSupplier(supplier);
+        receipt.setCreatedBy(admin);
+        receipt.setCreatedAt(time);
+        receipt.setConfirmed(confirmed);
+        receipt.setConfirmedAt(confirmed ? time.plusMinutes(5) : null);
+        receipt.setTotal(BigDecimal.ZERO);
         for (Map.Entry<Product, Integer> entry : lines.entrySet()) {
             Product product = entry.getKey();
             StockReceiptItem item = new StockReceiptItem();
-            item.receipt = receipt;
-            item.product = product;
-            item.quantity = entry.getValue();
-            item.unitCost = product.purchasePrice;
-            item.lineTotal = item.unitCost.multiply(BigDecimal.valueOf(item.quantity));
-            receipt.items.add(item);
-            receipt.total = receipt.total.add(item.lineTotal);
+            item.setReceipt(receipt);
+            item.setProduct(product);
+            item.setQuantity(entry.getValue());
+            item.setUnitCost(product.getPurchasePrice());
+            item.setLineTotal(item.getUnitCost().multiply(BigDecimal.valueOf(item.getQuantity())));
+            receipt.getItems().add(item);
+            receipt.setTotal(receipt.getTotal().add(item.getLineTotal()));
             if (confirmed) {
-                product.stock += item.quantity;
-                movement(product, item.quantity, code, "Nhập hàng theo phiếu nhập", admin.username, receipt.confirmedAt);
+                product.setStock(product.getStock() + item.getQuantity());
+                movement(product, item.getQuantity(), code, "Nhập hàng theo phiếu nhập", admin.getUsername(), receipt.getConfirmedAt());
             }
         }
         em.persist(receipt);
@@ -210,41 +210,41 @@ public class DemoDataInitializer implements ApplicationRunner {
                        PaymentMethod method, boolean paidBankCancellation,
                        Map<Product, Integer> lines, LocalDateTime time) {
         CustomerOrder order = new CustomerOrder();
-        order.code = code;
-        order.requestKey = "demo-order-" + code;
-        order.account = customer;
-        order.recipient = customer.fullName;
-        order.phone = customer.phone;
-        order.address = customer.address;
-        order.note = "Đơn hàng mẫu để kiểm thử nghiệp vụ.";
-        order.paymentMethod = method;
-        order.paymentStatus = status == OrderStatus.COMPLETED ? PaymentStatus.PAID
-                : paidBankCancellation ? PaymentStatus.REFUND_PENDING : PaymentStatus.UNPAID;
-        order.status = status;
-        order.createdAt = time;
-        order.completedAt = status == OrderStatus.COMPLETED ? time.plusHours(3) : null;
-        order.stockRestored = status == OrderStatus.CANCELLED;
-        order.total = BigDecimal.ZERO;
+        order.setCode(code);
+        order.setRequestKey("demo-order-" + code);
+        order.setAccount(customer);
+        order.setRecipient(customer.getFullName());
+        order.setPhone(customer.getPhone());
+        order.setAddress(customer.getAddress());
+        order.setNote("Đơn hàng mẫu để kiểm thử nghiệp vụ.");
+        order.setPaymentMethod(method);
+        order.setPaymentStatus(status == OrderStatus.COMPLETED ? PaymentStatus.PAID
+                : paidBankCancellation ? PaymentStatus.REFUND_PENDING : PaymentStatus.UNPAID);
+        order.setStatus(status);
+        order.setCreatedAt(time);
+        order.setCompletedAt(status == OrderStatus.COMPLETED ? time.plusHours(3) : null);
+        order.setStockRestored(status == OrderStatus.CANCELLED);
+        order.setTotal(BigDecimal.ZERO);
         for (Map.Entry<Product, Integer> entry : lines.entrySet()) {
             Product product = entry.getKey();
             OrderItem item = new OrderItem();
-            item.order = order;
-            item.product = product;
-            item.productName = product.name;
-            item.configSummary = product.configSummary;
-            item.unitPrice = product.price;
-            item.quantity = entry.getValue();
-            item.lineTotal = item.unitPrice.multiply(BigDecimal.valueOf(item.quantity));
-            order.items.add(item);
-            order.total = order.total.add(item.lineTotal);
-            product.stock -= item.quantity;
-            movement(product, -item.quantity, code, "Đặt hàng", customer.username, time);
+            item.setOrder(order);
+            item.setProduct(product);
+            item.setProductName(product.getName());
+            item.setConfigSummary(product.getConfigSummary());
+            item.setUnitPrice(product.getPrice());
+            item.setQuantity(entry.getValue());
+            item.setLineTotal(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            order.getItems().add(item);
+            order.setTotal(order.getTotal().add(item.getLineTotal()));
+            product.setStock(product.getStock() - item.getQuantity());
+            movement(product, -item.getQuantity(), code, "Đặt hàng", customer.getUsername(), time);
             if (status == OrderStatus.CANCELLED) {
-                product.stock += item.quantity;
-                movement(product, item.quantity, code, "Hoàn tồn khi hủy đơn", "admin", time.plusHours(1));
+                product.setStock(product.getStock() + item.getQuantity());
+                movement(product, item.getQuantity(), code, "Hoàn tồn khi hủy đơn", "admin", time.plusHours(1));
             }
         }
-        event(order, OrderStatus.PENDING, customer.username, "Khách hàng tạo đơn", time);
+        event(order, OrderStatus.PENDING, customer.getUsername(), "Khách hàng tạo đơn", time);
         if (status == OrderStatus.APPROVED || status == OrderStatus.SHIPPING || status == OrderStatus.COMPLETED
                 || paidBankCancellation) {
             event(order, OrderStatus.APPROVED, "admin",
@@ -254,7 +254,7 @@ public class DemoDataInitializer implements ApplicationRunner {
             event(order, OrderStatus.SHIPPING, "admin", "Bắt đầu giao hàng", time.plusHours(1));
         }
         if (status == OrderStatus.COMPLETED) {
-            event(order, OrderStatus.COMPLETED, "admin", "Giao hàng và thu tiền thành công", order.completedAt);
+            event(order, OrderStatus.COMPLETED, "admin", "Giao hàng và thu tiền thành công", order.getCompletedAt());
         }
         if (status == OrderStatus.CANCELLED) {
             event(order, OrderStatus.CANCELLED, "admin",
@@ -266,23 +266,23 @@ public class DemoDataInitializer implements ApplicationRunner {
 
     private void event(CustomerOrder order, OrderStatus status, String actor, String note, LocalDateTime time) {
         OrderEvent event = new OrderEvent();
-        event.order = order;
-        event.status = status;
-        event.actor = actor;
-        event.note = note;
-        event.createdAt = time;
-        order.history.add(event);
+        event.setOrder(order);
+        event.setStatus(status);
+        event.setActor(actor);
+        event.setNote(note);
+        event.setCreatedAt(time);
+        order.getHistory().add(event);
     }
 
     private void movement(Product product, int delta, String reference, String reason, String actor, LocalDateTime time) {
         StockMovement movement = new StockMovement();
-        movement.product = product;
-        movement.delta = delta;
-        movement.balance = product.stock;
-        movement.reference = reference;
-        movement.reason = reason;
-        movement.actor = actor;
-        movement.createdAt = time;
+        movement.setProduct(product);
+        movement.setDelta(delta);
+        movement.setBalance(product.getStock());
+        movement.setReference(reference);
+        movement.setReason(reason);
+        movement.setActor(actor);
+        movement.setCreatedAt(time);
         em.persist(movement);
     }
 }
