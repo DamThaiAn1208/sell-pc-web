@@ -130,7 +130,7 @@ public class AdminController {
 
     @GetMapping("/orders/{id}")
     public String order(@PathVariable Long id, Model model) {
-        CustomerOrder order = orders.findForAdmin(id); page(model, "orders", "Đơn hàng #" + order.code);
+        CustomerOrder order = orders.findForAdmin(id); page(model, "orders", "Đơn hàng #" + order.getCode());
         model.addAttribute("order", order); return "admin/order-detail";
     }
 
@@ -182,13 +182,13 @@ public class AdminController {
         try {
             StockReceipt receipt = admin.receive(form, accounts.current(authentication));
             redirect.addFlashAttribute("success", "Đã xác nhận phiếu nhập và cập nhật tồn kho.");
-            return "redirect:/admin/receipts/" + receipt.id;
+            return "redirect:/admin/receipts/" + receipt.getId();
         } catch (BusinessException ex) { model.addAttribute("error", ex.getMessage()); return receiptForm(form, model); }
     }
 
     @GetMapping("/receipts/{id}")
     public String receipt(@PathVariable Long id, Model model) {
-        StockReceipt receipt = admin.receipt(id); page(model, "receipts", "Phiếu nhập #" + receipt.code);
+        StockReceipt receipt = admin.receipt(id); page(model, "receipts", "Phiếu nhập #" + receipt.getCode());
         model.addAttribute("receipt", receipt); return "admin/receipt-detail";
     }
 
