@@ -31,13 +31,13 @@ public final class AdminForms {
 
         public static ProductForm from(Product p) {
             ProductForm f = new ProductForm();
-            f.id = p.id; f.code = p.code; f.name = p.name;
-            f.categoryId = p.category == null ? null : p.category.id;
-            f.brand = p.brand; f.cpu = p.cpu; f.ram = p.ram;
-            f.gpu = p.gpu; f.storage = p.storage; f.configSummary = p.configSummary;
-            f.description = p.description; f.price = p.price; f.imageUrl = p.imageUrl;
-            f.additionalImages = String.join("\n", p.images);
-            f.active = p.active; f.lowStockThreshold = p.lowStockThreshold;
+            f.id = p.getId(); f.code = p.getCode(); f.name = p.getName();
+            f.categoryId = p.getCategory() == null ? null : p.getCategory().getId();
+            f.brand = p.getBrand(); f.cpu = p.getCpu(); f.ram = p.getRam();
+            f.gpu = p.getGpu(); f.storage = p.getStorage(); f.configSummary = p.getConfigSummary();
+            f.description = p.getDescription(); f.price = p.getPrice(); f.imageUrl = p.getImageUrl();
+            f.additionalImages = String.join("\n", p.getImages());
+            f.active = p.isActive(); f.lowStockThreshold = p.getLowStockThreshold();
             return f;
         }
         public Long getId() { return id; }
@@ -67,9 +67,9 @@ public final class AdminForms {
 
         public static CategoryForm from(Category c) {
             CategoryForm f = new CategoryForm();
-            f.id = c.id; f.name = c.name;
-            f.parentId = c.parent == null ? null : c.parent.id;
-            f.sortOrder = c.sortOrder; f.active = c.active;
+            f.id = c.getId(); f.name = c.getName();
+            f.parentId = c.getParent() == null ? null : c.getParent().getId();
+            f.sortOrder = c.getSortOrder(); f.active = c.isActive();
             return f;
         }
         public Long getId() { return id; }
