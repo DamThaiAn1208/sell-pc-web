@@ -94,17 +94,17 @@ class HttpSecurityIntegrationTests {
             other = account("webother_" + suffix, Role.CUSTOMER, passwordHash);
             admin = account("webadmin_" + suffix, Role.ADMIN, passwordHash);
             Category category = new Category();
-            category.name = "HTTP " + suffix;
+            category.setName("HTTP " + suffix);
             categories.saveAndFlush(category);
             product = new Product();
-            product.code = "HTTP-" + suffix;
-            product.name = "PC HTTP " + suffix;
-            product.category = category;
-            product.price = new BigDecimal("1299000.00");
-            product.purchasePrice = new BigDecimal("900000.00");
-            product.stock = 10;
-            product.active = true;
-            product.configSummary = "Cấu hình HTTP";
+            product.setCode("HTTP-" + suffix);
+            product.setName("PC HTTP " + suffix);
+            product.setCategory(category);
+            product.setPrice(new BigDecimal("1299000.00"));
+            product.setPurchasePrice(new BigDecimal("900000.00"));
+            product.setStock(10);
+            product.setActive(true);
+            product.setConfigSummary("Cấu hình HTTP");
             products.saveAndFlush(product);
         });
     }
@@ -112,17 +112,17 @@ class HttpSecurityIntegrationTests {
     @Test
     void csrfIsRequiredForGuestCartMutationAndLogin() throws Exception {
         MockHttpSession guest = new MockHttpSession();
-        mvc.perform(post("/cart/add").session(guest).param("productId", product.id.toString()).param("quantity", "2"))
+        mvc.perform(post("/cart/add").session(guest).param("productId", product.getId().toString()).param("quantity", "2"))
                 .andExpect(status().isForbidden());
         assertThat(carts.view(null, guest).lines()).isEmpty();
 
-        mvc.perform(post("/login").session(guest).param("username", buyer.username).param("password", OLD_PASSWORD))
+        mvc.perform(post("/login").session(guest).param("username", buyer.getUsername()).param("password", OLD_PASSWORD))
                 .andExpect(status().isForbidden());
         assertThat(guest.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)).isNull();
 
         mvc.perform(post("/cart/add").with(csrf()).session(guest)
-                        .param("productId", product.id.toString()).param("quantity", "2"))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/products/" + product.id));
+                        .param("productId", product.getId().toString()).param("quantity", "2"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/products/" + product.getId()));
         assertThat(carts.view(null, guest).count()).isEqualTo(2);
     }
 
@@ -131,7 +131,7 @@ class HttpSecurityIntegrationTests {
         MockHttpSession guest = new MockHttpSession();
         String oldSessionId = guest.getId();
         mvc.perform(post("/cart/add").with(csrf()).session(guest)
-                        .param("productId", product.id.toString()).param("quantity", "2"))
+                        .param("productId", product.getId().toString()).param("quantity", "2"))
                 .andExpect(status().is3xxRedirection());
 
         MockHttpSession authenticated = login(buyer, guest, OLD_PASSWORD);
@@ -141,11 +141,11 @@ class HttpSecurityIntegrationTests {
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
         assertThat(context).isNotNull();
         assertThat(context.getAuthentication().getPrincipal()).isInstanceOf(AppPrincipal.class);
-        assertThat(context.getAuthentication().getName()).isEqualTo(buyer.username);
-        assertThat(cartItems.findByAccountIdAndProductId(buyer.id, product.id).orElseThrow().quantity).isEqualTo(2);
+        assertThat(context.getAuthentication().getName()).isEqualTo(buyer.getUsername());
+        assertThat(cartItems.findByAccountIdAndProductId(buyer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(2);
         assertThat(carts.view(null, authenticated).lines()).isEmpty();
         carts.mergeGuest(buyer, authenticated);
-        assertThat(cartItems.findByAccountIdAndProductId(buyer.id, product.id).orElseThrow().quantity).isEqualTo(2);
+        assertThat(cartItems.findByAccountIdAndProductId(buyer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(2);
     }
 
     @Test
@@ -154,7 +154,7 @@ class HttpSecurityIntegrationTests {
         mvc.perform(get("/checkout").session(guest)).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("**/login"));
         MvcResult login = mvc.perform(post("/login").with(csrf()).session(guest)
-                        .param("username", buyer.username).param("password", OLD_PASSWORD))
+                        .param("username", buyer.getUsername()).param("password", OLD_PASSWORD))
                 .andExpect(status().is3xxRedirection()).andReturn();
         assertThat(login.getResponse().getRedirectedUrl()).contains("/checkout");
         mvc.perform(get("/account/profile")).andExpect(status().is3xxRedirection())
@@ -165,39 +165,39 @@ class HttpSecurityIntegrationTests {
     void customerCannotAccessAdminAndCannotForgeProfileOwnerOrRole() throws Exception {
         MockHttpSession session = login(buyer, new MockHttpSession(), OLD_PASSWORD);
         mvc.perform(get("/admin").session(session)).andExpect(status().isForbidden());
-        String otherName = other.fullName;
+        String otherName = other.getFullName();
         mvc.perform(post("/account/profile").with(csrf()).session(session)
-                        .param("fullName", "Tên đã đổi qua HTTP").param("email", buyer.email)
+                        .param("fullName", "Tên đã đổi qua HTTP").param("email", buyer.getEmail())
                         .param("phone", "0912345678").param("address", "Địa chỉ hợp lệ tại TP. Hồ Chí Minh")
-                        .param("id", other.id.toString()).param("role", "ADMIN").param("enabled", "false"))
+                        .param("id", other.getId().toString()).param("role", "ADMIN").param("enabled", "false"))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/account/profile"));
-        UserAccount updated = accounts.findById(buyer.id).orElseThrow();
-        assertThat(updated.fullName).isEqualTo("Tên đã đổi qua HTTP");
-        assertThat(updated.role).isEqualTo(Role.CUSTOMER);
-        assertThat(updated.enabled).isTrue();
-        assertThat(accounts.findById(other.id).orElseThrow().fullName).isEqualTo(otherName);
+        UserAccount updated = accounts.findById(buyer.getId()).orElseThrow();
+        assertThat(updated.getFullName()).isEqualTo("Tên đã đổi qua HTTP");
+        assertThat(updated.getRole()).isEqualTo(Role.CUSTOMER);
+        assertThat(updated.isEnabled()).isTrue();
+        assertThat(accounts.findById(other.getId()).orElseThrow().getFullName()).isEqualTo(otherName);
     }
 
     @Test
     void lockedAccountInvalidatesExistingSessionBeforePostCanMutateData() throws Exception {
         MockHttpSession session = login(buyer, new MockHttpSession(), OLD_PASSWORD);
-        tx.executeWithoutResult(status -> accounts.findById(buyer.id).orElseThrow().enabled = false);
+        tx.executeWithoutResult(status -> accounts.findById(buyer.getId()).orElseThrow().setEnabled(false));
 
         mvc.perform(post("/cart/add").with(csrf()).session(session)
-                        .param("productId", product.id.toString()).param("quantity", "1"))
+                        .param("productId", product.getId().toString()).param("quantity", "1"))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
         assertThat(session.isInvalid()).isTrue();
-        assertThat(cartItems.findByAccountId(buyer.id)).isEmpty();
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
+        assertThat(cartItems.findByAccountId(buyer.getId())).isEmpty();
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
 
-        mvc.perform(post("/login").with(csrf()).param("username", buyer.username).param("password", OLD_PASSWORD))
+        mvc.perform(post("/login").with(csrf()).param("username", buyer.getUsername()).param("password", OLD_PASSWORD))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?error"));
     }
 
     @Test
     void roleChangeInvalidatesAnAlreadyAuthenticatedAdminSession() throws Exception {
         MockHttpSession session = login(admin, new MockHttpSession(), OLD_PASSWORD);
-        tx.executeWithoutResult(status -> accounts.findById(admin.id).orElseThrow().role = Role.CUSTOMER);
+        tx.executeWithoutResult(status -> accounts.findById(admin.getId()).orElseThrow().setRole(Role.CUSTOMER));
 
         mvc.perform(get("/admin").session(session))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
@@ -209,18 +209,18 @@ class HttpSecurityIntegrationTests {
         CustomerOrder order = createOrderFor(buyer);
         MockHttpSession attackersSession = login(other, new MockHttpSession(), OLD_PASSWORD);
 
-        mvc.perform(post("/orders/" + order.id + "/cancel").with(csrf()).session(attackersSession)
+        mvc.perform(post("/orders/" + order.getId() + "/cancel").with(csrf()).session(attackersSession)
                         .param("reason", "Đã sửa URL sang đơn người khác"))
                 .andExpect(status().isForbidden());
-        assertThat(orderRepository.findById(order.id).orElseThrow().status).isEqualTo(OrderStatus.PENDING);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(9);
+        assertThat(orderRepository.findById(order.getId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(9);
     }
 
     @Test
     void checkoutKeyIsSessionBoundConsumedOnSuccessAndSafeOnRetry() throws Exception {
         MockHttpSession session = login(buyer, new MockHttpSession(), OLD_PASSWORD);
         mvc.perform(post("/cart/add").with(csrf()).session(session)
-                        .param("productId", product.id.toString()).param("quantity", "2"))
+                        .param("productId", product.getId().toString()).param("quantity", "2"))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(get("/checkout").session(session)).andExpect(status().isOk());
         String key = (String) session.getAttribute("checkoutKey");
@@ -229,20 +229,20 @@ class HttpSecurityIntegrationTests {
         String forgedKey = UUID.randomUUID().toString();
         mvc.perform(checkoutPost(session, forgedKey)).andExpect(status().isOk())
                 .andExpect(model().attributeExists("error"));
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.id)).isEmpty();
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId())).isEmpty();
 
         MvcResult placed = mvc.perform(checkoutPost(session, key))
                 .andExpect(status().is3xxRedirection()).andReturn();
         String target = placed.getResponse().getRedirectedUrl();
         assertThat(target).startsWith("/orders/");
         assertThat(session.getAttribute("checkoutKey")).isNull();
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(8);
-        assertThat(cartItems.findByAccountId(buyer.id)).isEmpty();
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(8);
+        assertThat(cartItems.findByAccountId(buyer.getId())).isEmpty();
 
         mvc.perform(checkoutPost(session, key)).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(target));
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.id)).hasSize(1);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(8);
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId())).hasSize(1);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(8);
     }
 
     @Test
@@ -257,9 +257,9 @@ class HttpSecurityIntegrationTests {
                         .param("token", raw).param("password", NEW_PASSWORD).param("confirmPassword", NEW_PASSWORD))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?reset"));
 
-        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.id).orElseThrow().passwordHash)).isTrue();
-        assertThat(resetTokens.findByTokenHash(hash(raw)).orElseThrow().usedAt).isNotNull();
-        assertThat(resetTokens.findByTokenHash(hash(sibling)).orElseThrow().usedAt).isNotNull();
+        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.getId()).orElseThrow().getPasswordHash())).isTrue();
+        assertThat(resetTokens.findByTokenHash(hash(raw)).orElseThrow().getUsedAt()).isNotNull();
+        assertThat(resetTokens.findByTokenHash(hash(sibling)).orElseThrow().getUsedAt()).isNotNull();
         mvc.perform(get("/account/profile").session(oldSession))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?expired"));
         assertThat(oldSession.isInvalid()).isTrue();
@@ -268,8 +268,8 @@ class HttpSecurityIntegrationTests {
                         .param("token", raw).param("password", "UnexpectedAgain123!").param("confirmPassword", "UnexpectedAgain123!"))
                 .andExpect(status().isOk()).andExpect(model().attribute("invalidToken", true))
                 .andExpect(model().attributeExists("error"));
-        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.id).orElseThrow().passwordHash)).isTrue();
-        mvc.perform(post("/login").with(csrf()).param("username", buyer.username).param("password", OLD_PASSWORD))
+        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.getId()).orElseThrow().getPasswordHash())).isTrue();
+        mvc.perform(post("/login").with(csrf()).param("username", buyer.getUsername()).param("password", OLD_PASSWORD))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?error"));
         login(buyer, new MockHttpSession(), NEW_PASSWORD);
     }
@@ -278,33 +278,33 @@ class HttpSecurityIntegrationTests {
     void expiredResetTokenCannotChangePassword() throws Exception {
         String raw = randomToken();
         saveToken(buyer, raw, LocalDateTime.now(clock).minusDays(1));
-        String originalHash = accounts.findById(buyer.id).orElseThrow().passwordHash;
+        String originalHash = accounts.findById(buyer.getId()).orElseThrow().getPasswordHash();
 
         mvc.perform(post("/reset-password").with(csrf())
                         .param("token", raw).param("password", NEW_PASSWORD).param("confirmPassword", NEW_PASSWORD))
                 .andExpect(status().isOk()).andExpect(model().attribute("invalidToken", true))
                 .andExpect(model().attributeExists("error"));
 
-        assertThat(accounts.findById(buyer.id).orElseThrow().passwordHash).isEqualTo(originalHash);
-        assertThat(resetTokens.findByTokenHash(hash(raw)).orElseThrow().usedAt).isNull();
+        assertThat(accounts.findById(buyer.getId()).orElseThrow().getPasswordHash()).isEqualTo(originalHash);
+        assertThat(resetTokens.findByTokenHash(hash(raw)).orElseThrow().getUsedAt()).isNull();
     }
 
     @Test
     void changingPasswordRequiresCurrentPasswordThenInvalidatesSession() throws Exception {
         MockHttpSession session = login(buyer, new MockHttpSession(), OLD_PASSWORD);
-        String originalHash = accounts.findById(buyer.id).orElseThrow().passwordHash;
+        String originalHash = accounts.findById(buyer.getId()).orElseThrow().getPasswordHash();
         mvc.perform(post("/account/password").with(csrf()).session(session)
                         .param("currentPassword", "IncorrectPassword123!").param("newPassword", NEW_PASSWORD)
                         .param("confirmPassword", NEW_PASSWORD))
                 .andExpect(status().isOk()).andExpect(model().attributeExists("error"));
-        assertThat(accounts.findById(buyer.id).orElseThrow().passwordHash).isEqualTo(originalHash);
+        assertThat(accounts.findById(buyer.getId()).orElseThrow().getPasswordHash()).isEqualTo(originalHash);
 
         mvc.perform(post("/account/password").with(csrf()).session(session)
                         .param("currentPassword", OLD_PASSWORD).param("newPassword", NEW_PASSWORD)
                         .param("confirmPassword", NEW_PASSWORD))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?changed"));
         assertThat(session.isInvalid()).isTrue();
-        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.id).orElseThrow().passwordHash)).isTrue();
+        assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.getId()).orElseThrow().getPasswordHash())).isTrue();
     }
 
     @Test
@@ -320,14 +320,14 @@ class HttpSecurityIntegrationTests {
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checkoutPost(MockHttpSession session, String key) {
         return post("/checkout").with(csrf()).session(session)
-                .param("recipient", buyer.fullName).param("phone", "0912345678")
+                .param("recipient", buyer.getFullName()).param("phone", "0912345678")
                 .param("address", "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh")
                 .param("paymentMethod", "COD").param("requestKey", key).param("total", "1");
     }
 
     private MockHttpSession login(UserAccount account, MockHttpSession session, String password) throws Exception {
         MvcResult result = mvc.perform(post("/login").with(csrf()).session(session)
-                        .param("username", account.username).param("password", password))
+                        .param("username", account.getUsername()).param("password", password))
                 .andExpect(status().is3xxRedirection()).andReturn();
         assertThat(result.getResponse().getRedirectedUrl()).doesNotContain("error");
         MockHttpSession authenticated = (MockHttpSession) result.getRequest().getSession(false);
@@ -338,13 +338,13 @@ class HttpSecurityIntegrationTests {
     private CustomerOrder createOrderFor(UserAccount account) {
         tx.executeWithoutResult(status -> {
             CartItem item = new CartItem();
-            item.account = account;
-            item.product = product;
-            item.quantity = 1;
+            item.setAccount(account);
+            item.setProduct(product);
+            item.setQuantity(1);
             cartItems.saveAndFlush(item);
         });
         CheckoutForm form = new CheckoutForm();
-        form.recipient = account.fullName;
+        form.recipient = account.getFullName();
         form.phone = "0912345678";
         form.address = "Địa chỉ đơn hàng để kiểm thử HTTP";
         form.requestKey = UUID.randomUUID().toString();
@@ -354,14 +354,14 @@ class HttpSecurityIntegrationTests {
 
     private UserAccount account(String username, Role role, String passwordHash) {
         UserAccount account = new UserAccount();
-        account.username = username;
-        account.email = username + "@http.integration.example";
-        account.passwordHash = passwordHash;
-        account.fullName = "Khách HTTP " + username;
-        account.phone = "0912345678";
-        account.address = "Địa chỉ khách hàng dùng kiểm thử HTTP";
-        account.role = role;
-        account.enabled = true;
+        account.setUsername(username);
+        account.setEmail(username + "@http.integration.example");
+        account.setPasswordHash(passwordHash);
+        account.setFullName("Khách HTTP " + username);
+        account.setPhone("0912345678");
+        account.setAddress("Địa chỉ khách hàng dùng kiểm thử HTTP");
+        account.setRole(role);
+        account.setEnabled(true);
         return accounts.saveAndFlush(account);
     }
 
@@ -370,9 +370,9 @@ class HttpSecurityIntegrationTests {
     private void saveToken(UserAccount account, String raw, LocalDateTime expiresAt) {
         tx.executeWithoutResult(status -> {
             PasswordResetToken token = new PasswordResetToken();
-            token.account = account;
-            token.tokenHash = hash(raw);
-            token.expiresAt = expiresAt;
+            token.setAccount(account);
+            token.setTokenHash(hash(raw));
+            token.setExpiresAt(expiresAt);
             resetTokens.saveAndFlush(token);
         });
     }
