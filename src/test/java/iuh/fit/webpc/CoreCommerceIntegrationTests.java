@@ -74,7 +74,7 @@ class CoreCommerceIntegrationTests {
             otherCustomer = account("other_" + suffix, Role.CUSTOMER);
             admin = account("admin_" + suffix, Role.ADMIN);
             category = new Category();
-            category.name = "Danh mục " + suffix;
+            category.setName("Danh mục " + suffix);
             categories.saveAndFlush(category);
             product = product("TEST-" + suffix, "PC kiểm thử " + suffix, 10, "1250000.00");
         });
@@ -82,39 +82,39 @@ class CoreCommerceIntegrationTests {
 
     @Test
     void checkoutUsesCurrentServerPriceAndPreservesPurchaseSnapshot() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 2);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 2);
         tx.executeWithoutResult(status -> {
-            Product current = products.findById(product.id).orElseThrow();
-            current.price = new BigDecimal("1490000.00");
-            current.name = "Tên tại thời điểm mua";
-            current.configSummary = "Ryzen 5 · 16GB";
+            Product current = products.findById(product.getId()).orElseThrow();
+            current.setPrice(new BigDecimal("1490000.00"));
+            current.setName("Tên tại thời điểm mua");
+            current.setConfigSummary("Ryzen 5 · 16GB");
         });
 
         CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.COD));
 
-        assertThat(placed.total).isEqualByComparingTo("2980000.00");
-        assertThat(placed.status).isEqualTo(OrderStatus.PENDING);
-        assertThat(placed.paymentStatus).isEqualTo(PaymentStatus.UNPAID);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(8);
-        assertThat(cartItems.findByAccountId(customer.id)).isEmpty();
+        assertThat(placed.getTotal()).isEqualByComparingTo("2980000.00");
+        assertThat(placed.getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(placed.getPaymentStatus()).isEqualTo(PaymentStatus.UNPAID);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(8);
+        assertThat(cartItems.findByAccountId(customer.getId())).isEmpty();
         tx.executeWithoutResult(status -> {
-            Product changed = products.findById(product.id).orElseThrow();
-            changed.price = new BigDecimal("1990000.00");
-            changed.name = "Tên được sửa sau khi mua";
+            Product changed = products.findById(product.getId()).orElseThrow();
+            changed.setPrice(new BigDecimal("1990000.00"));
+            changed.setName("Tên được sửa sau khi mua");
         });
         tx.executeWithoutResult(status -> {
-            CustomerOrder persisted = orderRepository.findById(placed.id).orElseThrow();
-            assertThat(persisted.items).hasSize(1);
-            assertThat(persisted.items.get(0).productName).isEqualTo("Tên tại thời điểm mua");
-            assertThat(persisted.items.get(0).configSummary).isEqualTo("Ryzen 5 · 16GB");
-            assertThat(persisted.items.get(0).unitPrice).isEqualByComparingTo("1490000.00");
-            assertThat(persisted.items.get(0).lineTotal).isEqualByComparingTo(persisted.total);
+            CustomerOrder persisted = orderRepository.findById(placed.getId()).orElseThrow();
+            assertThat(persisted.getItems()).hasSize(1);
+            assertThat(persisted.getItems().get(0).getProductName()).isEqualTo("Tên tại thời điểm mua");
+            assertThat(persisted.getItems().get(0).getConfigSummary()).isEqualTo("Ryzen 5 · 16GB");
+            assertThat(persisted.getItems().get(0).getUnitPrice()).isEqualByComparingTo("1490000.00");
+            assertThat(persisted.getItems().get(0).getLineTotal()).isEqualByComparingTo(persisted.getTotal());
         });
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id))
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId()))
                 .singleElement().satisfies(movement -> {
-                    assertThat(movement.delta).isEqualTo(-2);
-                    assertThat(movement.balance).isEqualTo(8);
-                    assertThat(movement.reference).isEqualTo(placed.code);
+                    assertThat(movement.getDelta()).isEqualTo(-2);
+                    assertThat(movement.getBalance()).isEqualTo(8);
+                    assertThat(movement.getReference()).isEqualTo(placed.getCode());
                 });
     }
 
@@ -122,168 +122,168 @@ class CoreCommerceIntegrationTests {
     void changedStockRollsBackTheEntireOrderAndKeepsBothCartLines() {
         Product second = tx.execute(status -> product("SECOND-" + UUID.randomUUID(), "CPU cuối cùng", 1, "250000.00"));
         MockHttpSession session = new MockHttpSession();
-        cart.add(auth(customer), session, product.id, 2);
-        cart.add(auth(customer), session, second.id, 1);
-        tx.executeWithoutResult(status -> products.findById(second.id).orElseThrow().stock = 0);
+        cart.add(auth(customer), session, product.getId(), 2);
+        cart.add(auth(customer), session, second.getId(), 1);
+        tx.executeWithoutResult(status -> products.findById(second.getId()).orElseThrow().setStock(0));
 
         assertThatThrownBy(() -> orders.place(customer, checkout(PaymentMethod.COD)))
                 .isInstanceOf(BusinessException.class);
 
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
-        assertThat(products.findById(second.id).orElseThrow().stock).isZero();
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.id)).isEmpty();
-        assertThat(cartItems.findByAccountId(customer.id)).hasSize(2);
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id)).isEmpty();
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(second.id)).isEmpty();
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThat(products.findById(second.getId()).orElseThrow().getStock()).isZero();
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.getId())).isEmpty();
+        assertThat(cartItems.findByAccountId(customer.getId())).hasSize(2);
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId())).isEmpty();
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(second.getId())).isEmpty();
     }
 
     @Test
     void repeatingTheSameCheckoutRequestCreatesOneOrderAndOneStockDeduction() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 3);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 3);
         CheckoutForm form = checkout(PaymentMethod.COD);
 
         CustomerOrder first = orders.place(customer, form);
         CustomerOrder repeated = orders.place(customer, form);
 
-        assertThat(repeated.id).isEqualTo(first.id);
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.id)).hasSize(1);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(7);
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id)).hasSize(1);
+        assertThat(repeated.getId()).isEqualTo(first.getId());
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.getId())).hasSize(1);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(7);
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId())).hasSize(1);
     }
 
     @Test
     void anotherCustomerCannotReadCancelOrReuseTheOwnersCheckoutKey() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 1);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
         CheckoutForm form = checkout(PaymentMethod.COD);
         CustomerOrder placed = orders.place(customer, form);
 
-        assertThatThrownBy(() -> orders.findForCustomer(placed.id, otherCustomer))
+        assertThatThrownBy(() -> orders.findForCustomer(placed.getId(), otherCustomer))
                 .isInstanceOf(AccessDeniedException.class);
-        assertThatThrownBy(() -> orders.cancelByCustomer(placed.id, otherCustomer, "Không phải đơn của tôi"))
+        assertThatThrownBy(() -> orders.cancelByCustomer(placed.getId(), otherCustomer, "Không phải đơn của tôi"))
                 .isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> orders.place(otherCustomer, form))
                 .isInstanceOf(AccessDeniedException.class);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(9);
-        assertThat(orderRepository.findById(placed.id).orElseThrow().status).isEqualTo(OrderStatus.PENDING);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(9);
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.PENDING);
     }
 
     @Test
     void cancellingPendingOrderTwiceRestoresStockExactlyOnce() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 2);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 2);
         CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.COD));
 
-        orders.cancelByCustomer(placed.id, customer, "Đặt nhầm sản phẩm");
-        orders.cancelByCustomer(placed.id, customer, "Gửi lại cùng thao tác");
+        orders.cancelByCustomer(placed.getId(), customer, "Đặt nhầm sản phẩm");
+        orders.cancelByCustomer(placed.getId(), customer, "Gửi lại cùng thao tác");
 
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
         tx.executeWithoutResult(status -> {
-            CustomerOrder persisted = orderRepository.findById(placed.id).orElseThrow();
-            assertThat(persisted.status).isEqualTo(OrderStatus.CANCELLED);
-            assertThat(persisted.stockRestored).isTrue();
-            assertThat(persisted.history.stream().filter(e -> e.status == OrderStatus.CANCELLED)).hasSize(1);
+            CustomerOrder persisted = orderRepository.findById(placed.getId()).orElseThrow();
+            assertThat(persisted.getStatus()).isEqualTo(OrderStatus.CANCELLED);
+            assertThat(persisted.isStockRestored()).isTrue();
+            assertThat(persisted.getHistory().stream().filter(e -> e.getStatus() == OrderStatus.CANCELLED)).hasSize(1);
         });
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id))
-                .extracting(m -> m.delta).containsExactlyInAnyOrder(-2, 2);
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "APPROVE", false, "", admin))
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId()))
+                .extracting(m -> m.getDelta()).containsExactlyInAnyOrder(-2, 2);
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "APPROVE", false, "", admin))
                 .isInstanceOf(BusinessException.class);
     }
 
     @Test
     void bankTransferMustBeReconciledAndOrderMustFollowItsStateMachine() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 1);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
         CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.BANK_TRANSFER));
 
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "APPROVE", false, "", admin))
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "APPROVE", false, "", admin))
                 .isInstanceOf(BusinessException.class);
-        assertThat(orderRepository.findById(placed.id).orElseThrow().status).isEqualTo(OrderStatus.PENDING);
-        assertThat(orderRepository.findById(placed.id).orElseThrow().paymentStatus).isEqualTo(PaymentStatus.UNPAID);
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "SHIP", false, "", admin))
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getStatus()).isEqualTo(OrderStatus.PENDING);
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.UNPAID);
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "SHIP", false, "", admin))
                 .isInstanceOf(BusinessException.class);
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "APPROVE", true, "", customer))
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "APPROVE", true, "", customer))
                 .isInstanceOf(AccessDeniedException.class);
 
-        orders.adminTransition(placed.id, "APPROVE", true, "", admin);
-        assertThat(orderRepository.findById(placed.id).orElseThrow().paymentStatus).isEqualTo(PaymentStatus.PAID);
-        assertThatThrownBy(() -> orders.cancelByCustomer(placed.id, customer, "Hủy sau duyệt"))
+        orders.adminTransition(placed.getId(), "APPROVE", true, "", admin);
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
+        assertThatThrownBy(() -> orders.cancelByCustomer(placed.getId(), customer, "Hủy sau duyệt"))
                 .isInstanceOf(BusinessException.class);
-        orders.adminTransition(placed.id, "SHIP", false, "", admin);
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "CANCEL", false, "Hủy khi đang giao", admin))
+        orders.adminTransition(placed.getId(), "SHIP", false, "", admin);
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "CANCEL", false, "Hủy khi đang giao", admin))
                 .isInstanceOf(BusinessException.class);
-        orders.adminTransition(placed.id, "COMPLETE", false, "", admin);
+        orders.adminTransition(placed.getId(), "COMPLETE", false, "", admin);
 
-        CustomerOrder completed = orderRepository.findById(placed.id).orElseThrow();
-        assertThat(completed.status).isEqualTo(OrderStatus.COMPLETED);
-        assertThat(completed.paymentStatus).isEqualTo(PaymentStatus.PAID);
-        assertThat(completed.completedAt).isNotNull();
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "COMPLETE", false, "", admin))
+        CustomerOrder completed = orderRepository.findById(placed.getId()).orElseThrow();
+        assertThat(completed.getStatus()).isEqualTo(OrderStatus.COMPLETED);
+        assertThat(completed.getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
+        assertThat(completed.getCompletedAt()).isNotNull();
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "COMPLETE", false, "", admin))
                 .isInstanceOf(BusinessException.class);
     }
 
     @Test
     void cancellingPaidBankOrderRecordsManualRefundAndDoesNotRestoreTwice() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 1);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
         CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.BANK_TRANSFER));
-        orders.adminTransition(placed.id, "APPROVE", true, "", admin);
+        orders.adminTransition(placed.getId(), "APPROVE", true, "", admin);
 
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "CANCEL", false, " ", admin))
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "CANCEL", false, " ", admin))
                 .isInstanceOf(BusinessException.class);
-        orders.adminTransition(placed.id, "CANCEL", false, "Khách yêu cầu hủy", admin);
-        orders.adminTransition(placed.id, "CANCEL", false, "Gửi lại", admin);
+        orders.adminTransition(placed.getId(), "CANCEL", false, "Khách yêu cầu hủy", admin);
+        orders.adminTransition(placed.getId(), "CANCEL", false, "Gửi lại", admin);
 
-        assertThat(orderRepository.findById(placed.id).orElseThrow().paymentStatus).isEqualTo(PaymentStatus.REFUND_PENDING);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
-        assertThatThrownBy(() -> orders.adminTransition(placed.id, "REFUND", false, "", admin))
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThatThrownBy(() -> orders.adminTransition(placed.getId(), "REFUND", false, "", admin))
                 .isInstanceOf(BusinessException.class);
-        orders.adminTransition(placed.id, "REFUND", false, "Đã hoàn thủ công, chứng từ TEST-001", admin);
-        assertThat(orderRepository.findById(placed.id).orElseThrow().paymentStatus).isEqualTo(PaymentStatus.REFUNDED);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
-        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id)).hasSize(2);
+        orders.adminTransition(placed.getId(), "REFUND", false, "Đã hoàn thủ công, chứng từ TEST-001", admin);
+        assertThat(orderRepository.findById(placed.getId()).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId())).hasSize(2);
     }
 
     @Test
     void databaseCartFirstAddAndGuestMergeDoNotInventAnExtraUnit() {
         MockHttpSession session = new MockHttpSession();
-        cart.add(auth(customer), session, product.id, 1);
-        assertThat(cartItems.findByAccountIdAndProductId(customer.id, product.id).orElseThrow().quantity).isEqualTo(1);
+        cart.add(auth(customer), session, product.getId(), 1);
+        assertThat(cartItems.findByAccountIdAndProductId(customer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(1);
 
         Product guestOnly = tx.execute(status -> product("GUEST-" + UUID.randomUUID(), "Sản phẩm chỉ trong giỏ khách", 10, "50000.00"));
-        cart.add(null, session, guestOnly.id, 2);
+        cart.add(null, session, guestOnly.getId(), 2);
         cart.mergeGuest(customer, session);
-        assertThat(cartItems.findByAccountIdAndProductId(customer.id, guestOnly.id).orElseThrow().quantity).isEqualTo(2);
+        assertThat(cartItems.findByAccountIdAndProductId(customer.getId(), guestOnly.getId()).orElseThrow().getQuantity()).isEqualTo(2);
         assertThat(cart.view(null, session).count()).isZero();
     }
 
     @Test
     void guestMergeClampsCombinedQuantityToCurrentStockAndClearsSession() {
         MockHttpSession guestSession = new MockHttpSession();
-        cart.add(auth(customer), new MockHttpSession(), product.id, 3);
-        cart.add(null, guestSession, product.id, 4);
-        tx.executeWithoutResult(status -> products.findById(product.id).orElseThrow().stock = 5);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 3);
+        cart.add(null, guestSession, product.getId(), 4);
+        tx.executeWithoutResult(status -> products.findById(product.getId()).orElseThrow().setStock(5));
 
         List<String> alerts = cart.mergeGuest(customer, guestSession);
 
         assertThat(alerts).isNotEmpty();
-        assertThat(cartItems.findByAccountIdAndProductId(customer.id, product.id).orElseThrow().quantity).isEqualTo(5);
+        assertThat(cartItems.findByAccountIdAndProductId(customer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(5);
         assertThat(cart.view(null, guestSession).lines()).isEmpty();
     }
 
     @Test
     void accountLockedAfterLoginCannotPlaceAnOrder() {
-        cart.add(auth(customer), new MockHttpSession(), product.id, 1);
-        tx.executeWithoutResult(status -> accounts.findById(customer.id).orElseThrow().enabled = false);
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
+        tx.executeWithoutResult(status -> accounts.findById(customer.getId()).orElseThrow().setEnabled(false));
 
         assertThatThrownBy(() -> orders.place(customer, checkout(PaymentMethod.COD)))
                 .isInstanceOf(AccessDeniedException.class);
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(10);
-        assertThat(cartItems.findByAccountId(customer.id)).hasSize(1);
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.id)).isEmpty();
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThat(cartItems.findByAccountId(customer.getId())).hasSize(1);
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.getId())).isEmpty();
     }
 
     @Test
     void simultaneousCustomersCannotPurchaseTheSameLastUnit() throws Exception {
-        tx.executeWithoutResult(status -> products.findById(product.id).orElseThrow().stock = 1);
-        cart.add(auth(customer), new MockHttpSession(), product.id, 1);
-        cart.add(auth(otherCustomer), new MockHttpSession(), product.id, 1);
+        tx.executeWithoutResult(status -> products.findById(product.getId()).orElseThrow().setStock(1));
+        cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
+        cart.add(auth(otherCustomer), new MockHttpSession(), product.getId(), 1);
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
@@ -293,12 +293,12 @@ class CoreCommerceIntegrationTests {
             List<Outcome> outcomes = List.of(first.get(25, TimeUnit.SECONDS), second.get(25, TimeUnit.SECONDS));
             assertThat(outcomes.stream().filter(Outcome::success)).hasSize(1);
             assertThat(outcomes.stream().filter(o -> !o.success())).hasSize(1);
-            assertThat(products.findById(product.id).orElseThrow().stock).isZero();
-            long numberOfOrders = orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.id).size()
-                    + orderRepository.findByAccountIdOrderByCreatedAtDesc(otherCustomer.id).size();
+            assertThat(products.findById(product.getId()).orElseThrow().getStock()).isZero();
+            long numberOfOrders = orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.getId()).size()
+                    + orderRepository.findByAccountIdOrderByCreatedAtDesc(otherCustomer.getId()).size();
             assertThat(numberOfOrders).isEqualTo(1);
-            assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.id))
-                    .singleElement().satisfies(m -> assertThat(m.delta).isEqualTo(-1));
+            assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(product.getId()))
+                    .singleElement().satisfies(m -> assertThat(m.getDelta()).isEqualTo(-1));
         } finally {
             executor.shutdownNow();
             assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
@@ -309,7 +309,7 @@ class CoreCommerceIntegrationTests {
         if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Concurrent test did not start.");
         try {
             CustomerOrder placed = orders.place(buyer, checkout(PaymentMethod.COD));
-            return new Outcome(placed.id != null, null);
+            return new Outcome(placed.getId() != null, null);
         } catch (RuntimeException failure) {
             return new Outcome(false, failure);
         }
@@ -319,42 +319,42 @@ class CoreCommerceIntegrationTests {
 
     private UserAccount account(String username, Role role) {
         UserAccount account = new UserAccount();
-        account.username = username;
-        account.email = username + "@integration.example";
-        account.passwordHash = "integration-fixture-not-used-for-authentication";
-        account.fullName = "Khách kiểm thử " + username;
-        account.phone = "0912345678";
-        account.address = "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh";
-        account.role = role;
-        account.enabled = true;
-        account.createdAt = LocalDateTime.now();
+        account.setUsername(username);
+        account.setEmail(username + "@integration.example");
+        account.setPasswordHash("integration-fixture-not-used-for-authentication");
+        account.setFullName("Khách kiểm thử " + username);
+        account.setPhone("0912345678");
+        account.setAddress("20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh");
+        account.setRole(role);
+        account.setEnabled(true);
+        account.setCreatedAt(LocalDateTime.now());
         return accounts.saveAndFlush(account);
     }
 
     private Product product(String code, String name, int stock, String price) {
         Product product = new Product();
-        product.code = code;
-        product.name = name;
-        product.category = category;
-        product.brand = "PCSPACE";
-        product.configSummary = "Cấu hình kiểm thử";
-        product.price = new BigDecimal(price);
-        product.purchasePrice = new BigDecimal(price).multiply(new BigDecimal("0.8"));
-        product.stock = stock;
-        product.lowStockThreshold = 2;
-        product.active = true;
-        product.imageUrl = "/images/product-pc.svg";
+        product.setCode(code);
+        product.setName(name);
+        product.setCategory(category);
+        product.setBrand("PCSPACE");
+        product.setConfigSummary("Cấu hình kiểm thử");
+        product.setPrice(new BigDecimal(price));
+        product.setPurchasePrice(new BigDecimal(price).multiply(new BigDecimal("0.8")));
+        product.setStock(stock);
+        product.setLowStockThreshold(2);
+        product.setActive(true);
+        product.setImageUrl("/images/product-pc.svg");
         return products.saveAndFlush(product);
     }
 
     private Authentication auth(UserAccount account) {
-        return new UsernamePasswordAuthenticationToken(account.username, "unused",
-                List.of(new SimpleGrantedAuthority("ROLE_" + account.role.name())));
+        return new UsernamePasswordAuthenticationToken(account.getUsername(), "unused",
+                List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole().name())));
     }
 
     private CheckoutForm checkout(PaymentMethod method) {
         CheckoutForm form = new CheckoutForm();
-        form.recipient = customer.fullName;
+        form.recipient = customer.getFullName();
         form.phone = "0912345678";
         form.address = "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh";
         form.note = "Giao trong giờ hành chính";
