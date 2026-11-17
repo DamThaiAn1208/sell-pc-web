@@ -64,23 +64,23 @@ class SessionCartConcurrencyTests {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         tx.executeWithoutResult(status -> {
             buyer = new UserAccount();
-            buyer.username = "cartbuyer_" + suffix;
-            buyer.email = buyer.username + "@integration.example";
-            buyer.passwordHash = "fixture-only-no-authentication";
-            buyer.fullName = "Khách đồng thời " + suffix;
-            buyer.role = Role.CUSTOMER;
-            buyer.enabled = true;
+            buyer.setUsername("cartbuyer_" + suffix);
+            buyer.setEmail(buyer.getUsername() + "@integration.example");
+            buyer.setPasswordHash("fixture-only-no-authentication");
+            buyer.setFullName("Khách đồng thời " + suffix);
+            buyer.setRole(Role.CUSTOMER);
+            buyer.setEnabled(true);
             accounts.saveAndFlush(buyer);
             Category category = new Category();
-            category.name = "Đồng thời " + suffix;
+            category.setName("Đồng thời " + suffix);
             categories.saveAndFlush(category);
             product = new Product();
-            product.code = "CONCURRENT-" + suffix;
-            product.name = "PC đồng thời " + suffix;
-            product.category = category;
-            product.price = new BigDecimal("1000000.00");
-            product.purchasePrice = new BigDecimal("800000.00");
-            product.stock = 100;
+            product.setCode("CONCURRENT-" + suffix);
+            product.setName("PC đồng thời " + suffix);
+            product.setCategory(category);
+            product.setPrice(new BigDecimal("1000000.00"));
+            product.setPurchasePrice(new BigDecimal("800000.00"));
+            product.setStock(100);
             products.saveAndFlush(product);
         });
     }
@@ -95,7 +95,7 @@ class SessionCartConcurrencyTests {
             for (int i = 0; i < 24; i++) {
                 futures.add(executor.submit(() -> {
                     await(start);
-                    carts.add(null, session, product.id, 1);
+                    carts.add(null, session, product.getId(), 1);
                 }));
             }
             start.countDown();
@@ -110,27 +110,27 @@ class SessionCartConcurrencyTests {
     @Test
     void failedGuestMergeRestoresSnapshotAndPreservesNewGuestAdditions() {
         MockHttpSession session = new MockHttpSession();
-        carts.add(null, session, product.id, 2);
+        carts.add(null, session, product.getId(), 2);
 
         tx.executeWithoutResult(status -> {
             carts.mergeGuest(buyer, session);
             assertThat(carts.view(null, session).count()).isZero();
             // A later guest addition must survive rollback of the claimed snapshot.
-            carts.add(null, session, product.id, 1);
+            carts.add(null, session, product.getId(), 1);
             status.setRollbackOnly();
         });
 
-        assertThat(cartItems.findByAccountId(buyer.id)).isEmpty();
+        assertThat(cartItems.findByAccountId(buyer.getId())).isEmpty();
         assertThat(carts.view(null, session).count()).isEqualTo(3);
         carts.mergeGuest(buyer, session);
-        assertThat(cartItems.findByAccountIdAndProductId(buyer.id, product.id).orElseThrow().quantity).isEqualTo(3);
+        assertThat(cartItems.findByAccountIdAndProductId(buyer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(3);
         assertThat(carts.view(null, session).lines()).isEmpty();
     }
 
     @Test
     void twoSimultaneousLoginMergesCannotImportTheSameGuestSnapshotTwice() throws Exception {
         MockHttpSession session = new MockHttpSession();
-        carts.add(null, session, product.id, 2);
+        carts.add(null, session, product.getId(), 2);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         CountDownLatch start = new CountDownLatch(1);
         try {
@@ -139,8 +139,8 @@ class SessionCartConcurrencyTests {
             start.countDown();
             first.get(25, TimeUnit.SECONDS);
             second.get(25, TimeUnit.SECONDS);
-            assertThat(cartItems.findByAccountId(buyer.id)).hasSize(1);
-            assertThat(cartItems.findByAccountIdAndProductId(buyer.id, product.id).orElseThrow().quantity).isEqualTo(2);
+            assertThat(cartItems.findByAccountId(buyer.getId())).hasSize(1);
+            assertThat(cartItems.findByAccountIdAndProductId(buyer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(2);
             assertThat(carts.view(null, session).lines()).isEmpty();
         } finally {
             executor.shutdownNow();
@@ -150,31 +150,31 @@ class SessionCartConcurrencyTests {
 
     @Test
     void checkoutRefreshesAnAccountCachedByOsivBeforeConcurrentLock() throws Exception {
-        carts.add(auth(), new MockHttpSession(), product.id, 1);
+        carts.add(auth(), new MockHttpSession(), product.getId(), 1);
         try (RequestPersistenceContext ignored = requestPersistenceContext()) {
             // Same first-level cache shape as AccountStatusFilter/CommonModelAdvice.
-            assertThat(accounts.findById(buyer.id).orElseThrow().enabled).isTrue();
+            assertThat(accounts.findById(buyer.getId()).orElseThrow().isEnabled()).isTrue();
             inAnotherRequest(() -> tx.executeWithoutResult(status ->
-                    accounts.findById(buyer.id).orElseThrow().enabled = false));
+                    accounts.findById(buyer.getId()).orElseThrow().setEnabled(false)));
 
             assertThatThrownBy(() -> orders.place(buyer, checkout()))
                     .isInstanceOf(AccessDeniedException.class);
         }
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.id)).isEmpty();
-        assertThat(products.findById(product.id).orElseThrow().stock).isEqualTo(100);
-        assertThat(cartItems.findByAccountId(buyer.id)).hasSize(1);
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId())).isEmpty();
+        assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(100);
+        assertThat(cartItems.findByAccountId(buyer.getId())).hasSize(1);
     }
 
     @Test
     void authenticatedCartIncrementRefreshesItemCachedByHeaderCount() throws Exception {
-        carts.add(auth(), new MockHttpSession(), product.id, 1);
+        carts.add(auth(), new MockHttpSession(), product.getId(), 1);
         try (RequestPersistenceContext ignored = requestPersistenceContext()) {
             assertThat(carts.count(auth(), null)).isEqualTo(1);
-            inAnotherRequest(() -> carts.add(auth(), new MockHttpSession(), product.id, 1));
+            inAnotherRequest(() -> carts.add(auth(), new MockHttpSession(), product.getId(), 1));
 
-            carts.add(auth(), new MockHttpSession(), product.id, 1);
+            carts.add(auth(), new MockHttpSession(), product.getId(), 1);
         }
-        assertThat(cartItems.findByAccountIdAndProductId(buyer.id, product.id).orElseThrow().quantity).isEqualTo(3);
+        assertThat(cartItems.findByAccountIdAndProductId(buyer.getId(), product.getId()).orElseThrow().getQuantity()).isEqualTo(3);
     }
 
     private RequestPersistenceContext requestPersistenceContext() {
@@ -213,13 +213,13 @@ class SessionCartConcurrencyTests {
     }
 
     private Authentication auth() {
-        return new UsernamePasswordAuthenticationToken(buyer.username, "unused",
+        return new UsernamePasswordAuthenticationToken(buyer.getUsername(), "unused",
                 List.of(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
     }
 
     private CheckoutForm checkout() {
         CheckoutForm form = new CheckoutForm();
-        form.recipient = buyer.fullName;
+        form.recipient = buyer.getFullName();
         form.phone = "0912345678";
         form.address = "Địa chỉ khách kiểm thử đồng thời";
         form.paymentMethod = PaymentMethod.COD;
