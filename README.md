@@ -12,7 +12,7 @@ Mở terminal tại thư mục project và chạy:
 .\mvnw.cmd spring-boot:run
 ```
 
-Truy cập [http://localhost:8080](http://localhost:8080). Cổng được đổi bằng biến môi trường `PORT`. Máy hiện tại có JDK 25; mã ứng dụng được biên dịch với `--release 17` và cũng chạy bằng JDK 17. Maven Wrapper tự tải Maven 3.9.11; không cần cài Maven toàn cục.
+Truy cập [http://localhost:8081](http://localhost:8081) (cổng mặc định). Cổng được đổi bằng biến môi trường `PORT`, ví dụ `$env:PORT='8080'` trong PowerShell. Máy hiện tại có JDK 25; mã ứng dụng được biên dịch với `--release 17` và cũng chạy bằng JDK 17. Maven Wrapper tự tải Maven 3.9.11; không cần cài Maven toàn cục.
 
 Tài khoản dữ liệu mẫu của bản local hiện tại:
 
@@ -20,6 +20,12 @@ Tài khoản dữ liệu mẫu của bản local hiện tại:
 | --- | --- | --- |
 | Quản trị | `admin` | `Admin@123456` |
 | Khách hàng | `thaian` | `Customer@123456` |
+
+## Catalog sản phẩm thật
+
+Catalog mẫu gồm 7 linh kiện thật của AMD, Samsung và Corsair, kèm ảnh chính thức lưu tại `src/main/resources/static/images/products/`. Nguồn thông số, nguồn ảnh, ngày xác minh và phần chưa xác minh nằm trong [docs/CATALOG_SOURCES.md](docs/CATALOG_SOURCES.md). **Giá là giá demo/tham khảo, chưa đối chiếu thị trường.**
+
+Khi `app.seed-demo=true`: database trống được nạp đầy đủ; database đã có dữ liệu chỉ được thêm danh mục/sản phẩm thật còn thiếu (một phiếu nhập `PN2001`) và các sản phẩm giả cũ `PC0001`–`PC0006` bị ngừng kinh doanh, không bị xóa. Chạy lại nhiều lần không tạo bản ghi trùng.
 
 Đây là tài khoản minh họa; mật khẩu khởi tạo nằm trong cấu hình local, được BCrypt trước khi lưu database. Dữ liệu mẫu chỉ được tạo khi `app.seed-demo=true` và các bảng nghiệp vụ còn trống; khởi động lại không nhân bản hay đặt lại dữ liệu.
 
@@ -114,11 +120,11 @@ Vai trò được lưu bằng enum `ADMIN/CUSTOMER` trong tài khoản; hồ sơ
 java -jar target/web-pc-0.0.1-SNAPSHOT.jar
 ```
 
-Đã chạy thành công **36 test**, không lỗi hoặc bỏ qua, và đóng gói JAR. Test dùng H2 riêng trong bộ nhớ, không xóa hoặc thay đổi database MariaDB local. Các test kiểm tra transaction rollback, gửi lặp, quyền sở hữu, cổng chuyển trạng thái/thanh toán, hoàn tồn, gộp giỏ, hai khách mua sản phẩm cuối, nhập kho, cây danh mục, bảo vệ quản trị viên, dữ liệu Excel và chữ Việt PDF. Kiểm thử HTTP còn bao gồm CSRF, session fixation và vô hiệu hóa phiên; kiểm thử đồng thời có tình huống dữ liệu cũ trong persistence context.
+Đã chạy thành công **37 test**, không lỗi hoặc bỏ qua, và đóng gói JAR. Test dùng H2 riêng trong bộ nhớ, không xóa hoặc thay đổi database MariaDB local. Các test kiểm tra transaction rollback, gửi lặp, quyền sở hữu, cổng chuyển trạng thái/thanh toán, hoàn tồn, gộp giỏ, hai khách mua sản phẩm cuối, nhập kho, cây danh mục, bảo vệ quản trị viên, dữ liệu Excel và chữ Việt PDF. Kiểm thử HTTP còn bao gồm CSRF, session fixation và vô hiệu hóa phiên; kiểm thử đồng thời có tình huống dữ liệu cũ trong persistence context.
 
 Đã kiểm tra trình duyệt với MariaDB: các trang chính và các trạng thái lọc, ảnh/font local, responsive 390px, tải Excel/PDF, giỏ khách → đăng nhập → đơn COD hoàn tất; chuyển khoản → đối soát → hủy → ghi nhận hoàn tiền. Hai giao dịch minh họa tạo lúc kiểm tra có ghi chú “Kiểm thử”. Chi tiết đối chiếu chức năng nằm trong `docs/USE_CASES.md`.
 
-Bản bàn giao đang chạy nền tại port 8080. PID được lưu trong `.local/server.pid`; để dừng bản đó trong PowerShell:
+Bản bàn giao có thể được chạy nền; cổng do biến `PORT` quyết định (mặc định 8081). PID được lưu trong `.local/server.pid`; để dừng bản đó trong PowerShell:
 
 ```powershell
 Stop-Process -Id ([int](Get-Content .local/server.pid))

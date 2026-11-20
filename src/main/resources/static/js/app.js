@@ -39,3 +39,4 @@ if (receiptBody && receiptTemplate) {
   receiptBody.addEventListener("click", event => { const button = event.target.closest("[data-remove-receipt-line]"); if (button && receiptBody.children.length > 1) { button.closest("tr").remove(); reindex(); } });
   receiptBody.addEventListener("input", updateTotal); reindex();
 }
+document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
