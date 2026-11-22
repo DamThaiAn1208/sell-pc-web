@@ -559,6 +559,6 @@ td{padding:16px 12px;font-size:12px}
 .product-gallery .main-product-image{background:#fff;border:1px solid var(--border)}
 .spec-list{grid-template-columns:110px minmax(0,1fr)}
 td small{display:block;margin-top:3px}
-.table-product img{flex:none;background:#f1f4fa;border-radius:6px;padding:2px}
+.table-product img{flex:none;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px}
 .utility-bar span{white-space:nowrap}
 .utility-spacer{flex:1 1 0;min-width:0}
