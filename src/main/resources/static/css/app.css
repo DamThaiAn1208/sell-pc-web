@@ -565,3 +565,4 @@ td small{display:block;margin-top:3px}
 .cart-line-image{padding:6px;background:#fff;border:1px solid var(--border)}
 .image-preview{background:#fff;border:1px solid var(--border)}
 .nav-links{scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
