@@ -45,6 +45,12 @@ class DemoDataSeedTests {
     }
 
     @Test
+    void categoriesAreListedWithParentBeforeChildren() {
+        assertThat(catalog.categories()).extracting(c -> c.getName())
+                .containsExactly("Linh kiện máy tính", "CPU", "VGA", "RAM", "SSD");
+    }
+
+    @Test
     void searchInUnknownCategoryReturnsEmptyPage() {
         assertThat(catalog.search(null, 999999L, null, null, null, null, null, null, "newest", 0)).isEmpty();
     }
