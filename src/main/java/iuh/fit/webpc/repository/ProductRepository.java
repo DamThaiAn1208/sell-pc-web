@@ -9,8 +9,8 @@ import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
     Optional<Product> findByCode(String code);
-    List<Product> findByActiveTrueOrderByIdAsc();
     boolean existsByCategoryId(Long categoryId);
+    Optional<Product> findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(Long categoryId, int stock);
 
     @Query("select distinct p.category.id from Product p where p.active = true")
     List<Long> findActiveCategoryIds();

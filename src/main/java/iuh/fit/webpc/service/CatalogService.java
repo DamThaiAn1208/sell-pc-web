@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly=true)
 public class CatalogService {
+    private static final int FEATURED_LIMIT=4;
     private final ProductRepository products;private final CategoryRepository categories;
     public CatalogService(ProductRepository products,CategoryRepository categories){this.products=products;this.categories=categories;}
     /** Visible categories that have active products, directly or through a descendant. */
@@ -36,7 +37,19 @@ public class CatalogService {
         }
     }
     private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
-    public List<Product> featured(){return products.findByActiveTrueOrderByIdAsc().stream().filter(p->visible(p.getCategory())).limit(4).toList();}
+    /** One in-stock product per category for variety, topped up with the newest products. */
+    public List<Product> featured(){
+        Map<Long,Product> picks=new LinkedHashMap<>();
+        for(Category c:categories()){
+            if(picks.size()==FEATURED_LIMIT)break;
+            products.findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(c.getId(),0).ifPresent(p->picks.put(p.getId(),p));
+        }
+        if(picks.size()<FEATURED_LIMIT)for(Product p:search(null,null,null,null,null,null,null,null,"newest",0)){
+            if(picks.size()==FEATURED_LIMIT)break;
+            picks.putIfAbsent(p.getId(),p);
+        }
+        return List.copyOf(picks.values());
+    }
     public List<String> brands(){return products.findActiveBrands();}
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
     public List<Product> related(Product product){return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();}
