@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import iuh.fit.webpc.config.DemoDataInitializer;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
+import iuh.fit.webpc.service.CatalogService;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,6 +25,7 @@ class DemoDataSeedTests {
     @Autowired DemoDataInitializer seeder;
     @Autowired ProductRepository products;
     @Autowired ApplicationArguments args;
+    @Autowired CatalogService catalog;
 
     @Test
     void seedCreatesRealCatalogOnceAndEveryImageExists() throws Exception {
@@ -40,5 +42,10 @@ class DemoDataSeedTests {
             assertThat(p.getDescription()).contains("giá tham khảo");
         });
         assertThat(all.stream().map(Product::getImageUrl).distinct().count()).isEqualTo(all.size());
+    }
+
+    @Test
+    void searchInUnknownCategoryReturnsEmptyPage() {
+        assertThat(catalog.search(null, 999999L, null, null, null, null, null, null, "newest", 0)).isEmpty();
     }
 }
