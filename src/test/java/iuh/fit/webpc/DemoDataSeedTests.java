@@ -45,6 +45,17 @@ class DemoDataSeedTests {
     }
 
     @Test
+    void everyProductImageIsARealRasterFile() throws Exception {
+        for (Product product : products.findAll()) {
+            byte[] bytes = Files.readAllBytes(Path.of("src/main/resources/static" + product.getImageUrl()));
+            boolean jpeg = (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8;
+            boolean webp = new String(bytes, 0, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF")
+                    && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
+            assertThat(jpeg || webp).as(product.getCode()).isTrue();
+        }
+    }
+
+    @Test
     void featuredShowsOneInStockProductPerCategory() {
         List<Product> featured = catalog.featured();
         assertThat(featured).hasSize(4).allSatisfy(p -> assertThat(p.getStock()).isPositive());
