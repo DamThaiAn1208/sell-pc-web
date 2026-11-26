@@ -120,7 +120,7 @@ Vai trò được lưu bằng enum `ADMIN/CUSTOMER` trong tài khoản; hồ sơ
 java -jar target/web-pc-0.0.1-SNAPSHOT.jar
 ```
 
-Đã chạy thành công **37 test**, không lỗi hoặc bỏ qua, và đóng gói JAR. Test dùng H2 riêng trong bộ nhớ, không xóa hoặc thay đổi database MariaDB local. Các test kiểm tra transaction rollback, gửi lặp, quyền sở hữu, cổng chuyển trạng thái/thanh toán, hoàn tồn, gộp giỏ, hai khách mua sản phẩm cuối, nhập kho, cây danh mục, bảo vệ quản trị viên, dữ liệu Excel và chữ Việt PDF. Kiểm thử HTTP còn bao gồm CSRF, session fixation và vô hiệu hóa phiên; kiểm thử đồng thời có tình huống dữ liệu cũ trong persistence context.
+Đã chạy thành công **41 test**, không lỗi hoặc bỏ qua, và đóng gói JAR. Test dùng H2 riêng trong bộ nhớ, không xóa hoặc thay đổi database MariaDB local. Các test kiểm tra transaction rollback, gửi lặp, quyền sở hữu, cổng chuyển trạng thái/thanh toán, hoàn tồn, gộp giỏ, hai khách mua sản phẩm cuối, nhập kho, cây danh mục, bảo vệ quản trị viên, dữ liệu Excel và chữ Việt PDF. Kiểm thử HTTP còn bao gồm CSRF, session fixation và vô hiệu hóa phiên; kiểm thử đồng thời có tình huống dữ liệu cũ trong persistence context.
 
 Đã kiểm tra trình duyệt với MariaDB: các trang chính và các trạng thái lọc, ảnh/font local, responsive 390px, tải Excel/PDF, giỏ khách → đăng nhập → đơn COD hoàn tất; chuyển khoản → đối soát → hủy → ghi nhận hoàn tiền. Hai giao dịch minh họa tạo lúc kiểm tra có ghi chú “Kiểm thử”. Chi tiết đối chiếu chức năng nằm trong `docs/USE_CASES.md`.
 
