@@ -27,9 +27,44 @@ public class StorefrontController {
     public String products(@RequestParam(required=false)String q,@RequestParam(required=false)Long categoryId,@RequestParam(required=false)String brand,
         @RequestParam(required=false)BigDecimal minPrice,@RequestParam(required=false)BigDecimal maxPrice,@RequestParam(required=false)String cpu,@RequestParam(required=false)String ram,@RequestParam(required=false)String gpu,
         @RequestParam(defaultValue="newest")String sort,@RequestParam(defaultValue="0")int page,Model model){
-        try{model.addAttribute("page",catalog.search(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page));}catch(BusinessException e){model.addAttribute("error",e.getMessage());model.addAttribute("page",Page.empty());}
+        String effectiveSort = (q != null && !q.isBlank() && "newest".equals(sort)) ? "semantic" : sort;
+        try{
+            var result = catalog.searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,effectiveSort,page);
+            model.addAttribute("page",result.page());
+            model.addAttribute("semanticScores",result.matchScores());
+            model.addAttribute("semanticActive",result.semanticActive());
+            model.addAttribute("vectorModel",result.activeModel());
+            model.addAttribute("indexedVectors",result.indexedVectors());
+        }catch(BusinessException e){
+            model.addAttribute("error",e.getMessage());
+            model.addAttribute("page",Page.empty());
+            model.addAttribute("semanticScores",Map.of());
+            model.addAttribute("semanticActive",false);
+        }
         model.addAttribute("q",q);model.addAttribute("categoryId",categoryId);model.addAttribute("brand",brand);model.addAttribute("minPrice",minPrice);model.addAttribute("maxPrice",maxPrice);
-        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",sort);model.addAttribute("brands",catalog.brands());model.addAttribute("activeNav","products");return "products/catalog";
+        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());model.addAttribute("activeNav","products");return "products/catalog";
+    }
+    @GetMapping("/api/vector-search")
+    @ResponseBody
+    public Map<String, Object> vectorSearchApi(@RequestParam String q, @RequestParam(required=false) Long categoryId) {
+        var result = catalog.searchSemantic(q, categoryId, null, null, null, null, null, null, "semantic", 0);
+        List<Map<String, Object>> hits = result.page().getContent().stream().map(p -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", p.getId());
+            item.put("code", p.getCode());
+            item.put("name", p.getName());
+            item.put("category", p.getCategory() != null ? p.getCategory().getName() : "");
+            item.put("price", p.getPrice());
+            item.put("matchPercent", result.matchScores().getOrDefault(p.getId(), 0));
+            return item;
+        }).toList();
+        return Map.of(
+                "query", q,
+                "model", result.activeModel(),
+                "indexedVectors", result.indexedVectors(),
+                "totalMatches", result.page().getTotalElements(),
+                "results", hits
+        );
     }
     @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){Product p=catalog.product(id);model.addAttribute("product",p);model.addAttribute("relatedProducts",catalog.related(p));return "products/detail";}
     @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){model.addAttribute("cart",carts.view(auth,session));notice(session,model);return "cart";}

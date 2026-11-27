@@ -26,9 +26,12 @@ public class AdminController {
     private final ReportService reports;
     private final AccountService accounts;
     private final OrderService orders;
+    private final VectorSearchService vectorSearch;
 
-    public AdminController(AdminService admin, ReportService reports, AccountService accounts, OrderService orders) {
-        this.admin = admin; this.reports = reports; this.accounts = accounts; this.orders = orders;
+    public AdminController(AdminService admin, ReportService reports, AccountService accounts,
+                           OrderService orders, VectorSearchService vectorSearch) {
+        this.admin = admin; this.reports = reports; this.accounts = accounts;
+        this.orders = orders; this.vectorSearch = vectorSearch;
     }
 
     @InitBinder
@@ -57,7 +60,15 @@ public class AdminController {
         model.addAttribute("products", admin.productPage(q, categoryId, state, page));
         model.addAttribute("categories", admin.allCategories()); model.addAttribute("q", q);
         model.addAttribute("categoryId", categoryId); model.addAttribute("state", state);
+        model.addAttribute("vectorStats", vectorSearch.stats());
         return "admin/products";
+    }
+
+    @PostMapping("/products/reindex-vectors")
+    public String reindexVectors(RedirectAttributes redirect) {
+        int count = vectorSearch.reindexAll();
+        redirect.addFlashAttribute("success", "Đã đồng bộ lại Vector Database cho " + count + " sản phẩm (" + vectorSearch.activeModelName() + ").");
+        return "redirect:/admin/products";
     }
 
     @GetMapping("/products/new")
