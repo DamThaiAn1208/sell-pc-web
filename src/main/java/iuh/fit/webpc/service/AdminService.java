@@ -18,6 +18,7 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.function.Predicate;
 import javax.imageio.ImageIO;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class AdminService {
     private final SupplierRepository suppliers;
     private final StockMovementRepository movements;
     private final EntityManager em;
+    private final ObjectProvider<VectorSearchService> vectorSearch;
     private final Path uploadDirectory;
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -42,10 +44,11 @@ public class AdminService {
                         UserAccountRepository accounts, CustomerOrderRepository orders,
                         StockReceiptRepository receipts, SupplierRepository suppliers,
                         StockMovementRepository movements, EntityManager em,
+                        ObjectProvider<VectorSearchService> vectorSearch,
                         @Value("${app.upload-dir:./uploads}") String uploadDirectory) {
         this.products = products; this.categories = categories; this.accounts = accounts;
         this.orders = orders; this.receipts = receipts; this.suppliers = suppliers;
-        this.movements = movements; this.em = em;
+        this.movements = movements; this.em = em; this.vectorSearch = vectorSearch;
         this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
     }
 
@@ -135,7 +138,9 @@ public class AdminService {
         if (additional.size() > 10) throw new BusinessException("Tối đa 10 ảnh bổ sung cho một sản phẩm.");
         if (image != null && !image.isEmpty()) p.setImageUrl(storeImage(image));
         p.getImages().clear(); p.getImages().addAll(additional.stream().distinct().toList());
-        return products.saveAndFlush(p);
+        Product saved = products.saveAndFlush(p);
+        vectorSearch.ifAvailable(vs -> vs.indexProduct(saved));
+        return saved;
     }
 
     private String localImagePath(String value) {
@@ -176,7 +181,9 @@ public class AdminService {
                     .setParameter("id", id).getSingleResult();
             if (references > 0) throw new BusinessException("Sản phẩm có lịch sử giao dịch hoặc đang trong giỏ hàng. Hãy chọn ngừng kinh doanh.");
         }
+        em.createQuery("delete from ProductEmbedding pe where pe.productId = :id").setParameter("id", id).executeUpdate();
         products.delete(p);
+        vectorSearch.ifAvailable(vs -> vs.removeProduct(id));
     }
 
     @Transactional

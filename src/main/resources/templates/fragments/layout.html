@@ -15,7 +15,7 @@
     <a th:replace="~{fragments/layout :: brand}"></a>
     <form class="header-search" th:action="@{/products}" method="get" role="search">
       <button type="submit" aria-label="Tìm kiếm"><img th:src="@{/images/icon-search.svg}" width="22" height="22" alt=""></button>
-      <input type="search" name="q" th:value="${param.q}" placeholder="Bạn đang tìm PC hay linh kiện nào?" aria-label="Tìm PC hoặc linh kiện">
+      <input type="search" name="q" th:value="${param.q}" placeholder="Tìm theo tên hoặc ngữ nghĩa (VD: máy chơi game mượt, ổ cứng làm đồ họa...)" aria-label="Tìm PC hoặc linh kiện">
     </form>
     <a th:if="${currentUser == null}" class="header-action" th:href="@{/login}"><img th:src="@{/images/icon-user.svg}" width="22" height="22" alt=""><span>Đăng nhập</span></a>
     <details th:if="${currentUser != null}" class="account-menu">
@@ -42,6 +42,7 @@
 <article th:fragment="productCard(product)" class="product-card">
   <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true"><img th:src="${product.imageUrl}" alt="" loading="lazy" width="400" height="300"></a>
   <div class="product-meta"><span class="product-brand" th:text="${product.brand}"></span><span class="availability" th:classappend="${product.stock <= 0 ? 'out' : ''}" th:text="${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}"></span></div>
+  <div th:if="${semanticScores != null and semanticScores.containsKey(product.id)}" class="semantic-match-row"><span class="badge semantic-badge" th:text="${'Khớp ngữ nghĩa: ' + semanticScores.get(product.id) + '%'}"></span></div>
   <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
   <p class="spec-summary" th:text="${product.configSummary}"></p>
   <p class="price" th:text="${@money.format(product.price)}"></p>
