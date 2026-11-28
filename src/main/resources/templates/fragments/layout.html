@@ -28,7 +28,7 @@
           <a class="header-action cart-action" th:href="@{/cart}"><img th:src="@{/images/icon-cart.svg}" width="22" height="22" alt=""><span><span class="cart-label">Giỏ hàng </span>(<span th:text="${cartCount}">0</span>)</span></a>
       </div>
   </div>
-  <nav class="container nav-links" aria-label="Điều hướng chính"><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent == null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng</a><a th:if="${currentUser == null}" th:href="@{/login}">Tài khoản</a></nav>
+  <nav class="container nav-links" aria-label="Điều hướng chính"><a th:href="@{/products}">Tất cả sản phẩm</a><a th:each="c : ${categories}" th:if="${c.parent == null}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a><a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng</a><a th:if="${currentUser != null}" th:href="@{/account/profile}">Tài khoản</a></nav>
 </header>
 <footer th:fragment="siteFooter" class="site-footer">
   <div class="container footer-grid">
