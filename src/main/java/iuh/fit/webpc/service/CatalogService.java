@@ -72,6 +72,23 @@ public class CatalogService {
     public List<String> brands(){return products.findActiveBrands();}
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
 
+    /** Returns the category hierarchy trail from root down to this category. */
+    public List<Category> breadcrumbTrail(Category category) {
+        LinkedList<Category> trail = new LinkedList<>();
+        Category curr = category;
+        Set<Long> visited = new HashSet<>();
+        while (curr != null && visited.add(curr.getId())) {
+            trail.addFirst(curr);
+            curr = curr.getParent();
+        }
+        return trail;
+    }
+
+    public Category category(Long id) {
+        if (id == null) return null;
+        return categories.findById(id).filter(this::visible).orElse(null);
+    }
+
     /** Recommends related products using semantic vector similarity when available. */
     public List<Product> related(Product product){
         VectorSearchService vs = vectorSearch.getIfAvailable();

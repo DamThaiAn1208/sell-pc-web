@@ -42,7 +42,11 @@ public class StorefrontController {
             model.addAttribute("semanticActive",false);
         }
         model.addAttribute("q",q);model.addAttribute("categoryId",categoryId);model.addAttribute("brand",brand);model.addAttribute("minPrice",minPrice);model.addAttribute("maxPrice",maxPrice);
-        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());model.addAttribute("activeNav","products");return "products/catalog";
+        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());
+        Category selectedCategory = catalog.category(categoryId);
+        model.addAttribute("selectedCategory", selectedCategory);
+        model.addAttribute("categoryTrail", selectedCategory != null ? catalog.breadcrumbTrail(selectedCategory) : List.of());
+        model.addAttribute("activeNav","products");return "products/catalog";
     }
     @GetMapping("/api/vector-search")
     @ResponseBody
@@ -66,7 +70,13 @@ public class StorefrontController {
                 "results", hits
         );
     }
-    @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){Product p=catalog.product(id);model.addAttribute("product",p);model.addAttribute("relatedProducts",catalog.related(p));return "products/detail";}
+    @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){
+        Product p=catalog.product(id);
+        model.addAttribute("product",p);
+        model.addAttribute("categoryTrail",catalog.breadcrumbTrail(p.getCategory()));
+        model.addAttribute("relatedProducts",catalog.related(p));
+        return "products/detail";
+    }
     @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){model.addAttribute("cart",carts.view(auth,session));notice(session,model);return "cart";}
     @PostMapping("/cart/add")public String add(@RequestParam Long productId,@RequestParam(defaultValue="1")int quantity,Authentication auth,HttpSession session,RedirectAttributes redirect){
         try{carts.add(auth,session,productId,quantity);redirect.addFlashAttribute("success","Đã thêm sản phẩm vào giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/products/"+productId;
