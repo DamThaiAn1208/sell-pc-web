@@ -4,7 +4,10 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d3a">
   <title th:text="${pageTitle + ' | PCSPACE'}">PCSPACE</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"><script defer th:src="@{/js/app.js}"></script>
+  <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/js/toastify.js}"></script>
+  <script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>
 <a th:fragment="skipLink" class="skip-link" href="#main">Bỏ qua điều hướng</a>
