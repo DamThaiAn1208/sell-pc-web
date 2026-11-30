@@ -1,3 +1,94 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Tổng quan quản trị')}"></head><body class="admin-shell"><aside th:replace="~{fragments/layout :: adminSidebar}"></aside><div class="admin-workspace"><header th:replace="~{fragments/layout :: adminTopbar}"></header><main id="main" class="admin-main stack"><div><div class="page-heading"><h1>Tổng quan</h1><p>Xin chào, quản trị viên. Đây là tình hình cửa hàng hôm nay.</p></div><div th:replace="~{fragments/layout :: flash}"></div><section class="metric-grid"><article class="card metric metric-revenue"><span class="metric-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3V19H19M7 15V10M11 15V6M15 15V8"/></svg></span><span class="metric-label">Doanh thu tháng này</span><p class="metric-value" th:text="${@money.format(stats.revenue)}"></p><small>Từ đơn hàng hoàn tất</small></article><article class="card metric metric-pending"><span class="metric-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6V11L14 13M20 11A9 9 0 1 1 2 11A9 9 0 0 1 20 11Z"/></svg></span><span class="metric-label">Đơn chờ duyệt</span><p class="metric-value" th:text="${stats.pendingCount}"></p><small>Cần xử lý</small></article><article class="card metric metric-low"><span class="metric-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8.5V13M11 16V16.1M11 3L20 19H2L11 3Z"/></svg></span><span class="metric-label">Sản phẩm sắp hết</span><p class="metric-value" th:text="${stats.lowStockCount}"></p><small>Kiểm tra để nhập thêm</small></article></section></div>
-<section class="card"><h3>Doanh thu 7 ngày gần đây</h3><p class="small muted" style="margin-top:8px">Dữ liệu từ đơn hàng hoàn tất · Đơn vị: đồng</p><div class="chart" aria-label="Biểu đồ doanh thu 7 ngày gần đây"><div class="chart-column" th:each="row : ${trendRows}"><span class="chart-value" th:text="${@money.format(row.revenue)}"></span><div class="chart-bar" th:style="${'height:' + (trendMaxRevenue.signum() > 0 ? row.revenue.doubleValue() / trendMaxRevenue.doubleValue() * 165 : 4) + 'px'}"></div><span class="chart-label" th:text="${row.label}"></span></div></div></section>
-<section class="stack-sm"><div class="section-heading"><h3>Đơn hàng gần đây</h3><a th:href="@{/admin/orders}">Xem tất cả →</a></div><div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody><tr th:each="order : ${recentOrders}"><td><a th:href="@{/admin/orders/{id}(id=${order.id})}" th:text="${order.code}"></a></td><td th:text="${order.recipient}"></td><td class="nowrap" th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}"></td><td class="nowrap" th:text="${@money.format(order.total)}"></td><td><span class="badge" th:classappend="${'status-' + order.status.name()}" th:text="${order.status.label}"></span></td></tr><tr th:if="${#lists.isEmpty(recentOrders)}"><td class="table-empty" colspan="5">Chưa có đơn hàng.</td></tr></tbody></table></div></section></main></div></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Tổng quan quản trị')}"></head>
+    <body class="admin-shell">
+        <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
+        <div class="admin-workspace">
+            <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+            <main id="main" class="admin-main stack">
+                <div>
+                    <div class="page-heading">
+                        <h1>Tổng quan</h1>
+                        <p>Xin chào, quản trị viên. Đây là tình hình cửa hàng hôm nay.</p>
+                    </div>
+                    <div th:replace="~{fragments/layout :: flash}"></div>
+                    <section class="metric-grid">
+                        <article class="card metric metric-revenue">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3V19H19M7 15V10M11 15V6M15 15V8"/></svg></span>
+                            <span class="metric-label">Doanh thu tháng này</span>
+                            <p class="metric-value" th:text="${@money.format(stats.revenue)}"></p>
+                            <small>Từ đơn hàng hoàn tất</small>
+                        </article>
+                        <article class="card metric metric-pending">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6V11L14 13M20 11A9 9 0 1 1 2 11A9 9 0 0 1 20 11Z"/></svg></span>
+                            <span class="metric-label">Đơn chờ duyệt</span>
+                            <p class="metric-value" th:text="${stats.pendingCount}"></p>
+                            <small>Cần xử lý</small>
+                        </article>
+                        <article class="card metric metric-low">
+                            <span class="metric-icon" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
+                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8.5V13M11 16V16.1M11 3L20 19H2L11 3Z"/></svg></span>
+                            <span class="metric-label">Sản phẩm sắp hết</span>
+                            <p class="metric-value" th:text="${stats.lowStockCount}"></p>
+                            <small>Kiểm tra để nhập thêm</small>
+                        </article>
+                    </section>
+                </div>
+                <section class="card">
+                    <h3>Doanh thu 7 ngày gần đây</h3>
+                    <p class="small muted" style="margin-top:8px">Dữ liệu từ đơn hàng hoàn tất · Đơn vị: đồng</p>
+                    <div class="chart" aria-label="Biểu đồ doanh thu 7 ngày gần đây">
+                        <div class="chart-column" th:each="row : ${trendRows}">
+                            <span class="chart-value" th:text="${@money.format(row.revenue)}"></span>
+                            <div class="chart-bar"
+                                th:style="${'height:' + (trendMaxRevenue.signum() > 0 ? row.revenue.doubleValue() / trendMaxRevenue.doubleValue() * 165 : 4) + 'px'}"></div>
+                            <span class="chart-label" th:text="${row.label}"></span>
+                        </div>
+                    </div>
+                </section>
+                <section class="stack-sm">
+                    <div class="section-heading">
+                        <h3>Đơn hàng gần đây</h3>
+                        <a th:href="@{/admin/orders}">Xem tất cả →</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${recentOrders}">
+                                    <td>
+                                        <a th:href="@{/admin/orders/{id}(id=${order.id})}" th:text="${order.code}"></a>
+                                    </td>
+                                    <td th:text="${order.recipient}"></td>
+                                    <td class="nowrap"
+                                        th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+                                    <td class="nowrap" th:text="${@money.format(order.total)}"></td>
+                                    <td>
+                                        <span class="badge" th:classappend="${'status-' + order.status.name()}"
+                                            th:text="${order.status.label}"></span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                    <td class="table-empty" colspan="5">Chưa có đơn hàng.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

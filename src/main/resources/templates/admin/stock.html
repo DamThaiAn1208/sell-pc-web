@@ -1,2 +1,126 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Quản lý tồn kho')}"></head><body class="admin-shell"><aside th:replace="~{fragments/layout :: adminSidebar}"></aside><div class="admin-workspace"><header th:replace="~{fragments/layout :: adminTopbar}"></header><main id="main" class="admin-main stack"><div><div class="page-heading"><h1>Tồn kho</h1><p>Theo dõi số lượng và cảnh báo để chủ động nhập hàng.</p></div><div th:replace="~{fragments/layout :: flash}"></div><form th:action="@{/admin/stock}" method="get" class="filter-toolbar"><div class="field search-field"><label for="q">Mã / Tên sản phẩm</label><input id="q" name="q" th:value="${q}" placeholder="Nhập mã hoặc tên"></div><div class="field"><label for="state">Tình trạng</label><select id="state" name="state"><option value="">Tất cả tình trạng</option><option value="available" th:selected="${state == 'available'}">Còn hàng</option><option value="low" th:selected="${state == 'low'}">Sắp hết hàng</option><option value="empty" th:selected="${state == 'empty'}">Hết hàng</option></select></div><button class="btn btn-secondary" type="submit">Lọc tồn kho</button><a class="btn" th:href="@{/admin/receipts/new}">+ Nhập hàng</a></form></div><div><div class="table-wrap"><table><thead><tr><th>Mã / Tên sản phẩm</th><th>Loại</th><th>Tồn</th><th>Tình trạng</th><th>Ngưỡng cảnh báo</th><th></th></tr></thead><tbody><tr th:each="product : ${products.content}"><td><a th:href="@{/admin/products/{id}/edit(id=${product.id})}" th:text="${product.name}"></a><small class="muted" th:text="${product.code}"></small></td><td th:text="${product.category.name}"></td><td><strong th:text="${product.stock}"></strong></td><td><span class="badge" th:classappend="${product.stock == 0 ? 'badge-red' : (product.stock <= product.lowStockThreshold ? 'badge-amber' : 'badge-green')}" th:text="${product.stock == 0 ? 'Hết hàng' : (product.stock <= product.lowStockThreshold ? 'Sắp hết hàng' : 'Còn hàng')}"></span></td><td><form class="threshold-form" th:action="@{/admin/stock/{id}/threshold(id=${product.id})}" method="post"><input name="threshold" type="number" min="0" max="1000000" th:value="${product.lowStockThreshold}" aria-label="Ngưỡng cảnh báo" required><button class="btn btn-secondary btn-sm" type="submit">Lưu</button></form></td><td><a class="nowrap" th:href="@{/admin/receipts/new}">Nhập hàng →</a></td></tr><tr th:if="${products.empty}"><td colspan="6" class="table-empty">Không có sản phẩm phù hợp.</td></tr></tbody></table></div><nav th:replace="~{fragments/layout :: pagination(${products})}"></nav></div><div class="notice"><img th:src="@{/images/icon-alert.svg}" width="22" height="22" alt=""><div><strong>Số lượng tồn được quản lý qua chứng từ</strong><p class="small">Bạn có thể thay đổi ngưỡng cảnh báo hoặc lập phiếu nhập hàng tại đây.</p></div></div><section class="stack-sm"><h3>Biến động tồn kho gần đây</h3><div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Sản phẩm</th><th>Thay đổi</th><th>Tồn sau</th><th>Chứng từ / Lý do</th><th>Người thực hiện</th></tr></thead><tbody><tr th:each="movement : ${movements}"><td class="nowrap" th:text="${#temporals.format(movement.createdAt,'dd/MM/yyyy HH:mm')}"></td><td th:text="${movement.product.name}"></td><td th:class="${movement.delta > 0 ? 'text-green' : 'text-danger'}" th:text="${movement.delta > 0 ? '+' + movement.delta : movement.delta}"></td><td th:text="${movement.balance}"></td><td><span th:text="${movement.reference}"></span><small class="muted" th:text="${movement.reason}"></small></td><td th:text="${movement.actor}"></td></tr><tr th:if="${#lists.isEmpty(movements)}"><td colspan="6" class="table-empty">Chưa có biến động tồn kho.</td></tr></tbody></table></div></section></main></div></body></html>
-
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Quản lý tồn kho')}"></head>
+    <body class="admin-shell">
+        <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
+        <div class="admin-workspace">
+            <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+            <main id="main" class="admin-main stack">
+                <div>
+                    <div class="page-heading">
+                        <h1>Tồn kho</h1>
+                        <p>Theo dõi số lượng và cảnh báo để chủ động nhập hàng.</p>
+                    </div>
+                    <div th:replace="~{fragments/layout :: flash}"></div>
+                    <form th:action="@{/admin/stock}" method="get" class="filter-toolbar">
+                        <div class="field search-field">
+                            <label for="q">Mã / Tên sản phẩm</label>
+                            <input id="q" name="q" th:value="${q}" placeholder="Nhập mã hoặc tên">
+                        </div>
+                        <div class="field">
+                            <label for="state">Tình trạng</label>
+                            <select id="state" name="state">
+                                <option value="">Tất cả tình trạng</option>
+                                <option value="available" th:selected="${state == 'available'}">Còn hàng</option>
+                                <option value="low" th:selected="${state == 'low'}">Sắp hết hàng</option>
+                                <option value="empty" th:selected="${state == 'empty'}">Hết hàng</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" type="submit">Lọc tồn kho</button>
+                        <a class="btn" th:href="@{/admin/receipts/new}">+ Nhập hàng</a>
+                    </form>
+                </div>
+                <div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã / Tên sản phẩm</th>
+                                    <th>Loại</th>
+                                    <th>Tồn</th>
+                                    <th>Tình trạng</th>
+                                    <th>Ngưỡng cảnh báo</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="product : ${products.content}">
+                                    <td>
+                                        <a th:href="@{/admin/products/{id}/edit(id=${product.id})}"
+                                            th:text="${product.name}"></a><small class="muted" th:text="${product.code}"></small>
+                                    </td>
+                                    <td th:text="${product.category.name}"></td>
+                                    <td>
+                                        <strong th:text="${product.stock}"></strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                            th:classappend="${product.stock == 0 ? 'badge-red' : (product.stock <= product.lowStockThreshold ? 'badge-amber' : 'badge-green')}"
+                                            th:text="${product.stock == 0 ? 'Hết hàng' : (product.stock <= product.lowStockThreshold ? 'Sắp hết hàng' : 'Còn hàng')}"></span>
+                                    </td>
+                                    <td>
+                                        <form class="threshold-form"
+                                            th:action="@{/admin/stock/{id}/threshold(id=${product.id})}" method="post">
+                                            <input name="threshold" type="number" min="0" max="1000000"
+                                                th:value="${product.lowStockThreshold}" aria-label="Ngưỡng cảnh báo"
+                                                required>
+                                            <button class="btn btn-secondary btn-sm" type="submit">Lưu</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <a class="nowrap" th:href="@{/admin/receipts/new}">Nhập hàng →</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${products.empty}">
+                                    <td colspan="6" class="table-empty">Không có sản phẩm phù hợp.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav th:replace="~{fragments/layout :: pagination(${products})}"></nav>
+                </div>
+                <div class="notice">
+                    <img th:src="@{/images/icon-alert.svg}" width="22" height="22" alt="">
+                    <div>
+                        <strong>Số lượng tồn được quản lý qua chứng từ</strong>
+                        <p class="small">Bạn có thể thay đổi ngưỡng cảnh báo hoặc lập phiếu nhập hàng tại đây.</p>
+                    </div>
+                </div>
+                <section class="stack-sm">
+                    <h3>Biến động tồn kho gần đây</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Thay đổi</th>
+                                    <th>Tồn sau</th>
+                                    <th>Chứng từ / Lý do</th>
+                                    <th>Người thực hiện</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="movement : ${movements}">
+                                    <td class="nowrap"
+                                        th:text="${#temporals.format(movement.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+                                    <td th:text="${movement.product.name}"></td>
+                                    <td th:class="${movement.delta > 0 ? 'text-green' : 'text-danger'}"
+                                        th:text="${movement.delta > 0 ? '+' + movement.delta : movement.delta}"></td>
+                                    <td th:text="${movement.balance}"></td>
+                                    <td>
+                                        <span th:text="${movement.reference}"></span><small class="muted" th:text="${movement.reason}"></small>
+                                    </td>
+                                    <td th:text="${movement.actor}"></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(movements)}">
+                                    <td colspan="6" class="table-empty">Chưa có biến động tồn kho.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>
