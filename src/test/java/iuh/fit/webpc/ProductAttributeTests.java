@@ -37,6 +37,23 @@ class ProductAttributeTests {
     }
 
     @Test
+    void specIconsFollowTheSpecMeaning() {
+        iuh.fit.webpc.entity.Category ram = new iuh.fit.webpc.entity.Category(), ssd = new iuh.fit.webpc.entity.Category();
+        ram.setName("RAM"); ssd.setName("SSD");
+        assertThat(icon("socket", ssd)).isEqualTo("chip");
+        assertThat(icon("capacity", ram)).isEqualTo("memory");
+        assertThat(icon("capacity", ssd)).isEqualTo("disk");
+        assertThat(icon("refresh_rate", ssd)).isEqualTo("gauge");
+        assertThat(icon("something_new", ssd)).isEqualTo("tag");
+    }
+
+    private String icon(String code, iuh.fit.webpc.entity.Category category) {
+        var attribute = new iuh.fit.webpc.entity.CategoryAttribute();
+        attribute.setCode(code); attribute.setCategory(category);
+        return attribute.getIcon();
+    }
+
+    @Test
     void demoPartsGetTheSpecsOfTheirOwnCategory() {
         assertThat(spec(product("RAM-COR-VENG-D5-32G-5600"), "bus")).isEqualTo("5600 MT/s");
         assertThat(spec(product("RAM-COR-VENG-D5-32G-5600"), "socket")).isNull();

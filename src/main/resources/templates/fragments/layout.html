@@ -156,8 +156,9 @@
             <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
             <!-- A bare number ("4", "16") means nothing without its label, so those chips keep the label. -->
             <ul class="spec-chips" th:if="${!#lists.isEmpty(product.specs)}">
-                <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}"
-                    th:text="${spec.value matches '[0-9]+' ?spec.key.label + ': ' + spec.value : spec.value}"></li>
+                <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}">
+                    <svg width="14" height="14" aria-hidden="true"><use th:href="@{'/images/spec-icons.svg#' + ${spec.key.icon}}"></use></svg>
+                    <span th:text="${spec.value matches '[0-9]+' ? spec.key.label + ': ' + spec.value : spec.value}"></span></li>
             </ul>
             <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
                 th:text="${#strings.substringAfter(product.configSummary, ' · ')}"></p>

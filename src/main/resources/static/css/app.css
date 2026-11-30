@@ -124,8 +124,10 @@ small,.small{font-size:12px}
 /* The name link covers the whole card, so the card is one click target without a button. */
 .product-name::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .product-card .price{margin-top:auto}
-.spec-chips{list-style:none;margin:0;padding:8px;display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);border-radius:8px;align-content:flex-start}
-.spec-chips li{max-width:100%;padding:2px 8px;border-radius:6px;background:#fff;border:1px solid var(--border);font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spec-chips{list-style:none;margin:0;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 12px;background:var(--bg);border-radius:8px;align-content:flex-start}
+.spec-chips li{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;font-size:11px;line-height:1.6;color:#3d4a63}
+.spec-chips svg{flex:none;width:14px;height:14px;color:#7a869c}
+.spec-chips span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .catalog-layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:24px;align-items:start}
 .filter-panel{display:flex;flex-direction:column;gap:20px}
 .filter-panel h3{margin:0}
