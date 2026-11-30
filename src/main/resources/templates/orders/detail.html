@@ -1,6 +1,81 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head(${'Đơn hàng ' + order.code})}"></head><body><header th:replace="~{fragments/layout :: siteHeader}"></header><main id="main" class="container main stack"><div><div class="page-heading"><h1 th:text="${'Đơn hàng #' + order.code}"></h1><p th:text="${'Đặt lúc ' + #temporals.format(order.createdAt, 'HH:mm · dd/MM/yyyy')}"></p></div><div th:replace="~{fragments/layout :: flash}"></div><div class="row wrap"><span class="badge" th:classappend="${'status-' + order.status.name()}" th:text="${order.status.label}"></span><a class="btn btn-secondary" th:href="@{/orders}">← Danh sách đơn</a><a th:if="${order.status.name() == 'PENDING'}" class="btn btn-danger" href="#cancel-order">Hủy đơn hàng</a></div></div>
-<section class="card" th:unless="${order.status.name() == 'CANCELLED'}"><h3>Tiến trình đơn hàng</h3><div class="order-progress"><div th:classappend="${order.status.ordinal() >= 0 ? 'active' : ''}">Chờ duyệt</div><div th:classappend="${order.status.ordinal() >= 1 ? 'active' : ''}">Đã duyệt</div><div th:classappend="${order.status.ordinal() >= 2 ? 'active' : ''}">Đang giao</div><div th:classappend="${order.status.ordinal() >= 3 ? 'active' : ''}">Hoàn tất</div></div></section>
-<div th:if="${order.paymentStatus.name() == 'REFUND_PENDING'}" class="notice notice-warning">Đơn đã hủy và đang chờ hoàn tiền. Cửa hàng sẽ liên hệ để hoàn tiền thủ công.</div>
-<div class="order-info-grid"><section class="card stack-sm"><h3>Thông tin người nhận</h3><strong th:text="${order.recipient + ' · ' + order.phone}"></strong><p class="muted" th:text="${order.address}"></p><small class="muted pre-line" th:if="${order.note != null and !order.note.isBlank()}" th:text="${'Ghi chú: ' + order.note}"></small></section><section class="card stack-sm"><h3>Thanh toán</h3><strong th:text="${order.paymentMethod.label}"></strong><p class="muted" th:text="${order.paymentStatus.label}"></p><th:block th:if="${order.paymentMethod.name() == 'BANK_TRANSFER' and order.paymentStatus.name() == 'UNPAID' and order.status.name() != 'CANCELLED'}"><div class="notice small" th:if="${bankDemo}">Thông tin minh họa cho đồ án. Không chuyển tiền thật.</div><dl class="bank-details"><dt>Ngân hàng</dt><dd th:text="${bankName}"></dd><dt>Số tài khoản</dt><dd th:text="${bankAccount}"></dd><dt>Chủ tài khoản</dt><dd th:text="${bankHolder}"></dd><dt>Nội dung</dt><dd th:text="${order.code}"></dd></dl></th:block></section></div>
-<div th:replace="~{fragments/layout :: orderItems(${order})}"></div><p class="price" th:text="${'Tổng cộng: ' + @money.format(order.total)}"></p><div th:replace="~{fragments/layout :: orderHistory(${order})}"></div>
-<section class="card stack-sm" id="cancel-order" th:if="${order.status.name() == 'PENDING'}"><h3>Hủy đơn hàng</h3><p class="muted">Bạn chỉ có thể hủy khi đơn còn Chờ duyệt. Hàng sẽ được hoàn lại tồn kho.</p><form class="stack-sm" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" data-confirm-title="Hủy đơn hàng này?" data-confirm="Đơn hàng sẽ được hủy. Bạn có thể đặt đơn mới khi cần."><div class="field"><label for="reason">Lý do hủy <span class="muted">(không bắt buộc)</span></label><textarea id="reason" name="reason" maxlength="1000" placeholder="Đổi ý, đặt nhầm hoặc muốn thay đổi sản phẩm..."></textarea></div><button class="btn btn-danger" style="align-self:flex-start" type="submit">Xác nhận hủy đơn</button></form></section></main><footer th:replace="~{fragments/layout :: siteFooter}"></footer></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head(${'Đơn hàng ' + order.code})}"></head>
+    <body>
+        <header th:replace="~{fragments/layout :: siteHeader}"></header>
+        <main id="main" class="container main stack">
+            <div>
+                <div class="page-heading">
+                    <h1 th:text="${'Đơn hàng #' + order.code}"></h1>
+                    <p th:text="${'Đặt lúc ' + #temporals.format(order.createdAt, 'HH:mm · dd/MM/yyyy')}"></p>
+                </div>
+                <div th:replace="~{fragments/layout :: flash}"></div>
+                <div class="row wrap">
+                    <span class="badge" th:classappend="${'status-' + order.status.name()}"
+                        th:text="${order.status.label}"></span>
+                    <a class="btn btn-secondary" th:href="@{/orders}">← Danh sách đơn</a>
+                    <a th:if="${order.status.name() == 'PENDING'}" class="btn btn-danger" href="#cancel-order">Hủy đơn hàng</a>
+                </div>
+            </div>
+            <section class="card" th:unless="${order.status.name() == 'CANCELLED'}">
+                <h3>Tiến trình đơn hàng</h3>
+                <div class="order-progress">
+                    <div th:classappend="${order.status.ordinal() >= 0 ? 'active' : ''}">Chờ duyệt</div>
+                    <div th:classappend="${order.status.ordinal() >= 1 ? 'active' : ''}">Đã duyệt</div>
+                    <div th:classappend="${order.status.ordinal() >= 2 ? 'active' : ''}">Đang giao</div>
+                    <div th:classappend="${order.status.ordinal() >= 3 ? 'active' : ''}">Hoàn tất</div>
+                </div>
+            </section>
+            <div th:if="${order.paymentStatus.name() == 'REFUND_PENDING'}" class="notice notice-warning">
+                Đơn đã hủy và đang chờ hoàn tiền. Cửa hàng sẽ liên hệ để hoàn tiền thủ công.
+            </div>
+            <div class="order-info-grid">
+                <section class="card stack-sm">
+                    <h3>Thông tin người nhận</h3>
+                    <strong th:text="${order.recipient + ' · ' + order.phone}"></strong>
+                    <p class="muted" th:text="${order.address}"></p>
+                    <small class="muted pre-line" th:if="${order.note != null and !order.note.isBlank()}"
+                        th:text="${'Ghi chú: ' + order.note}"></small>
+                </section>
+                <section class="card stack-sm">
+                    <h3>Thanh toán</h3>
+                    <strong th:text="${order.paymentMethod.label}"></strong>
+                    <p class="muted" th:text="${order.paymentStatus.label}"></p>
+                    <th:block th:if="${order.paymentMethod.name() == 'BANK_TRANSFER' and order.paymentStatus.name() == 'UNPAID' and order.status.name() != 'CANCELLED'}">
+                        <div class="notice small" th:if="${bankDemo}">
+                            Thông tin minh họa cho đồ án. Không chuyển tiền thật.
+                        </div>
+                        <dl class="bank-details">
+                            <dt>Ngân hàng</dt>
+                            <dd th:text="${bankName}"></dd>
+                            <dt>Số tài khoản</dt>
+                            <dd th:text="${bankAccount}"></dd>
+                            <dt>Chủ tài khoản</dt>
+                            <dd th:text="${bankHolder}"></dd>
+                            <dt>Nội dung</dt>
+                            <dd th:text="${order.code}"></dd>
+                        </dl>
+                    </th:block>
+                </section>
+            </div>
+            <div th:replace="~{fragments/layout :: orderItems(${order})}"></div>
+            <p class="price" th:text="${'Tổng cộng: ' + @money.format(order.total)}"></p>
+            <div th:replace="~{fragments/layout :: orderHistory(${order})}"></div>
+            <section class="card stack-sm" id="cancel-order" th:if="${order.status.name() == 'PENDING'}">
+                <h3>Hủy đơn hàng</h3>
+                <p class="muted">Bạn chỉ có thể hủy khi đơn còn Chờ duyệt. Hàng sẽ được hoàn lại tồn kho.</p>
+                <form class="stack-sm" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
+                    data-confirm-title="Hủy đơn hàng này?"
+                    data-confirm="Đơn hàng sẽ được hủy. Bạn có thể đặt đơn mới khi cần.">
+                    <div class="field">
+                        <label for="reason">Lý do hủy
+                            <span class="muted">(không bắt buộc)</span></label>
+                        <textarea id="reason" name="reason" maxlength="1000" placeholder="Đổi ý, đặt nhầm hoặc muốn thay đổi sản phẩm..."></textarea>
+                    </div>
+                    <button class="btn btn-danger" style="align-self:flex-start" type="submit">Xác nhận hủy đơn</button>
+                </form>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+    </body>
+</html>

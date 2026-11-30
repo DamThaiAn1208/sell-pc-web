@@ -1,1 +1,60 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Tạo tài khoản')}"></head><body><header th:replace="~{fragments/layout :: authHeader}"></header><main id="main" class="auth-layout"><aside th:replace="~{fragments/layout :: authStory}"></aside><section class="auth-form"><div><h1>Tạo tài khoản</h1><p class="muted">Một tài khoản cho giỏ hàng và đơn mua của bạn.</p></div><a th:href="@{/login}">Đã có tài khoản? Đăng nhập</a><div th:replace="~{fragments/layout :: flash}"></div><form class="stack" th:action="@{/register}" method="post"><div class="field"><label for="fullName">Họ và tên</label><input id="fullName" name="fullName" th:value="${form.fullName}" autocomplete="name" maxlength="120" required><span th:replace="~{fragments/layout :: fieldError('fullName')}"></span></div><div class="field"><label for="phone">Số điện thoại</label><input id="phone" name="phone" type="tel" th:value="${form.phone}" autocomplete="tel" maxlength="20" required><span th:replace="~{fragments/layout :: fieldError('phone')}"></span></div><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" th:value="${form.email}" autocomplete="email" maxlength="190" required><span th:replace="~{fragments/layout :: fieldError('email')}"></span></div><div class="field"><label for="username">Tên đăng nhập</label><input id="username" name="username" th:value="${form.username}" autocomplete="username" minlength="3" maxlength="50" required><span th:replace="~{fragments/layout :: fieldError('username')}"></span></div><div class="field"><label for="password">Mật khẩu</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Tối thiểu 8 ký tự" required><button class="password-toggle" type="button" data-password-toggle="password" aria-pressed="false">Hiện</button></div><span th:replace="~{fragments/layout :: fieldError('password')}"></span></div><div class="field"><label for="confirmPassword">Nhập lại mật khẩu</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><span th:replace="~{fragments/layout :: fieldError('confirmPassword')}"></span></div><button class="btn btn-block" type="submit">Đăng ký</button></form></section></main></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Tạo tài khoản')}"></head>
+    <body>
+        <header th:replace="~{fragments/layout :: authHeader}"></header>
+        <main id="main" class="auth-layout">
+            <aside th:replace="~{fragments/layout :: authStory}"></aside>
+            <section class="auth-form">
+                <div>
+                    <h1>Tạo tài khoản</h1>
+                    <p class="muted">Một tài khoản cho giỏ hàng và đơn mua của bạn.</p>
+                </div>
+                <a th:href="@{/login}">Đã có tài khoản? Đăng nhập</a>
+                <div th:replace="~{fragments/layout :: flash}"></div>
+                <form class="stack" th:action="@{/register}" method="post">
+                    <div class="field">
+                        <label for="fullName">Họ và tên</label>
+                        <input id="fullName" name="fullName" th:value="${form.fullName}" autocomplete="name"
+                            maxlength="120" required>
+                        <span th:replace="~{fragments/layout :: fieldError('fullName')}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Số điện thoại</label>
+                        <input id="phone" name="phone" type="tel" th:value="${form.phone}" autocomplete="tel"
+                            maxlength="20" required>
+                        <span th:replace="~{fragments/layout :: fieldError('phone')}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" th:value="${form.email}" autocomplete="email"
+                            maxlength="190" required>
+                        <span th:replace="~{fragments/layout :: fieldError('email')}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="username">Tên đăng nhập</label>
+                        <input id="username" name="username" th:value="${form.username}" autocomplete="username"
+                            minlength="3" maxlength="50" required>
+                        <span th:replace="~{fragments/layout :: fieldError('username')}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="password">Mật khẩu</label>
+                        <div class="password-wrap">
+                            <input id="password" name="password" type="password" autocomplete="new-password"
+                                minlength="8" maxlength="72" placeholder="Tối thiểu 8 ký tự" required><button class="password-toggle" type="button" data-password-toggle="password"
+                                aria-pressed="false">Hiện</button>
+                        </div>
+                        <span th:replace="~{fragments/layout :: fieldError('password')}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="confirmPassword">Nhập lại mật khẩu</label>
+                        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                            minlength="8" maxlength="72" required>
+                        <span th:replace="~{fragments/layout :: fieldError('confirmPassword')}"></span>
+                    </div>
+                    <button class="btn btn-block" type="submit">Đăng ký</button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>

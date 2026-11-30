@@ -1,2 +1,112 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Thống kê doanh thu')}"></head><body class="admin-shell"><aside th:replace="~{fragments/layout :: adminSidebar}"></aside><div class="admin-workspace"><header th:replace="~{fragments/layout :: adminTopbar}"></header><main id="main" class="admin-main stack"><div><div class="page-heading"><h1>Thống kê doanh thu</h1><p>Doanh thu được ghi nhận từ đơn Hoàn tất theo ngày hoàn tất.</p></div><div th:replace="~{fragments/layout :: flash}"></div><section class="card stack"><h3>Điều kiện thống kê</h3><form class="filter-toolbar" style="margin:0" th:action="@{/admin/reports}" method="get"><div class="field"><label for="from">Từ ngày</label><input id="from" name="from" type="date" th:value="${report.from}" required></div><div class="field"><label for="to">Đến ngày</label><input id="to" name="to" type="date" th:value="${report.to}" required></div><div class="field"><label for="group">Nhóm theo</label><select id="group" name="group"><option value="day" th:selected="${report.group == 'day'}">Theo ngày</option><option value="month" th:selected="${report.group == 'month'}">Theo tháng</option><option value="category" th:selected="${report.group == 'category'}">Theo loại sản phẩm</option></select></div><button class="btn" type="submit">Thống kê</button></form><nav class="tabs"><a th:href="@{/admin/reports(group='day',from=${report.from},to=${report.to})}" th:classappend="${report.group == 'day' ? 'active' : ''}">Theo ngày</a><a th:href="@{/admin/reports(group='month',from=${report.from},to=${report.to})}" th:classappend="${report.group == 'month' ? 'active' : ''}">Theo tháng</a><a th:href="@{/admin/reports(group='category',from=${report.from},to=${report.to})}" th:classappend="${report.group == 'category' ? 'active' : ''}">Theo loại sản phẩm</a></nav></section></div><section class="metric-grid"><article class="card metric"><span class="metric-label">Tổng doanh thu</span><strong class="metric-value" th:text="${@money.format(report.totalRevenue)}"></strong><small>Chỉ đơn hoàn tất</small></article><article class="card metric"><span class="metric-label">Số đơn hoàn tất</span><strong class="metric-value" th:text="${report.totalOrders}"></strong><small>Trong khoảng thời gian đã chọn</small></article><article class="card metric"><span class="metric-label">Sản phẩm bán ra</span><strong class="metric-value" th:text="${report.totalUnits}"></strong><small>Tổng số lượng sản phẩm</small></article></section><div class="notice" th:if="${report.totalOrders == 0}">Chưa có đơn hoàn tất trong khoảng thời gian đã chọn. Doanh thu được hiển thị bằng 0.</div><div class="row wrap"><a class="btn" th:href="@{/admin/reports/export(format='xlsx',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất Excel</a><a class="btn btn-secondary" th:href="@{/admin/reports/export(format='pdf',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất PDF</a></div><section class="card" th:if="${!#lists.isEmpty(report.rows)}"><h3 th:text="${'Doanh thu ' + report.groupLabel.toLowerCase()}"></h3><p class="small muted" style="margin-top:8px">Đơn vị: đồng · Ngày hoàn tất</p><div class="chart" aria-label="Biểu đồ doanh thu"><div class="chart-column" th:each="row : ${report.rows}"><span class="chart-value" th:text="${@money.format(row.revenue)}"></span><div class="chart-bar" th:style="${'height:' + (report.maxRevenue.signum() > 0 ? row.revenue.doubleValue() / report.maxRevenue.doubleValue() * 165 : 4) + 'px'}"></div><span class="chart-label" th:text="${row.label}"></span></div></div></section><div class="table-wrap"><table><thead><tr><th th:text="${report.groupLabel}"></th><th>Số đơn</th><th>Sản phẩm bán ra</th><th class="text-right">Doanh thu</th></tr></thead><tbody><tr th:each="row : ${report.rows}"><td th:text="${row.label}"></td><td th:text="${row.orders}"></td><td th:text="${row.units}"></td><td class="text-right nowrap" th:text="${@money.format(row.revenue)}"></td></tr><tr th:if="${#lists.isEmpty(report.rows)}"><td colspan="4" class="table-empty">Không có dữ liệu doanh thu trong khoảng thời gian đã chọn.</td></tr></tbody></table></div></main></div></body></html>
-
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Thống kê doanh thu')}"></head>
+    <body class="admin-shell">
+        <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
+        <div class="admin-workspace">
+            <header th:replace="~{fragments/layout :: adminTopbar}"></header>
+            <main id="main" class="admin-main stack">
+                <div>
+                    <div class="page-heading">
+                        <h1>Thống kê doanh thu</h1>
+                        <p>Doanh thu được ghi nhận từ đơn Hoàn tất theo ngày hoàn tất.</p>
+                    </div>
+                    <div th:replace="~{fragments/layout :: flash}"></div>
+                    <section class="card stack">
+                        <h3>Điều kiện thống kê</h3>
+                        <form class="filter-toolbar" style="margin:0" th:action="@{/admin/reports}" method="get">
+                            <div class="field">
+                                <label for="from">Từ ngày</label>
+                                <input id="from" name="from" type="date" th:value="${report.from}" required>
+                            </div>
+                            <div class="field">
+                                <label for="to">Đến ngày</label>
+                                <input id="to" name="to" type="date" th:value="${report.to}" required>
+                            </div>
+                            <div class="field">
+                                <label for="group">Nhóm theo</label>
+                                <select id="group" name="group">
+                                    <option value="day" th:selected="${report.group == 'day'}">Theo ngày</option>
+                                    <option value="month" th:selected="${report.group == 'month'}">Theo tháng</option>
+                                    <option value="category" th:selected="${report.group == 'category'}">Theo loại sản phẩm</option>
+                                </select>
+                            </div>
+                            <button class="btn" type="submit">Thống kê</button>
+                        </form>
+                        <nav class="tabs">
+                            <a th:href="@{/admin/reports(group='day',from=${report.from},to=${report.to})}"
+                                th:classappend="${report.group == 'day' ? 'active' : ''}">Theo ngày</a>
+                            <a th:href="@{/admin/reports(group='month',from=${report.from},to=${report.to})}"
+                                th:classappend="${report.group == 'month' ? 'active' : ''}">Theo tháng</a>
+                            <a th:href="@{/admin/reports(group='category',from=${report.from},to=${report.to})}"
+                                th:classappend="${report.group == 'category' ? 'active' : ''}">Theo loại sản phẩm</a>
+                        </nav>
+                    </section>
+                </div>
+                <section class="metric-grid">
+                    <article class="card metric">
+                        <span class="metric-label">Tổng doanh thu</span>
+                        <strong class="metric-value" th:text="${@money.format(report.totalRevenue)}"></strong>
+                        <small>Chỉ đơn hoàn tất</small>
+                    </article>
+                    <article class="card metric">
+                        <span class="metric-label">Số đơn hoàn tất</span>
+                        <strong class="metric-value" th:text="${report.totalOrders}"></strong>
+                        <small>Trong khoảng thời gian đã chọn</small>
+                    </article>
+                    <article class="card metric">
+                        <span class="metric-label">Sản phẩm bán ra</span>
+                        <strong class="metric-value" th:text="${report.totalUnits}"></strong>
+                        <small>Tổng số lượng sản phẩm</small>
+                    </article>
+                </section>
+                <div class="notice" th:if="${report.totalOrders == 0}">
+                    Chưa có đơn hoàn tất trong khoảng thời gian đã chọn. Doanh thu được hiển thị bằng 0.
+                </div>
+                <div class="row wrap">
+                    <a class="btn"
+                        th:href="@{/admin/reports/export(format='xlsx',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất Excel</a>
+                    <a class="btn btn-secondary"
+                        th:href="@{/admin/reports/export(format='pdf',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất PDF</a>
+                </div>
+                <section class="card" th:if="${!#lists.isEmpty(report.rows)}">
+                    <h3 th:text="${'Doanh thu ' + report.groupLabel.toLowerCase()}"></h3>
+                    <p class="small muted" style="margin-top:8px">Đơn vị: đồng · Ngày hoàn tất</p>
+                    <div class="chart" aria-label="Biểu đồ doanh thu">
+                        <div class="chart-column" th:each="row : ${report.rows}">
+                            <span class="chart-value" th:text="${@money.format(row.revenue)}"></span>
+                            <div class="chart-bar"
+                                th:style="${'height:' + (report.maxRevenue.signum() > 0 ? row.revenue.doubleValue() / report.maxRevenue.doubleValue() * 165 : 4) + 'px'}"></div>
+                            <span class="chart-label" th:text="${row.label}"></span>
+                        </div>
+                    </div>
+                </section>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th th:text="${report.groupLabel}"></th>
+                                <th>Số đơn</th>
+                                <th>Sản phẩm bán ra</th>
+                                <th class="text-right">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="row : ${report.rows}">
+                                <td th:text="${row.label}"></td>
+                                <td th:text="${row.orders}"></td>
+                                <td th:text="${row.units}"></td>
+                                <td class="text-right nowrap" th:text="${@money.format(row.revenue)}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(report.rows)}">
+                                <td colspan="4" class="table-empty">
+                                    Không có dữ liệu doanh thu trong khoảng thời gian đã chọn.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

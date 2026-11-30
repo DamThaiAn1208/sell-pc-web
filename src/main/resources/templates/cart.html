@@ -1,5 +1,70 @@
-<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Giỏ hàng của bạn')}"></head><body><header th:replace="~{fragments/layout :: siteHeader}"></header>
-<main id="main" class="container main"><div class="page-heading"><h1>Giỏ hàng của bạn</h1><p>Kiểm tra sản phẩm trước khi tiếp tục đặt hàng.</p></div><div th:replace="~{fragments/layout :: flash}"></div><div class="stack-sm" th:if="${!#lists.isEmpty(cart.alerts)}" style="margin-bottom:24px"><div class="notice notice-warning" th:each="alert : ${cart.alerts}" th:text="${alert}"></div></div>
-<div th:if="${#lists.isEmpty(cart.lines)}" class="empty-state"><img th:src="@{/images/icon-cart.svg}" width="40" height="40" alt=""><h2>Giỏ hàng đang trống</h2><p>Khám phá PC và linh kiện phù hợp cho góc máy của bạn.</p><a class="btn" th:href="@{/products}">Tiếp tục mua sắm →</a></div>
-<div th:unless="${#lists.isEmpty(cart.lines)}" class="content-aside"><section class="stack-sm"><article class="card cart-line" th:each="line : ${cart.lines}"><a class="cart-line-image" th:href="@{/products/{id}(id=${line.product.id})}"><img th:src="${line.product.imageUrl}" th:alt="${line.product.name}"></a><div class="cart-line-info"><a class="product-name" th:href="@{/products/{id}(id=${line.product.id})}" th:text="${line.product.name}"></a><small class="muted" th:text="${line.product.configSummary}"></small><strong class="text-blue" th:text="${@money.format(line.product.price)}"></strong><div class="row wrap"><form th:action="@{/cart/update}" method="post" class="row"><input type="hidden" name="productId" th:value="${line.product.id}"><div class="quantity-control" data-quantity data-autosubmit="true"><button type="button" data-step="-1" aria-label="Giảm số lượng">−</button><input type="number" name="quantity" min="1" th:max="${line.product.stock}" th:value="${line.quantity}" aria-label="Số lượng"><button type="button" data-step="1" aria-label="Tăng số lượng">+</button></div><button class="text-button small" type="submit">Cập nhật</button></form><form th:action="@{/cart/remove}" method="post" data-confirm-title="Xóa khỏi giỏ hàng?" data-confirm="Sản phẩm sẽ được bỏ khỏi giỏ hàng của bạn."><input type="hidden" name="productId" th:value="${line.product.id}"><button class="text-button danger small" type="submit">Xóa</button></form></div></div><strong class="cart-line-total" th:text="${@money.format(line.lineTotal)}"></strong></article><a class="btn btn-secondary" style="align-self:flex-start" th:href="@{/products}">← Tiếp tục mua sắm</a></section>
-<aside class="card summary-card"><h3>Tóm tắt đơn hàng</h3><p class="muted" th:text="${'Tạm tính (' + cart.count + ' sản phẩm)'}"></p><p class="metric-value" th:text="${@money.format(cart.total)}"></p><hr class="divider"><strong>Tổng thanh toán</strong><p class="total-price" th:text="${@money.format(cart.total)}"></p><div th:if="${currentUser == null}" class="notice small">Đăng nhập để lưu giỏ hàng và tiếp tục đặt hàng.</div><a class="btn btn-block" th:href="@{/checkout}" th:text="${currentUser == null ? 'Đăng nhập để đặt hàng' : 'Đặt hàng'}"></a><small class="muted">Giá bán được xác nhận tại thời điểm tạo đơn.</small></aside></div></main><footer th:replace="~{fragments/layout :: siteFooter}"></footer></body></html>
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Giỏ hàng của bạn')}"></head>
+    <body>
+        <header th:replace="~{fragments/layout :: siteHeader}"></header>
+        <main id="main" class="container main">
+            <div class="page-heading">
+                <h1>Giỏ hàng của bạn</h1>
+                <p>Kiểm tra sản phẩm trước khi tiếp tục đặt hàng.</p>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="stack-sm" th:if="${!#lists.isEmpty(cart.alerts)}" style="margin-bottom:24px">
+                <div class="notice notice-warning" th:each="alert : ${cart.alerts}" th:text="${alert}"></div>
+            </div>
+            <div th:if="${#lists.isEmpty(cart.lines)}" class="empty-state">
+                <img th:src="@{/images/icon-cart.svg}" width="40" height="40" alt="">
+                <h2>Giỏ hàng đang trống</h2>
+                <p>Khám phá PC và linh kiện phù hợp cho góc máy của bạn.</p>
+                <a class="btn" th:href="@{/products}">Tiếp tục mua sắm →</a>
+            </div>
+            <div th:unless="${#lists.isEmpty(cart.lines)}" class="content-aside">
+                <section class="stack-sm">
+                    <article class="card cart-line" th:each="line : ${cart.lines}">
+                        <a class="cart-line-image" th:href="@{/products/{id}(id=${line.product.id})}">
+                            <img th:src="${line.product.imageUrl}" th:alt="${line.product.name}"></a>
+                        <div class="cart-line-info">
+                            <a class="product-name" th:href="@{/products/{id}(id=${line.product.id})}"
+                                th:text="${line.product.name}"></a>
+                            <small class="muted" th:text="${line.product.configSummary}"></small>
+                            <strong class="text-blue" th:text="${@money.format(line.product.price)}"></strong>
+                            <div class="row wrap">
+                                <form th:action="@{/cart/update}" method="post" class="row">
+                                    <input type="hidden" name="productId" th:value="${line.product.id}">
+                                    <div class="quantity-control" data-quantity data-autosubmit="true">
+                                        <button type="button" data-step="-1" aria-label="Giảm số lượng">−</button>
+                                        <input type="number" name="quantity" min="1" th:max="${line.product.stock}"
+                                            th:value="${line.quantity}" aria-label="Số lượng">
+                                        <button type="button" data-step="1" aria-label="Tăng số lượng">+</button>
+                                    </div>
+                                    <button class="text-button small" type="submit">Cập nhật</button>
+                                </form>
+                                <form th:action="@{/cart/remove}" method="post" data-confirm-title="Xóa khỏi giỏ hàng?"
+                                    data-confirm="Sản phẩm sẽ được bỏ khỏi giỏ hàng của bạn.">
+                                    <input type="hidden" name="productId" th:value="${line.product.id}"><button class="text-button danger small" type="submit">Xóa</button>
+                                </form>
+                            </div>
+                        </div>
+                        <strong class="cart-line-total" th:text="${@money.format(line.lineTotal)}"></strong>
+                    </article>
+                    <a class="btn btn-secondary" style="align-self:flex-start" th:href="@{/products}">← Tiếp tục mua sắm</a>
+                </section>
+                <aside class="card summary-card">
+                    <h3>Tóm tắt đơn hàng</h3>
+                    <p class="muted" th:text="${'Tạm tính (' + cart.count + ' sản phẩm)'}"></p>
+                    <p class="metric-value" th:text="${@money.format(cart.total)}"></p>
+                    <hr class="divider">
+                    <strong>Tổng thanh toán</strong>
+                    <p class="total-price" th:text="${@money.format(cart.total)}"></p>
+                    <div th:if="${currentUser == null}" class="notice small">
+                        Đăng nhập để lưu giỏ hàng và tiếp tục đặt hàng.
+                    </div>
+                    <a class="btn btn-block" th:href="@{/checkout}"
+                        th:text="${currentUser == null ? 'Đăng nhập để đặt hàng' : 'Đặt hàng'}"></a>
+                    <small class="muted">Giá bán được xác nhận tại thời điểm tạo đơn.</small>
+                </aside>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+    </body>
+</html>
