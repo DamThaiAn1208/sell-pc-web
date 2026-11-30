@@ -40,3 +40,37 @@ if (receiptBody && receiptTemplate) {
   receiptBody.addEventListener("input", updateTotal); reindex();
 }
 document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
+
+// Helper function to show Toastify notifications
+window.showToast = function(message, type = "success") {
+  if (typeof Toastify === "undefined") {
+    console.log(message);
+    return;
+  }
+  const icons = {
+    success: "✓ ",
+    error: "✕ ",
+    info: "ℹ "
+  };
+  Toastify({
+    text: (icons[type] || "") + message,
+    duration: 3500,
+    close: true,
+    gravity: "top",
+    position: "right",
+    stopOnFocus: true,
+    className: "toast-" + (type || "success"),
+  }).showToast();
+};
+
+// Auto-trigger Toastify for Spring Flash messages (redirect.addFlashAttribute)
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".flash-area .notice-success span").forEach(el => {
+    const text = el.textContent?.trim();
+    if (text) window.showToast(text, "success");
+  });
+  document.querySelectorAll(".flash-area .notice-error span").forEach(el => {
+    const text = el.textContent?.trim();
+    if (text) window.showToast(text, "error");
+  });
+});
