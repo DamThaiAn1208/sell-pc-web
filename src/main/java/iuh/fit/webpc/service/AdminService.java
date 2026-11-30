@@ -1,5 +1,7 @@
 package iuh.fit.webpc.service;
 
+import iuh.fit.webpc.config.CategoryAttributeDefaults;
+import java.util.stream.Collectors;
 import iuh.fit.webpc.dto.AdminForms.*;
 import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.BusinessException;
@@ -122,9 +124,7 @@ public class AdminService {
                 .orElseThrow(() -> new BusinessException("Không tìm thấy sản phẩm."));
         if (f.id != null) em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
         p.setCode(code); p.setName(name); p.setCategory(cat);
-        p.setBrand(optional(f.brand, 100)); p.setCpu(optional(f.cpu, 150));
-        p.setRam(optional(f.ram, 100)); p.setGpu(optional(f.gpu, 150));
-        p.setStorage(optional(f.storage, 150)); p.setConfigSummary(optional(f.configSummary, 500));
+        p.setBrand(optional(f.brand, 100)); p.setConfigSummary(optional(f.configSummary, 500));
         p.setDescription(optional(f.description, 20000)); p.setPrice(price);
         p.setActive(f.active); p.setLowStockThreshold(f.lowStockThreshold);
         if (p.getPurchasePrice() == null) p.setPurchasePrice(BigDecimal.ZERO);
@@ -138,9 +138,31 @@ public class AdminService {
         if (additional.size() > 10) throw new BusinessException("Tối đa 10 ảnh bổ sung cho một sản phẩm.");
         if (image != null && !image.isEmpty()) p.setImageUrl(storeImage(image));
         p.getImages().clear(); p.getImages().addAll(additional.stream().distinct().toList());
+        applyAttributes(p, cat, f.attributes);
         Product saved = products.saveAndFlush(p);
         vectorSearch.ifAvailable(vs -> vs.indexProduct(saved));
         return saved;
+    }
+
+    /** Chỉ lưu thông số thuộc loại đã chọn; đổi loại thì thông số của loại cũ bị bỏ. */
+    private void applyAttributes(Product product, Category category, Map<Long, String> values) {
+        Map<CategoryAttribute, String> result = new HashMap<>();
+        for (CategoryAttribute attribute : em.createQuery("select a from CategoryAttribute a where a.category = :c", CategoryAttribute.class)
+                .setParameter("c", category).getResultList()) {
+            String value = optional(values.get(attribute.getId()), 500);
+            if (value.isEmpty()) continue;
+            if (attribute.getDataType().equals("NUMBER") && !value.matches("\\d{1,9}"))
+                throw new BusinessException(attribute.getLabel() + " phải là số nguyên không âm.");
+            result.put(attribute, value);
+        }
+        product.getAttributes().keySet().retainAll(result.keySet());
+        product.getAttributes().putAll(result);
+    }
+
+    /** Thông số của tất cả các loại, gom theo id loại, dùng cho form sản phẩm. */
+    public Map<Long, List<CategoryAttribute>> attributesByCategory() {
+        return em.createQuery("select a from CategoryAttribute a order by a.category.id, a.sortOrder, a.id", CategoryAttribute.class)
+                .getResultStream().collect(Collectors.groupingBy(a -> a.getCategory().getId(), LinkedHashMap::new, Collectors.toList()));
     }
 
     private String localImagePath(String value) {
@@ -207,6 +229,7 @@ public class AdminService {
         if (f.sortOrder < 0 || f.sortOrder > 100000) throw new BusinessException("Thứ tự hiển thị phải từ 0 đến 100.000.");
         c.setName(name); c.setParent(parent); c.setSortOrder(f.sortOrder); c.setActive(f.active);
         categories.saveAndFlush(c);
+        CategoryAttributeDefaults.ensure(em, c);
     }
 
     @Transactional
@@ -217,6 +240,9 @@ public class AdminService {
         long references = em.createQuery("select count(p) from Product p where p.category.id = :id", Long.class)
                 .setParameter("id", id).getSingleResult();
         if (references > 0) throw new BusinessException("Loại sản phẩm vẫn còn sản phẩm, không thể xóa.");
+        em.createQuery("select a from CategoryAttribute a where a.category = :c", CategoryAttribute.class)
+                .setParameter("c", c).getResultList().forEach(em::remove);
+        em.flush();
         categories.delete(c);
     }
 

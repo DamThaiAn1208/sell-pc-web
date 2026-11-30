@@ -676,3 +676,4 @@ td small{display:block;margin-top:3px}
 .receipt-lines td:nth-child(n+4){padding-top:26px}
 .receipt-lines small{display:block;margin-top:6px;font-size:12px}
 .receipt-add{align-self:flex-start}
+[data-spec-category][hidden]{display:none}

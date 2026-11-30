@@ -1,5 +1,11 @@
 package iuh.fit.webpc.service;
 
+import iuh.fit.webpc.entity.CategoryAttribute;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.MapJoin;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.*;
 import iuh.fit.webpc.repository.*;
@@ -127,9 +133,9 @@ public class CatalogService {
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
             if(brand!=null && !brand.isBlank())p.add(cb.equal(root.get("brand"),brand));
             if(minPrice!=null)p.add(cb.greaterThanOrEqualTo(root.get("price"),minPrice));if(maxPrice!=null)p.add(cb.lessThanOrEqualTo(root.get("price"),maxPrice));
-            if(cpu!=null && !cpu.isBlank())p.add(cb.like(cb.lower(root.get("cpu")),like(cpu),'\\'));
-            if(ram!=null && !ram.isBlank())p.add(cb.like(cb.lower(root.get("ram")),like(ram),'\\'));
-            if(gpu!=null && !gpu.isBlank())p.add(cb.like(cb.lower(root.get("gpu")),like(gpu),'\\'));
+            if(cpu!=null && !cpu.isBlank())p.add(hardware(root,query,cb,"cpu","CPU",like(cpu)));
+            if(ram!=null && !ram.isBlank())p.add(hardware(root,query,cb,"ram","RAM",like(ram)));
+            if(gpu!=null && !gpu.isBlank())p.add(hardware(root,query,cb,"gpu","VGA",like(gpu)));
             return cb.and(p.toArray(Predicate[]::new));
         };
 
@@ -159,6 +165,29 @@ public class CatalogService {
             return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
         }) : baseFilter;
         return new SemanticSearchResult(products.findAll(filter,PageRequest.of(safePage,PAGE_SIZE,ordering)),Map.of(),false,modelName,indexedCount);
+    }
+
+    /**
+     * Lọc theo phần cứng: máy bộ so với thông số cùng mã (cpu, ram, gpu);
+     * linh kiện lẻ thuộc đúng loại thì so với tên hoặc bất kỳ thông số nào của nó.
+     */
+    private Predicate hardware(Root<Product> root, CriteriaQuery<?> query, CriteriaBuilder cb,
+                               String code, String categoryName, String pattern) {
+        Subquery<Long> byCode = query.subquery(Long.class);
+        Root<Product> first = byCode.from(Product.class);
+        MapJoin<Product, CategoryAttribute, String> spec = first.joinMap("attributes");
+        byCode.select(first.get("id")).where(cb.equal(first.get("id"), root.get("id")),
+                cb.equal(spec.key().get("code"), code), cb.like(cb.lower(spec.value()), pattern, '\\'));
+
+        Subquery<Long> anyValue = query.subquery(Long.class);
+        Root<Product> second = anyValue.from(Product.class);
+        MapJoin<Product, CategoryAttribute, String> other = second.joinMap("attributes");
+        anyValue.select(second.get("id")).where(cb.equal(second.get("id"), root.get("id")),
+                cb.like(cb.lower(other.value()), pattern, '\\'));
+
+        Predicate component = cb.and(cb.equal(root.get("category").get("name"), categoryName),
+                cb.or(cb.like(cb.lower(root.get("name")), pattern, '\\'), cb.exists(anyValue)));
+        return cb.or(cb.exists(byCode), component);
     }
 
     private Set<Long> visibleCategoryIds(Long categoryId) {

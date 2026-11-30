@@ -38,21 +38,18 @@
                                     <label for="brand">Thương hiệu</label>
                                     <input id="brand" name="brand" th:value="${form.brand}" maxlength="100">
                                 </div>
-                                <div class="field">
-                                    <label for="cpu">CPU</label>
-                                    <input id="cpu" name="cpu" th:value="${form.cpu}" maxlength="190">
-                                </div>
-                                <div class="field">
-                                    <label for="ram">RAM</label>
-                                    <input id="ram" name="ram" th:value="${form.ram}" maxlength="190">
-                                </div>
-                                <div class="field">
-                                    <label for="gpu">VGA</label>
-                                    <input id="gpu" name="gpu" th:value="${form.gpu}" maxlength="190">
-                                </div>
-                                <div class="field">
-                                    <label for="storage">Ổ lưu trữ</label>
-                                    <input id="storage" name="storage" th:value="${form.storage}" maxlength="190">
+                            </div>
+                            <div class="stack-sm">
+                                <h4>Thông số kỹ thuật</h4>
+                                <p class="small muted" data-spec-empty hidden></p>
+                                <div class="form-grid" th:each="group : ${attributeGroups}"
+                                    th:attr="data-spec-category=${group.key}">
+                                    <div class="field" th:each="a : ${group.value}">
+                                        <label th:for="${'spec-' + a.id}" th:text="${a.label}"></label>
+                                        <input th:id="${'spec-' + a.id}" th:name="${'attributes[' + a.id + ']'}"
+                                            th:type="${a.dataType == 'NUMBER' ? 'number' : 'text'}" min="0"
+                                            th:value="${form.attributes.get(a.id)}" maxlength="500">
+                                    </div>
                                 </div>
                             </div>
                             <div class="field">
@@ -120,5 +117,6 @@
                 </form>
             </main>
         </div>
+        <script defer th:src="@{/js/product-specs.js}"></script>
     </body>
 </html>

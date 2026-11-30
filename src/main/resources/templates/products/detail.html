@@ -55,21 +55,9 @@
                                     <dt>Thông số</dt>
                                     <dd th:text="${product.configSummary}"></dd>
                                 </th:block>
-                                <th:block th:if="${product.cpu != null and !product.cpu.isBlank()}">
-                                    <dt>CPU</dt>
-                                    <dd th:text="${product.cpu}"></dd>
-                                </th:block>
-                                <th:block th:if="${product.ram != null and !product.ram.isBlank()}">
-                                    <dt>RAM</dt>
-                                    <dd th:text="${product.ram}"></dd>
-                                </th:block>
-                                <th:block th:if="${product.gpu != null and !product.gpu.isBlank()}">
-                                    <dt>VGA</dt>
-                                    <dd th:text="${product.gpu}"></dd>
-                                </th:block>
-                                <th:block th:if="${product.storage != null and !product.storage.isBlank()}">
-                                    <dt>Ổ lưu trữ</dt>
-                                    <dd th:text="${product.storage}"></dd>
+                                <th:block th:each="spec : ${product.specs}">
+                                    <dt th:text="${spec.key.label}"></dt>
+                                    <dd th:text="${spec.value}"></dd>
                                 </th:block>
                             </dl>
                         </div>
