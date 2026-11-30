@@ -9,7 +9,7 @@
                 <div>
                     <div class="page-heading">
                         <h1>Tổng quan</h1>
-                        <p>Xin chào, quản trị viên. Đây là tình hình cửa hàng hôm nay.</p>
+                        <p>Xin chào, quản trị viên.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
                     <section class="metric-grid">
@@ -19,7 +19,6 @@
                                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3V19H19M7 15V10M11 15V6M15 15V8"/></svg></span>
                             <span class="metric-label">Doanh thu tháng này</span>
                             <p class="metric-value" th:text="${@money.format(stats.revenue)}"></p>
-                            <small>Từ đơn hàng hoàn tất</small>
                         </article>
                         <article class="card metric metric-pending">
                             <span class="metric-icon" aria-hidden="true">
@@ -27,7 +26,6 @@
                                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6V11L14 13M20 11A9 9 0 1 1 2 11A9 9 0 0 1 20 11Z"/></svg></span>
                             <span class="metric-label">Đơn chờ duyệt</span>
                             <p class="metric-value" th:text="${stats.pendingCount}"></p>
-                            <small>Cần xử lý</small>
                         </article>
                         <article class="card metric metric-low">
                             <span class="metric-icon" aria-hidden="true">
@@ -35,15 +33,21 @@
                                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8.5V13M11 16V16.1M11 3L20 19H2L11 3Z"/></svg></span>
                             <span class="metric-label">Sản phẩm sắp hết</span>
                             <p class="metric-value" th:text="${stats.lowStockCount}"></p>
-                            <small>Kiểm tra để nhập thêm</small>
                         </article>
                     </section>
                 </div>
                 <section class="card">
-                    <h3>Doanh thu 7 ngày gần đây</h3>
+                    <div class="chart-head">
+                        <h3>Doanh thu 7 ngày gần đây</h3>
+                        <div class="chart-toggle" data-chart-toggle role="group" aria-label="Kiểu biểu đồ" hidden>
+                            <button type="button" data-chart-type="area">Vùng</button>
+                            <button type="button" data-chart-type="column">Cột</button>
+                            <button type="button" data-chart-type="bar">Thanh ngang</button>
+                        </div>
+                    </div>
                     <p class="small muted" style="margin-top:8px">Dữ liệu từ đơn hàng hoàn tất · Đơn vị: đồng</p>
-                    <div class="chart" aria-label="Biểu đồ doanh thu 7 ngày gần đây">
-                        <div class="chart-column" th:each="row : ${trendRows}">
+                    <div class="chart" data-revenue-chart aria-label="Biểu đồ doanh thu 7 ngày gần đây">
+                        <div class="chart-column" th:each="row : ${trendRows}" th:attr="data-label=${row.label},data-value=${row.revenue}">
                             <span class="chart-value" th:text="${@money.format(row.revenue)}"></span>
                             <div class="chart-bar"
                                 th:style="${'height:' + (trendMaxRevenue.signum() > 0 ? row.revenue.doubleValue() / trendMaxRevenue.doubleValue() * 165 : 4) + 'px'}"></div>
@@ -90,5 +94,6 @@
                 </section>
             </main>
         </div>
+        <script defer th:src="@{/js/revenue-chart.js}"></script>
     </body>
 </html>
