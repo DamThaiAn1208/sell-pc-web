@@ -58,6 +58,12 @@ if (receiptBody && receiptTemplate) {
 }
 // Revenue charts open on the newest period instead of the oldest.
 document.querySelectorAll(".chart").forEach(chart => chart.scrollLeft = chart.scrollWidth);
+const mega = document.querySelector(".mega");
+if (mega) {
+  mega.querySelectorAll(".mega-toggle").forEach(button => button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.closest(".mega-group").classList.toggle("is-open")))));
+  document.addEventListener("click", event => { if (!mega.contains(event.target)) mega.open = false; });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && mega.open) { mega.open = false; mega.querySelector("summary").focus(); } });
+}
 document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
 
 // Helper function to show Toastify notifications
