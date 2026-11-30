@@ -1,12 +1,17 @@
 package iuh.fit.webpc.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 
 @Entity
@@ -31,18 +36,6 @@ public class Product {
 
     @Column(length = 100, nullable = true)
     private String brand;
-
-    @Column(length = 160, nullable = true)
-    private String cpu;
-
-    @Column(length = 100, nullable = true)
-    private String ram;
-
-    @Column(length = 160, nullable = true)
-    private String gpu;
-
-    @Column(length = 160, nullable = true)
-    private String storage;
 
     @Column(length = 500, nullable = true)
     private String configSummary;
@@ -75,10 +68,24 @@ public class Product {
     @Column(name = "image_url", length = 500, nullable = false)
     private List<String> images = new ArrayList<>();
 
+    /** Thông số riêng theo loại. EAGER vì phần tìm kiếm đọc sản phẩm ngoài transaction. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @CollectionTable(name = "product_attributes", joinColumns = @JoinColumn(name = "product_id"))
+    @MapKeyJoinColumn(name = "attribute_id")
+    @Column(name = "attr_value", length = 500, nullable = false)
+    private Map<CategoryAttribute, String> attributes = new HashMap<>();
+
     @Version
     @Column(nullable = false)
     private Long version;
 
+    /** Thông số theo đúng thứ tự hiển thị. */
+    public List<Map.Entry<CategoryAttribute, String>> getSpecs() {
+        return attributes.entrySet().stream()
+                .sorted(Comparator.comparingInt((Map.Entry<CategoryAttribute, String> e) -> e.getKey().getSortOrder()))
+                .toList();
+    }
     /** Gallery images other than the cover image, which the page always shows first. */
     public List<String> getExtraImages() { return images.stream().filter(i -> !i.equals(imageUrl)).toList(); }
     public boolean isInStock() { return active && stock > 0; }

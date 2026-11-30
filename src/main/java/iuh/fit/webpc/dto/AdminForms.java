@@ -5,6 +5,8 @@ import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.entity.Role;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 
 /** Commands accepted by the administration UI. Entity IDs are rechecked by services. */
@@ -17,11 +19,9 @@ public final class AdminForms {
         public String name;
         public Long categoryId;
         public String brand;
-        public String cpu;
-        public String ram;
-        public String gpu;
-        public String storage;
         public String configSummary;
+        /** Khóa là id của category_attributes. */
+        public Map<Long, String> attributes = new LinkedHashMap<>();
         public String description;
         public BigDecimal price;
         public String imageUrl = "/images/product-pc.svg";
@@ -33,8 +33,9 @@ public final class AdminForms {
             ProductForm f = new ProductForm();
             f.id = p.getId(); f.code = p.getCode(); f.name = p.getName();
             f.categoryId = p.getCategory() == null ? null : p.getCategory().getId();
-            f.brand = p.getBrand(); f.cpu = p.getCpu(); f.ram = p.getRam();
-            f.gpu = p.getGpu(); f.storage = p.getStorage(); f.configSummary = p.getConfigSummary();
+            f.brand = p.getBrand();
+            f.configSummary = p.getConfigSummary();
+            p.getAttributes().forEach((attribute, value) -> f.attributes.put(attribute.getId(), value));
             f.description = p.getDescription(); f.price = p.getPrice(); f.imageUrl = p.getImageUrl();
             f.additionalImages = String.join("\n", p.getImages());
             f.active = p.isActive(); f.lowStockThreshold = p.getLowStockThreshold();
@@ -45,11 +46,8 @@ public final class AdminForms {
         public String getName() { return name; }
         public Long getCategoryId() { return categoryId; }
         public String getBrand() { return brand; }
-        public String getCpu() { return cpu; }
-        public String getRam() { return ram; }
-        public String getGpu() { return gpu; }
-        public String getStorage() { return storage; }
         public String getConfigSummary() { return configSummary; }
+        public Map<Long, String> getAttributes() { return attributes; }
         public String getDescription() { return description; }
         public BigDecimal getPrice() { return price; }
         public String getImageUrl() { return imageUrl; }

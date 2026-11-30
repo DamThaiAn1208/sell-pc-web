@@ -392,10 +392,7 @@ public class VectorSearchService {
             appendField(sb, p.getCategory().getName());
         }
         appendField(sb, p.getBrand());
-        appendField(sb, p.getCpu());
-        appendField(sb, p.getRam());
-        appendField(sb, p.getGpu());
-        appendField(sb, p.getStorage());
+        p.getSpecs().forEach(spec -> appendField(sb, spec.getValue()));
         appendField(sb, p.getConfigSummary());
 
         if (p.getDescription() != null && !p.getDescription().isBlank()) {

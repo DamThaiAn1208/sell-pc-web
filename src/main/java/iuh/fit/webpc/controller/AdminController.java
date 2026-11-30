@@ -117,6 +117,7 @@ public class AdminController {
         page(model, "products", form.id == null ? "Thêm sản phẩm" : "Sửa sản phẩm");
         model.addAttribute("form", form);
         model.addAttribute("categories", admin.allCategories());
+        model.addAttribute("attributeGroups", admin.attributesByCategory());
 
         if (form.id != null) {
             model.addAttribute("product", admin.product(form.id));

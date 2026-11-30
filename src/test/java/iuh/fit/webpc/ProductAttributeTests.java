@@ -1,0 +1,73 @@
+package iuh.fit.webpc;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import iuh.fit.webpc.dto.AdminForms.ProductForm;
+import iuh.fit.webpc.entity.Product;
+import iuh.fit.webpc.repository.ProductRepository;
+import iuh.fit.webpc.service.AdminService;
+import iuh.fit.webpc.service.CatalogService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:product-attributes;MODE=MariaDB;DB_CLOSE_DELAY=-1",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.flyway.enabled=false",
+        "app.seed-demo=true",
+        "app.demo.admin-password=Admin@123456",
+        "app.demo.customer-password=Customer@123456"
+})
+@ActiveProfiles("test")
+class ProductAttributeTests {
+    @Autowired AdminService admin;
+    @Autowired CatalogService catalog;
+    @Autowired ProductRepository products;
+
+    private Product product(String code) {
+        return products.findByCode(code).orElseThrow();
+    }
+
+    private String spec(Product product, String code) {
+        return product.getSpecs().stream().filter(e -> e.getKey().getCode().equals(code))
+                .map(e -> e.getValue()).findFirst().orElse(null);
+    }
+
+    @Test
+    void demoPartsGetTheSpecsOfTheirOwnCategory() {
+        assertThat(spec(product("RAM-COR-VENG-D5-32G-5600"), "bus")).isEqualTo("5600 MT/s");
+        assertThat(spec(product("RAM-COR-VENG-D5-32G-5600"), "socket")).isNull();
+        assertThat(spec(product("CPU-AMD-R5-7600X"), "cores")).isEqualTo("6");
+    }
+
+    @Test
+    void hardwareFiltersStillFindParts() {
+        assertThat(catalog.search(null, null, null, null, null, "7600X", null, null, "newest", 0))
+                .extracting(Product::getCode).containsExactly("CPU-AMD-R5-7600X");
+        assertThat(catalog.search(null, null, null, null, null, null, "5600", null, "newest", 0))
+                .extracting(Product::getCode).containsExactly("RAM-COR-VENG-D5-32G-5600");
+        assertThat(catalog.search(null, null, null, null, null, null, null, "rx 7600", "newest", 0))
+                .extracting(Product::getCode).containsExactly("VGA-AMD-RX7600XT");
+    }
+
+    @Test
+    @Transactional
+    void savingAProductKeepsOnlySpecsOfTheChosenCategory() {
+        ProductForm form = ProductForm.from(product("SSD-SAM-990PRO-1TB"));
+        Long speed = admin.attributesByCategory().get(form.categoryId).stream()
+                .filter(a -> a.getCode().equals("read_speed")).findFirst().orElseThrow().getId();
+        form.attributes.put(speed, "7450 MB/s");
+        Long socket = product("CPU-AMD-R5-7600X").getSpecs().stream().map(e -> e.getKey())
+                .filter(a -> a.getCode().equals("socket")).findFirst().orElseThrow().getId();
+        form.attributes.put(socket, "không thuộc loại SSD");
+        admin.saveProduct(form, null);
+
+        Product saved = product("SSD-SAM-990PRO-1TB");
+        assertThat(spec(saved, "read_speed")).isEqualTo("7450 MB/s");
+        assertThat(spec(saved, "capacity")).isEqualTo("1TB");
+        assertThat(saved.getSpecs()).hasSize(4);
+    }
+}

@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,5 +18,8 @@ public class CommonModelAdvice {
         model.addAttribute("currentUser",accounts.current(auth));model.addAttribute("cartCount",carts.count(auth,request.getSession(false)));model.addAttribute("categories",catalog.categories());model.addAttribute("menu",catalog.menu());
         model.addAttribute("bankName",bankName);model.addAttribute("bankAccount",bankAccount);model.addAttribute("bankHolder",bankHolder);model.addAttribute("bankDemo",bankDemo);
         model.addAttribute("fieldErrors",Map.of());model.addAttribute("requestPath",request.getRequestURI());
+        // Tạo CSRF token (và session) trước khi render. Header có menu lớn nên trang bị gửi đi giữa chừng;
+        // nếu để form ở cuối trang mới tạo token thì khách chưa có session sẽ nhận trang bị cắt.
+        if(request.getAttribute(CsrfToken.class.getName()) instanceof CsrfToken csrf)csrf.getToken();
     }
 }
