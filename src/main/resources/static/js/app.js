@@ -1,6 +1,7 @@
 // Money inputs show "5.490.000" but submit plain digits; VND has no minor unit.
 const moneyDigits = text => text.replace(/\D/g, "");
 const groupMoney = text => moneyDigits(text).replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const formatVnd = amount => new Intl.NumberFormat("vi-VN").format(amount) + "đ";
 // shortcut: a stored fraction (1000.50) is dropped on load; keep decimals if a non-VND currency is ever needed.
 document.querySelectorAll("[data-money]").forEach(input => input.value = groupMoney(input.value.replace(/\.\d{1,2}$/, "")));
 document.addEventListener("input", event => {
@@ -16,6 +17,17 @@ document.addEventListener("input", event => {
 });
 document.addEventListener("formdata", event => event.target.querySelectorAll("[data-money][name]").forEach(input => event.formData.set(input.name, moneyDigits(input.value))));
 document.querySelectorAll(".notice-close").forEach(button => button.addEventListener("click", () => button.closest(".notice").remove()));
+// Catalog filters: one-click choices apply at once; typed fields (price, CPU/RAM/VGA) still use the button.
+document.querySelectorAll("form[data-autofilter]").forEach(form => {
+  form.addEventListener("change", event => { if (event.target.matches("input[type=radio], select")) form.requestSubmit(); });
+  form.querySelectorAll(".price-presets button").forEach(button => button.addEventListener("click", () => {
+    const on = button.getAttribute("aria-pressed") !== "true"; // clicking the active range clears it
+    form.elements.minPrice.value = on ? groupMoney(button.dataset.min || "") : "";
+    form.elements.maxPrice.value = on ? groupMoney(button.dataset.max || "") : "";
+    form.requestSubmit();
+  }));
+});
+document.querySelectorAll("[data-sort]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("sort", link.dataset.sort); url.searchParams.delete("page"); link.href = url.pathname + url.search; });
 document.querySelectorAll("[data-page]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("page", link.dataset.page); link.href = url.pathname + url.search; });
 document.querySelectorAll("[data-quantity]").forEach(control => {
   const input = control.querySelector("input[type=number]");
@@ -51,7 +63,7 @@ const receiptBody = document.querySelector("[data-receipt-lines]");
 const receiptTemplate = document.querySelector("#receipt-line-template");
 if (receiptBody && receiptTemplate) {
   const reindex = () => { receiptBody.querySelectorAll("tr").forEach((row, index) => row.querySelectorAll("[data-field]").forEach(input => input.name = "lines[" + index + "]." + input.dataset.field)); updateTotal(); };
-  const updateTotal = () => { let total = 0; receiptBody.querySelectorAll("tr").forEach(row => { const qty = Number(row.querySelector('[data-field="quantity"]').value || 0), cost = Number(moneyDigits(row.querySelector('[data-field="unitCost"]').value)); total += qty * cost; const display = row.querySelector("[data-line-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(qty * cost); }); const display = document.querySelector("[data-receipt-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(total); };
+  const updateTotal = () => { let total = 0; receiptBody.querySelectorAll("tr").forEach(row => { const qty = Number(row.querySelector('[data-field="quantity"]').value || 0), cost = Number(moneyDigits(row.querySelector('[data-field="unitCost"]').value)); total += qty * cost; const display = row.querySelector("[data-line-total]"); if (display) display.textContent = formatVnd(qty * cost); }); const display = document.querySelector("[data-receipt-total]"); if (display) display.textContent = formatVnd(total); };
   document.querySelector("[data-add-receipt-line]")?.addEventListener("click", () => { if (receiptBody.children.length >= 100) return; receiptBody.append(receiptTemplate.content.cloneNode(true)); reindex(); });
   receiptBody.addEventListener("click", event => { const button = event.target.closest("[data-remove-receipt-line]"); if (button && receiptBody.children.length > 1) { button.closest("tr").remove(); reindex(); } });
   receiptBody.addEventListener("input", updateTotal); reindex();
@@ -61,10 +73,98 @@ document.querySelectorAll(".chart").forEach(chart => chart.scrollLeft = chart.sc
 const mega = document.querySelector(".mega");
 if (mega) {
   mega.querySelectorAll(".mega-toggle").forEach(button => button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.closest(".mega-group").classList.toggle("is-open")))));
+  // Dims the page below the header while the menu is open; a click on it closes the menu.
+  const backdrop = document.createElement("div");
+  backdrop.className = "mega-backdrop";
+  document.body.append(backdrop);
+  mega.addEventListener("toggle", () => backdrop.classList.toggle("is-open", mega.open));
   document.addEventListener("click", event => { if (!mega.contains(event.target)) mega.open = false; });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && mega.open) { mega.open = false; mega.querySelector("summary").focus(); } });
 }
-document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
+// Looping carousel: each slide sits at an offset from the current one; the slide that wraps around jumps without animating.
+document.querySelectorAll("[data-carousel]").forEach(root => {
+  const slides = [...root.querySelectorAll("[data-slide]")], dots = [...root.querySelectorAll("[data-carousel-dot]")];
+  const pause = root.querySelector("[data-carousel-pause]");
+  if (slides.length < 2) { root.querySelectorAll("button").forEach(button => button.hidden = true); return; }
+  let current = 0, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const render = () => {
+    slides.forEach((slide, index) => {
+      const offset = (index - current + slides.length + 1) % slides.length - 1;
+      // First render places slides without animating, or the last slide sweeps across the banner on page load.
+      slide.style.transition = slide.dataset.offset === undefined || Math.abs(offset - Number(slide.dataset.offset)) > 1 ? "none" : "";
+      slide.style.transform = "translateX(" + offset * 100 + "%)";
+      slide.style.visibility = Math.abs(offset) > 1 ? "hidden" : "";
+      slide.dataset.offset = offset;
+      slide.inert = offset !== 0;
+    });
+    dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
+  };
+  const go = index => { current = (index + slides.length) % slides.length; render(); };
+  const showPause = () => { pause.textContent = paused ? "▶" : "❚❚"; pause.setAttribute("aria-pressed", String(paused)); pause.setAttribute("aria-label", paused ? "Tiếp tục tự chuyển" : "Tạm dừng tự chuyển"); };
+  root.querySelectorAll("[data-carousel-step]").forEach(button => button.addEventListener("click", () => go(current + Number(button.dataset.carouselStep))));
+  dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
+  pause.addEventListener("click", () => { paused = !paused; showPause(); });
+  setInterval(() => { if (!paused && !document.hidden && !root.matches(":hover") && !root.querySelector(":focus-visible")) go(current + 1); }, 4000);
+  render();
+  showPause();
+});
+// Phones start with the filter panel closed, so its title counts the filters in use ("Bộ lọc (2)").
+document.querySelectorAll(".filter-disclosure").forEach(panel => {
+  const params = new URLSearchParams(window.location.search);
+  const active = ["categoryId", "brand", "cpu", "ram", "gpu"].filter(key => params.get(key)).length + (params.get("minPrice") || params.get("maxPrice") ? 1 : 0);
+  if (active) panel.querySelector("summary").append(" (" + active + ")");
+  if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open");
+});
+// Product page: the bottom buy bar shows whenever the main buy buttons are off screen (on phones they start below the image).
+const buyForm = document.querySelector("[data-buy-form]"), stickyBuy = document.querySelector("[data-sticky-buy]");
+if (buyForm && stickyBuy) new IntersectionObserver(([entry]) => { stickyBuy.hidden = entry.isIntersecting; }).observe(buyForm);
+// Header search: live suggestions from the search API; Enter still opens the full results page.
+document.querySelectorAll(".header-search").forEach(form => {
+  const input = form.querySelector("input[name=q]");
+  const base = new URL(form.action).pathname.replace(/products$/, "");
+  const box = document.createElement("div");
+  box.className = "search-suggest"; box.id = "search-suggest"; box.hidden = true;
+  form.append(box);
+  input.setAttribute("autocomplete", "off"); input.setAttribute("aria-controls", box.id);
+  let timer, pending;
+  const close = () => { box.hidden = true; };
+  const row = item => {
+    const link = document.createElement("a"); link.href = base + "products/" + item.id;
+    const image = new Image(40, 40); image.src = item.imageUrl || ""; image.alt = "";
+    const name = document.createElement("span"); name.textContent = item.name;
+    const price = document.createElement("strong"); price.textContent = formatVnd(item.price);
+    link.append(image, name, price);
+    return link;
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(timer); pending?.abort();
+    const q = input.value.trim();
+    if (q.length < 2) return close();
+    timer = setTimeout(async () => {
+      pending = new AbortController();
+      try {
+        const response = await fetch(base + "api/vector-search?q=" + encodeURIComponent(q), {signal: pending.signal});
+        if (!response.ok) return close();
+        const data = await response.json();
+        box.replaceChildren(...data.results.slice(0, 6).map(row));
+        const footer = document.createElement(data.results.length ? "a" : "p");
+        footer.className = "search-suggest-all";
+        if (data.results.length) { footer.href = base + "products?q=" + encodeURIComponent(q); footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả →"; }
+        else footer.textContent = "Không tìm thấy sản phẩm phù hợp";
+        box.append(footer);
+        box.hidden = false;
+      } catch (error) { if (error.name !== "AbortError") close(); }
+    }, 250);
+  });
+  input.addEventListener("click", () => { if (box.children.length && input.value.trim().length >= 2) box.hidden = false; });
+  form.addEventListener("keydown", event => {
+    const links = [...box.querySelectorAll("a")], index = links.indexOf(document.activeElement);
+    if (event.key === "Escape") { close(); input.focus(); }
+    else if (event.key === "ArrowDown" && !box.hidden && links.length) { event.preventDefault(); links[Math.min(index + 1, links.length - 1)].focus(); }
+    else if (event.key === "ArrowUp" && index >= 0) { event.preventDefault(); (index === 0 ? input : links[index - 1]).focus(); }
+  });
+  document.addEventListener("click", event => { if (!form.contains(event.target)) close(); });
+});
 
 // Helper function to show Toastify notifications
 window.showToast = function(message, type = "success") {

@@ -9,6 +9,6 @@ import org.springframework.stereotype.Component;
 public class MoneyFormatter {
     public String format(BigDecimal value) {
         return NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"))
-                .format(value == null ? BigDecimal.ZERO : value) + " ₫";
+                .format(value == null ? BigDecimal.ZERO : value) + "đ";
     }
 }

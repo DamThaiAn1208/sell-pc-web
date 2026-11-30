@@ -31,20 +31,46 @@
                             <button type="button" th:each="image : ${product.extraImages}"
                                 th:attr="data-gallery-src=${image}" aria-label="Xem ảnh sản phẩm"><img th:src="${image}" alt=""></button>
                         </div>
-                        <small>Ảnh sản phẩm</small>
                     </div>
                     <div class="product-info">
-                        <span class="badge"
-                            th:classappend="${product.stock > 0 and product.active ? 'badge-green' : 'badge-muted'}"
-                            th:text="${!product.active ? 'Ngừng kinh doanh' : (product.stock > 0 ? 'Còn hàng' : 'Hết hàng')}"></span>
                         <h1 th:text="${product.name}"></h1>
-                        <p class="small muted">
+                        <p class="small muted product-subline">
+                            <span class="badge"
+                                th:classappend="${product.stock > 0 and product.active ? 'badge-green' : 'badge-muted'}"
+                                th:text="${!product.active ? 'Ngừng kinh doanh' : (product.stock > 0 ? 'Còn hàng' : 'Hết hàng')}"></span>
                             <span th:text="${'Mã sản phẩm: ' + product.code}"></span>
                             ·
                             <span th:text="${product.category.name}"></span>
                         </p>
                         <p class="price" th:text="${@money.format(product.price)}"></p>
-                        <hr class="divider">
+                        <form id="product-buy" th:action="@{/cart/add}" method="post" class="stack-sm" data-buy-form>
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <div class="row">
+                                <label for="product-quantity" class="label">Số lượng</label>
+                                <div class="quantity-control" data-quantity>
+                                    <button type="button" data-step="-1" aria-label="Giảm số lượng"
+                                        th:disabled="${product.stock <= 0 or !product.active}">−</button>
+                                    <input id="product-quantity" type="number" name="quantity" value="1" min="1"
+                                        th:max="${product.stock}" th:disabled="${product.stock <= 0 or !product.active}"
+                                        aria-label="Số lượng sản phẩm">
+                                    <button type="button" data-step="1" aria-label="Tăng số lượng"
+                                        th:disabled="${product.stock <= 0 or !product.active}">+</button>
+                                </div>
+                            </div>
+                            <div class="buy-actions" th:if="${product.stock > 0 and product.active}">
+                                <button type="submit" name="buyNow" value="true" class="btn">Mua ngay</button>
+                                <button type="submit" class="btn btn-secondary">Thêm vào giỏ hàng</button>
+                            </div>
+                            <button th:unless="${product.stock > 0 and product.active}" type="button" class="btn btn-block"
+                                disabled>Sản phẩm hiện chưa thể đặt mua</button>
+                        </form>
+                        <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
+                        <ul class="policy-list" aria-label="Chính sách mua hàng">
+                            <li><a th:href="@{/chinh-sach#bao-hanh}"><img th:src="@{/images/policy-shield.svg}" width="20" height="20" alt="">Bảo hành chính hãng</a></li>
+                            <li><a th:href="@{/chinh-sach#doi-tra}"><img th:src="@{/images/policy-return.svg}" width="20" height="20" alt="">Đổi mới 7 ngày nếu lỗi</a></li>
+                            <li><a th:href="@{/chinh-sach#giao-hang}"><img th:src="@{/images/policy-truck.svg}" width="20" height="20" alt="">Miễn phí giao hàng</a></li>
+                            <li><a th:href="@{/chinh-sach#thanh-toan}"><img th:src="@{/images/policy-card.svg}" width="20" height="20" alt="">COD hoặc chuyển khoản</a></li>
+                        </ul>
                         <div class="card">
                             <h3 class="card-title">Cấu hình nổi bật</h3>
                             <dl class="spec-list">
@@ -61,33 +87,34 @@
                                 </th:block>
                             </dl>
                         </div>
-                        <form th:action="@{/cart/add}" method="post" class="stack-sm">
-                            <input type="hidden" name="productId" th:value="${product.id}">
-                            <div class="row">
-                                <label for="product-quantity" class="label">Số lượng</label>
-                                <div class="quantity-control" data-quantity>
-                                    <button type="button" data-step="-1" aria-label="Giảm số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}">−</button>
-                                    <input id="product-quantity" type="number" name="quantity" value="1" min="1"
-                                        th:max="${product.stock}" th:disabled="${product.stock <= 0 or !product.active}"
-                                        aria-label="Số lượng sản phẩm">
-                                    <button type="button" data-step="1" aria-label="Tăng số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}">+</button>
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-block"
-                                th:disabled="${product.stock <= 0 or !product.active}"
-                                th:text="${product.stock > 0 and product.active ? 'Thêm vào giỏ hàng' : 'Sản phẩm hiện chưa thể đặt mua'}"></button>
-                        </form>
-                        <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
                     </div>
                 </section>
             </div>
+            <section class="stack" th:if="${!#lists.isEmpty(relatedProducts)}" aria-labelledby="related-title">
+                <div class="section-heading">
+                    <h2 id="related-title">Sản phẩm tương tự</h2>
+                    <a th:href="@{/products(categoryId=${product.category.id})}">Xem tất cả →</a>
+                </div>
+                <div class="product-grid shelf-grid">
+                    <th:block th:each="item : ${relatedProducts}">
+                        <article th:replace="~{fragments/layout :: productCard(${item})}"></article>
+                    </th:block>
+                </div>
+            </section>
             <section class="card">
                 <h3 class="card-title">Mô tả sản phẩm</h3>
                 <p class="muted pre-line" th:text="${product.description}"></p>
             </section>
         </main>
+        <div class="sticky-buy" data-sticky-buy hidden th:if="${product.stock > 0 and product.active}">
+            <div class="container sticky-buy-inner">
+                <img th:src="${product.imageUrl}" alt="" width="48" height="48">
+                <strong class="sticky-buy-name" th:text="${product.name}"></strong>
+                <span class="price" th:text="${@money.format(product.price)}"></span>
+                <button type="submit" form="product-buy" class="btn btn-secondary">Thêm vào giỏ</button>
+                <button type="submit" form="product-buy" name="buyNow" value="true" class="btn">Mua ngay</button>
+            </div>
+        </div>
         <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
     </body>
 </html>

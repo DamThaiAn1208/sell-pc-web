@@ -22,27 +22,20 @@ public class StorefrontController {
     private final CatalogService catalog;private final CartService carts;private final AccountService accounts;private final OrderService orders;
     public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders){this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;}
     @InitBinder void directFields(WebDataBinder binder){binder.initDirectFieldAccess();}
-    @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("activeNav","home");return "home";}
+    @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("home",catalog.homeSections());model.addAttribute("activeNav","home");return "home";}
     @GetMapping("/products")
     public String products(@RequestParam(required=false)String q,@RequestParam(required=false)Long categoryId,@RequestParam(required=false)String brand,
         @RequestParam(required=false)BigDecimal minPrice,@RequestParam(required=false)BigDecimal maxPrice,@RequestParam(required=false)String cpu,@RequestParam(required=false)String ram,@RequestParam(required=false)String gpu,
         @RequestParam(defaultValue="newest")String sort,@RequestParam(defaultValue="0")int page,Model model){
         String effectiveSort = (q != null && !q.isBlank() && "newest".equals(sort)) ? "semantic" : sort;
         try{
-            var result = catalog.searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,effectiveSort,page);
-            model.addAttribute("page",result.page());
-            model.addAttribute("semanticScores",result.matchScores());
-            model.addAttribute("semanticActive",result.semanticActive());
-            model.addAttribute("vectorModel",result.activeModel());
-            model.addAttribute("indexedVectors",result.indexedVectors());
+            model.addAttribute("page",catalog.searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,effectiveSort,page).page());
         }catch(BusinessException e){
             model.addAttribute("error",e.getMessage());
             model.addAttribute("page",Page.empty());
-            model.addAttribute("semanticScores",Map.of());
-            model.addAttribute("semanticActive",false);
         }
         model.addAttribute("q",q);model.addAttribute("categoryId",categoryId);model.addAttribute("brand",brand);model.addAttribute("minPrice",minPrice);model.addAttribute("maxPrice",maxPrice);
-        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());
+        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());model.addAttribute("priceRanges",CatalogService.PRICE_RANGES);
         Category selectedCategory = catalog.category(categoryId);
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("categoryTrail", selectedCategory != null ? catalog.breadcrumbTrail(selectedCategory) : List.of());
@@ -59,6 +52,7 @@ public class StorefrontController {
             item.put("name", p.getName());
             item.put("category", p.getCategory() != null ? p.getCategory().getName() : "");
             item.put("price", p.getPrice());
+            item.put("imageUrl", p.getImageUrl());
             item.put("matchPercent", result.matchScores().getOrDefault(p.getId(), 0));
             return item;
         }).toList();
@@ -73,13 +67,17 @@ public class StorefrontController {
     @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){
         Product p=catalog.product(id);
         model.addAttribute("product",p);
+        String about=p.getDescription()==null||p.getDescription().isBlank()?p.getName():p.getDescription();
+        model.addAttribute("pageDescription",about.length()>160?about.substring(0,157)+"...":about);
+        model.addAttribute("ogImage",p.getImageUrl());
         model.addAttribute("categoryTrail",catalog.breadcrumbTrail(p.getCategory()));
         model.addAttribute("relatedProducts",catalog.related(p));
         return "products/detail";
     }
-    @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){model.addAttribute("cart",carts.view(auth,session));notice(session,model);return "cart";}
-    @PostMapping("/cart/add")public String add(@RequestParam Long productId,@RequestParam(defaultValue="1")int quantity,Authentication auth,HttpSession session,RedirectAttributes redirect){
-        try{carts.add(auth,session,productId,quantity);redirect.addFlashAttribute("success","Đã thêm sản phẩm vào giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/products/"+productId;
+    @GetMapping("/chinh-sach")public String policy(){return "policy";}
+    @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){var cart=carts.view(auth,session);model.addAttribute("cart",cart);model.addAttribute("suggestions",cart.lines().isEmpty()?catalog.featured():List.of());notice(session,model);return "cart";}
+    @PostMapping("/cart/add")public String add(@RequestParam Long productId,@RequestParam(defaultValue="1")int quantity,@RequestParam(defaultValue="false")boolean buyNow,Authentication auth,HttpSession session,RedirectAttributes redirect){
+        try{carts.add(auth,session,productId,quantity);if(buyNow)return "redirect:/checkout";redirect.addFlashAttribute("success","Đã thêm sản phẩm vào giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/products/"+productId;
     }
     @PostMapping("/cart/update")public String update(@RequestParam Long productId,@RequestParam int quantity,Authentication auth,HttpSession session,RedirectAttributes redirect){try{carts.update(auth,session,productId,quantity);redirect.addFlashAttribute("success","Đã cập nhật giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/cart";}
     @PostMapping("/cart/remove")public String remove(@RequestParam Long productId,Authentication auth,HttpSession session,RedirectAttributes redirect){carts.remove(auth,session,productId);redirect.addFlashAttribute("success","Đã xóa sản phẩm khỏi giỏ hàng.");return "redirect:/cart";}

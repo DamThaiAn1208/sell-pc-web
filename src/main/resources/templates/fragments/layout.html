@@ -5,6 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#101d3a">
         <title th:text="${pageTitle + ' | PCSPACE'}">PCSPACE</title>
+        <meta name="description" th:content="${pageDescription ?: 'PCSPACE bán PC và linh kiện máy tính chính hãng: CPU, VGA, mainboard, RAM, SSD, màn hình, laptop và gaming gear.'}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="PCSPACE">
+        <meta property="og:title" th:content="${pageTitle}">
+        <meta property="og:description" th:content="${pageDescription ?: 'PC và linh kiện máy tính chính hãng tại PCSPACE.'}">
+        <meta property="og:image" th:if="${ogImage != null}" th:content="${#strings.startsWith(ogImage, 'http') ? ogImage : baseUrl + ogImage}">
         <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
         <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
@@ -81,106 +87,49 @@
                     </details>
                     <nav class="nav-links" aria-label="Điều hướng chính">
                         <a th:href="@{/products}">Tất cả sản phẩm</a>
-                        <a th:each="c : ${categories}" th:if="${c.parent != null}" th:href="@{/products(categoryId=${c.id})}"
+                        <a th:each="c : ${shortcuts}" th:href="@{/products(categoryId=${c.id})}"
                             th:text="${c.name}">Danh mục</a>
                     </nav>
                 </div>
             </div>
         </header>
         <footer th:fragment="siteFooter" class="site-footer">
-            <!-- Thanh cam kết dịch vụ (Service Highlights) chuẩn E-commerce -->
-            <div class="footer-highlights">
-                <div class="container footer-highlights-grid">
-                    <div class="highlight-item">
-                        <span class="highlight-icon"><img th:src="@{/images/foot-truck.svg}" width="24" height="24" alt=""></span>
-                        <div>
-                            <strong>Giao hàng toàn quốc</strong>
-                            <small>Nhanh chóng, đóng gói cẩn thận</small>
-                        </div>
-                    </div>
-                    <div class="highlight-item">
-                        <span class="highlight-icon"><img th:src="@{/images/foot-shield.svg}" width="24" height="24" alt=""></span>
-                        <div>
-                            <strong>100% Chính hãng</strong>
-                            <small>Bảo hành chính hãng uy tín</small>
-                        </div>
-                    </div>
-                    <div class="highlight-item">
-                        <span class="highlight-icon"><img th:src="@{/images/foot-refresh.svg}" width="24" height="24" alt=""></span>
-                        <div>
-                            <strong>Đổi trả dễ dàng</strong>
-                            <small>Hỗ trợ đổi mới trong 7 ngày</small>
-                        </div>
-                    </div>
-                    <div class="highlight-item">
-                        <span class="highlight-icon"><img th:src="@{/images/foot-chat.svg}" width="24" height="24" alt=""></span>
-                        <div>
-                            <strong>Hỗ trợ kỹ thuật 24/7</strong>
-                            <small>Tư vấn cấu hình chuyên nghiệp</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <div class="container footer-grid">
-                <!-- Cột 1: Thông tin thương hiệu & Địa chỉ -->
-                <div class="footer-brand-col">
-                    <a th:replace="~{fragments/layout :: brand}"></a>
-                    <p class="brand-desc">
-                        Hệ thống bán lẻ máy tính và linh kiện PC hàng đầu dành cho học tập, làm việc và giải trí.
-                    </p>
-                    <div class="company-contact">
-                        <p class="contact-line">
-                            <span class="contact-icon"><img th:src="@{/images/foot-pin.svg}" width="16" height="16" alt=""></span>
-                            <span>12 Nguyễn Văn Bảo, P.4, Q. Gò Vấp, TP.HCM
-                                <br>
-                                <small class="muted-light">Trường ĐH Công nghiệp TP.HCM (IUH)</small></span>
-                        </p>
-                        <p class="contact-line">
-                            <span class="contact-icon"><img th:src="@{/images/foot-phone.svg}" width="16" height="16" alt=""></span>
-                            <span>Hotline:
-                                <a href="tel:0123456789" class="hotline-link">0123 456 789</a>
-                                <small class="muted-light">(8:00 - 21:30)</small></span>
-                        </p>
-                        <p class="contact-line">
-                            <span class="contact-icon"><img th:src="@{/images/foot-mail.svg}" width="16" height="16" alt=""></span>
-                            <span>Email:
-                                <a href="mailto:support@pcspace.vn">support@pcspace.vn</a></span>
-                        </p>
-                    </div>
-                </div>
-                <!-- Cột 2: Sản phẩm & Linh kiện -->
-                <nav class="footer-col" aria-label="Sản phẩm & Linh kiện">
-                    <h4>Sản phẩm</h4>
-                    <a th:href="@{/products}">Tất cả sản phẩm</a>
-                    <a th:each="c : ${categories}" th:if="${c.parent != null}"
-                        th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
-                </nav>
-                <!-- Cột 3: Chính sách & Dịch vụ -->
                 <div class="footer-col">
-                    <h4>Chính sách &amp; Dịch vụ</h4>
-                    <span>Hướng dẫn mua hàng</span>
-                    <span>Chính sách bảo hành</span>
-                    <span>Chính sách đổi trả 7 ngày</span>
-                    <span>Chính sách vận chuyển</span>
-                    <span>Bảo mật thông tin khách hàng</span>
+                    <a th:replace="~{fragments/layout :: brand}"></a>
+                    <p>Máy tính và linh kiện PC cho học tập, làm việc và giải trí.</p>
                 </div>
-                <!-- Cột 4: Tài khoản & Khách hàng -->
-                <nav class="footer-col" aria-label="Tài khoản khách hàng">
-                    <h4>Khách hàng</h4>
-                    <a th:href="@{/cart}">Giỏ hàng của bạn</a>
-                    <a th:if="${currentUser != null}" th:href="@{/orders}">Theo dõi đơn hàng</a>
-                    <a th:if="${currentUser != null}" th:href="@{/account/profile}">Thông tin tài khoản</a>
-                    <a th:if="${currentUser == null}" th:href="@{/login}">Đăng nhập tài khoản</a>
-                    <a th:if="${currentUser == null}" th:href="@{/register}">Đăng ký thành viên mới</a>
+                <div class="footer-col">
+                    <h4>Hỗ trợ (8:00 - 21:30)</h4>
+                    <a class="footer-hotline" href="tel:0123456789">0123 456 789</a>
+                    <a href="mailto:support@pcspace.vn">support@pcspace.vn</a>
+                    <p>12 Nguyễn Văn Bảo, P.4, Q. Gò Vấp, TP.HCM</p>
+                </div>
+                <nav class="footer-col" aria-label="Sản phẩm">
+                    <h4>Sản phẩm</h4>
+                    <div class="footer-links">
+                        <a th:each="c : ${shortcuts}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
+                    </div>
+                    <a th:href="@{/products}">Tất cả sản phẩm →</a>
+                </nav>
+                <nav class="footer-col" aria-label="Chính sách">
+                    <h4>Chính sách</h4>
+                    <a th:href="@{/chinh-sach#bao-hanh}">Bảo hành</a>
+                    <a th:href="@{/chinh-sach#doi-tra}">Đổi trả</a>
+                    <a th:href="@{/chinh-sach#giao-hang}">Giao hàng</a>
+                    <a th:href="@{/chinh-sach#thanh-toan}">Thanh toán</a>
+                </nav>
+                <nav class="footer-col" aria-label="Tài khoản">
+                    <h4>Tài khoản</h4>
+                    <a th:href="@{/cart}">Giỏ hàng</a>
+                    <a th:href="@{/orders}">Tra cứu đơn hàng</a>
+                    <a th:if="${currentUser != null}" th:href="@{/account/profile}">Hồ sơ</a>
+                    <a th:if="${currentUser == null}" th:href="@{/login}">Đăng nhập</a>
+                    <a th:if="${currentUser == null}" th:href="@{/register}">Đăng ký</a>
                 </nav>
             </div>
-            <!-- Thanh bản quyền cuối cùng -->
             <div class="container footer-bottom">
-                <div class="footer-bottom-info">
-                    <span>© 2026 PCSPACE · Website bán máy tính và linh kiện PC.</span>
-                    <span class="divider-dot">·</span>
-                    <span>Dự án Công nghệ Web - ĐH Công nghiệp TP.HCM (IUH)</span>
-                </div>
+                <span>© 2026 PCSPACE · Đồ án Công nghệ Web, ĐH Công nghiệp TP.HCM (IUH)</span>
                 <a href="#top" class="back-to-top">Về đầu trang ↑</a>
             </div>
         </footer>
@@ -204,15 +153,16 @@
                 <span class="availability" th:classappend="${product.stock <= 0 ? 'out' : ''}"
                     th:text="${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}"></span>
             </div>
-            <div th:if="${semanticScores != null and semanticScores.containsKey(product.id)}" class="semantic-match-row">
-                <span class="badge semantic-badge"
-                    th:text="${'Độ phù hợp: ' + semanticScores.get(product.id) + '%'}"></span>
-            </div>
             <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
-            <p class="spec-summary" th:text="${product.configSummary}"></p>
+            <!-- A bare number ("4", "16") means nothing without its label, so those chips keep the label. -->
+            <ul class="spec-chips" th:if="${!#lists.isEmpty(product.specs)}">
+                <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}">
+                    <svg width="14" height="14" aria-hidden="true"><use th:href="@{'/images/spec-icons.svg#' + ${spec.key.icon}}"></use></svg>
+                    <span th:text="${spec.value matches '[0-9]+' ? spec.key.label + ': ' + spec.value : spec.value}"></span></li>
+            </ul>
+            <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
+                th:text="${#strings.substringAfter(product.configSummary, ' · ')}"></p>
             <p class="price" th:text="${@money.format(product.price)}"></p>
-            <a class="btn btn-secondary btn-block" th:href="@{/products/{id}(id=${product.id})}"
-                th:attr="aria-label=${'Xem chi tiết ' + product.name}">Xem chi tiết</a>
         </article>
         <nav th:fragment="pagination(page)" th:if="${page != null and page.totalElements > 0}" class="pagination"
             aria-label="Phân trang">

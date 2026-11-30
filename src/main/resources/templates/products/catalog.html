@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="~{fragments/layout :: head('PC & linh kiện máy tính')}"></head>
+    <head th:replace="~{fragments/layout :: head(${#strings.isEmpty(q) ? 'PC & linh kiện máy tính' : 'Tìm “' + q + '”'})}"></head>
     <body>
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main">
@@ -23,7 +23,11 @@
                     <span class="breadcrumb-current" th:text="${brand}"></span>
                 </th:block>
             </nav>
-            <div class="page-heading">
+            <div class="page-heading" th:if="${!#strings.isEmpty(q)}">
+                <h1 th:text="${'Kết quả tìm kiếm cho “' + q + '”'}"></h1>
+                <p><a th:href="@{/products}">Xóa tìm kiếm ×</a></p>
+            </div>
+            <div class="page-heading" th:if="${#strings.isEmpty(q)}">
                 <h1 th:if="${selectedCategory != null and (brand != null and !brand.isBlank())}"
                     th:text="${selectedCategory.name + ' ' + brand}"></h1>
                 <h1 th:if="${selectedCategory != null and (brand == null or brand.isBlank())}"
@@ -47,11 +51,12 @@
             </div>
             <div th:replace="~{fragments/layout :: flash}"></div>
             <div class="catalog-layout">
-                <form class="card" th:action="@{/products}" method="get" id="catalog-filter">
+                <form class="card" th:action="@{/products}" method="get" id="catalog-filter" data-autofilter>
                     <details class="filter-disclosure" open>
                         <summary>Bộ lọc</summary>
                         <div class="filter-panel">
                             <input type="hidden" name="q" th:value="${q}">
+                            <input type="hidden" name="sort" th:value="${sort}">
                             <div class="stack-sm filter-types">
                                 <p class="label">Loại sản phẩm</p>
                                 <label class="filter-category">
@@ -63,10 +68,17 @@
                                     <span th:text="${c.name}"></span></label>
                             </div>
                             <hr class="divider">
+                            <div class="stack-sm">
+                                <p class="label">Khoảng giá</p>
+                                <div class="price-presets">
+                                    <button type="button" th:each="r : ${priceRanges}" th:text="${r.label}"
+                                        th:attr="data-min=${r.min},data-max=${r.max},aria-pressed=${minPrice == r.min and maxPrice == r.max}"></button>
+                                </div>
+                            </div>
                             <div class="field">
                                 <label for="min-price">Giá từ</label>
                                 <input id="min-price" type="text" inputmode="numeric" maxlength="22" data-money name="minPrice"
-                                    th:value="${minPrice}" placeholder="0 ₫">
+                                    th:value="${minPrice}" placeholder="0đ">
                             </div>
                             <div class="field">
                                 <label for="max-price">Đến</label>
@@ -98,31 +110,20 @@
                                     </div>
                                 </div>
                             </details>
-                            <button class="btn btn-block" type="submit">Áp dụng</button>
+                            <button class="btn btn-block" type="submit">Áp dụng giá &amp; cấu hình</button>
                             <a class="btn btn-secondary btn-block" th:href="@{/products}">Xóa bộ lọc</a>
                         </div>
                     </details>
                 </form>
                 <section class="catalog-results">
-                    <div th:if="${semanticActive}" class="semantic-banner">
-                        <div>
-                            <strong>Kết quả tìm kiếm cho</strong>
-                            <span th:text="${'“' + q + '”'}"></span>
-                        </div>
-                        <a class="small" th:href="@{/products}">Xóa tìm kiếm ×</a>
-                    </div>
                     <div class="results-toolbar">
                         <strong th:text="${page.totalElements + ' sản phẩm'}"></strong>
-                        <label><span class="sr-only">Sắp xếp sản phẩm</span><select name="sort" form="catalog-filter" onchange="this.form.submit()">
-                                <option th:if="${q != null and !#strings.isEmpty(q)}" value="semantic"
-                                    th:selected="${sort == 'semantic'}">
-                                    Phù hợp nhất
-                                </option>
-                                <option value="newest" th:selected="${sort == 'newest'}">Sản phẩm mới nhất</option>
-                                <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Giá tăng dần ↑</option>
-                                <option value="priceDesc" th:selected="${sort == 'priceDesc'}">Giá giảm dần ↓</option>
-                                <option value="name" th:selected="${sort == 'name'}">Tên sản phẩm A–Z</option>
-                            </select></label>
+                        <nav class="sort-tabs" aria-label="Sắp xếp sản phẩm">
+                            <span class="muted small">Sắp xếp:</span>
+                            <a th:each="s : ${#strings.isEmpty(q) ? {'newest','priceAsc','priceDesc','name'} : {'semantic','newest','priceAsc','priceDesc','name'}}"
+                                th:href="${'?sort=' + s}" th:attr="data-sort=${s},aria-current=${s == sort ? 'true' : null}"
+                                th:text="${s == 'semantic' ? 'Phù hợp nhất' : s == 'newest' ? 'Mới nhất' : s == 'priceAsc' ? 'Giá tăng dần' : s == 'priceDesc' ? 'Giá giảm dần' : 'Tên A–Z'}"></a>
+                        </nav>
                     </div>
                     <div class="product-grid">
                         <th:block th:each="product : ${page.content}">
