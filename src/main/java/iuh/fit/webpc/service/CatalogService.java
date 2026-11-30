@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly=true)
 public class CatalogService {
     private static final int FEATURED_LIMIT=4;
-    private static final int PAGE_SIZE=12;
+    private static final int PAGE_SIZE=24;
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final ObjectProvider<VectorSearchService> vectorSearch;
@@ -40,6 +40,14 @@ public class CatalogService {
         this.products = products;
         this.categories = categories;
         this.vectorSearch = vectorSearch;
+    }
+
+    private static final List<String> SHORTCUT_NAMES=List.of("CPU","VGA","Mainboard","RAM","SSD","Case","Nguồn máy tính","Bàn phím");
+    /** Up to eight categories for the header, home tiles and footer; the full tree stays in the header menu. */
+    public List<Category> shortcuts(List<Category> categories){
+        return categories.stream().filter(c->c.getParent()!=null)
+                .sorted(Comparator.comparingInt((Category c)->SHORTCUT_NAMES.contains(c.getName())?SHORTCUT_NAMES.indexOf(c.getName()):SHORTCUT_NAMES.size()))
+                .limit(SHORTCUT_NAMES.size()).toList();
     }
 
     /** Visible categories that have active products, directly or through a descendant. */
@@ -76,6 +84,27 @@ public class CatalogService {
         return List.copyOf(picks.values());
     }
     public List<String> brands(){return products.findActiveBrands();}
+
+    public record Shelf(Category category, List<String> brands, List<Product> products) {}
+    public record HomeSections(List<Shelf> shelves, List<String> brands) {}
+    private static final List<String> SHELF_NAMES=List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");
+
+    /** Home page rows (first four preferred categories that have products) and the biggest brands. */
+    public HomeSections homeSections(){
+        List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active"))).stream().filter(p->visible(p.getCategory())).toList();
+        List<Category> all=categories();
+        List<Shelf> shelves=SHELF_NAMES.stream().flatMap(name->all.stream().filter(c->c.getName().equals(name)).limit(1)).map(c->{
+            List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(a->a.getId().equals(c.getId()))).toList();
+            // in stock first, then newest
+            return new Shelf(c,topBrands(own,5),own.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList());
+        }).filter(s->!s.products().isEmpty()).limit(4).toList();
+        return new HomeSections(shelves,topBrands(active,12));
+    }
+    private static List<String> topBrands(List<Product> list,int limit){
+        return list.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank())
+                .collect(java.util.stream.Collectors.groupingBy(b->b,()->new TreeMap<String,Long>(String.CASE_INSENSITIVE_ORDER),java.util.stream.Collectors.counting())) // "ASUS" and "Asus" are one brand; the DB filter ignores case too
+                .entrySet().stream().sorted(Map.Entry.<String,Long>comparingByValue().reversed()).limit(limit).map(Map.Entry::getKey).toList();
+    }
 
     public record PriceRange(String label, Long min, Long max) {}
     public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {}

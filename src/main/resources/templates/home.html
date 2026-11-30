@@ -5,32 +5,58 @@
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main stack">
             <div th:replace="~{fragments/layout :: flash}"></div>
-            <section class="hero" aria-labelledby="hero-title">
-                <div class="hero-copy">
-                    <span class="hero-kicker">SẴN SÀNG CHO Ý TƯỞNG MỚI</span>
-                    <h1 id="hero-title">
-                        Hiệu năng mạnh mẽ.
-                        <br>
-                        Khởi đầu không giới hạn.
-                    </h1>
-                    <p>
-                        Tìm chiếc PC và linh kiện phù hợp cho học tập,
-                        <br>
-                        sáng tạo và thế giới game của bạn.
-                    </p>
-                    <a class="btn" th:href="@{/products}">Khám phá sản phẩm →</a>
+            <h1 class="sr-only">Linh kiện máy tính tại PCSPACE</h1>
+            <section class="hero" data-carousel role="region" aria-roledescription="carousel" aria-label="Gợi ý mua sắm">
+                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'VGA']}">
+                    <div class="slide-copy">
+                        <span class="slide-kicker">Card đồ họa</span>
+                        <h2>Nâng cấp hiệu năng chơi game</h2>
+                        <p>Chọn card đồ họa phù hợp với độ phân giải và tựa game bạn yêu thích.</p>
+                        <div class="slide-actions">
+                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem card đồ họa</a>
+                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
+                        </div>
+                    </div>
+                    <div class="slide-media"><img th:src="@{/images/products/cutout/amd-radeon-rx-7600-xt.webp}" alt="" width="460" height="345"></div>
                 </div>
-                <div class="hero-products" th:if="${!#lists.isEmpty(products)}">
-                    <a th:each="product,iter : ${products}" th:if="${iter.index < 3}"
-                        th:href="@{/products/{id}(id=${product.id})}" th:attr="aria-label=${product.name}"><img th:src="${product.imageUrl}" alt="" width="460" height="345"></a>
+                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'CPU']}">
+                    <div class="slide-copy">
+                        <span class="slide-kicker">Bộ vi xử lý</span>
+                        <h2>Nền tảng AM5 cho cấu hình mới</h2>
+                        <p>Bộ xử lý AMD Ryzen cho học tập, làm việc và sáng tạo.</p>
+                        <div class="slide-actions">
+                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem CPU</a>
+                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
+                        </div>
+                    </div>
+                    <div class="slide-media"><img th:src="@{/images/products/cutout/amd-ryzen-7-9700x.webp}" alt="" width="460" height="345"></div>
                 </div>
-</div>
-</section>
+                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'Ổ cứng, RAM, Thẻ nhớ']}">
+                    <div class="slide-copy">
+                        <span class="slide-kicker">Lưu trữ và bộ nhớ</span>
+                        <h2>Khởi động nhanh, lưu trữ thoải mái</h2>
+                        <p>SSD NVMe và RAM DDR5 cho máy tính phản hồi nhanh hơn.</p>
+                        <div class="slide-actions">
+                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem ổ cứng và RAM</a>
+                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
+                        </div>
+                    </div>
+                    <div class="slide-media"><img th:src="@{/images/products/samsung-990-pro-1tb.webp}" alt="" width="460" height="345"></div>
+                </div>
+                <button type="button" class="carousel-arrow prev" data-carousel-step="-1" aria-label="Banner trước">‹</button>
+                <button type="button" class="carousel-arrow next" data-carousel-step="1" aria-label="Banner sau">›</button>
+                <div class="carousel-dots">
+                    <button type="button" data-carousel-dot aria-label="Xem banner 1"></button>
+                    <button type="button" data-carousel-dot aria-label="Xem banner 2"></button>
+                    <button type="button" data-carousel-dot aria-label="Xem banner 3"></button>
+                    <button type="button" class="carousel-pause" data-carousel-pause aria-pressed="false" aria-label="Tạm dừng tự chuyển">❚❚</button>
+                </div>
+            </section>
 <nav class="category-grid" aria-label="Danh mục nổi bật">
-    <a th:each="c : ${categories}" th:if="${c.parent != null}" class="category-tile"
+    <a th:each="c : ${shortcuts}" class="category-tile"
         th:href="@{/products(categoryId=${c.id})}">
-        <img th:with="icon=${c.name == 'CPU' or c.name == 'VGA' or c.name == 'RAM' or c.name == 'SSD' ? 'category-' + #strings.toLowerCase(c.name) : 'grid'}"
-            th:src="@{|/images/icon-${icon}.svg|}" width="28" height="28" alt="">
+        <img th:with="icon=${ {'CPU':'cpu','VGA':'vga','RAM':'ram','SSD':'ssd','Mainboard':'mainboard','Case':'case','Nguồn máy tính':'psu','Bàn phím':'keyboard'}[c.name] }"
+            th:src="@{${icon == null ? '/images/icon-category-grid.svg' : '/images/icon-category-' + icon + '.svg'}}" width="28" height="28" alt="">
         <span th:text="${c.name}">Danh mục</span></a>
 </nav>
 <section class="stack">
@@ -48,28 +74,27 @@
         <p>Cửa hàng sẽ sớm giới thiệu những lựa chọn mới cho bạn.</p>
     </div>
 </section>
-<section class="benefits" aria-label="Tại sao chọn PCSPACE">
-    <div class="benefit">
-        <img th:src="@{/images/icon-check.svg}" width="26" height="26" alt="">
-        <div>
-            <p>Lựa chọn rõ ràng</p>
-            <small>Cấu hình, giá bán và tình trạng luôn dễ xem.</small>
-        </div>
+<section class="stack" th:each="shelf : ${home.shelves}" th:aria-label="${shelf.category.name}">
+    <div class="section-heading shelf-heading">
+        <h2 th:text="${shelf.category.name}"></h2>
+        <nav class="shelf-brands" th:aria-label="${'Hãng ' + shelf.category.name}">
+            <a th:each="b : ${shelf.brands}" th:href="@{/products(categoryId=${shelf.category.id}, brand=${b})}" th:text="${b}"></a>
+        </nav>
+        <a th:href="@{/products(categoryId=${shelf.category.id})}">Xem tất cả →</a>
     </div>
-    <div class="benefit">
-        <img th:src="@{/images/icon-benefit-box.svg}" width="26" height="26" alt="">
-        <div>
-            <p>Đặt hàng thuận tiện</p>
-            <small>Giỏ hàng và đơn mua được lưu cùng tài khoản.</small>
-        </div>
+    <div class="product-grid shelf-grid">
+        <th:block th:each="product : ${shelf.products}">
+            <article th:replace="~{fragments/layout :: productCard(${product})}"></article>
+        </th:block>
     </div>
-    <div class="benefit">
-        <img th:src="@{/images/icon-benefit-truck.svg}" width="26" height="26" alt="">
-        <div>
-            <p>Theo dõi chủ động</p>
-            <small>Cập nhật tiến trình đơn hàng của bạn.</small>
-        </div>
+</section>
+<section class="stack" th:unless="${#lists.isEmpty(home.brands)}" aria-labelledby="brand-title">
+    <div class="section-heading">
+        <h2 id="brand-title">Thương hiệu</h2>
     </div>
+    <nav class="brand-strip" aria-label="Thương hiệu">
+        <a th:each="b : ${home.brands}" th:href="@{/products(brand=${b})}" th:text="${b}"></a>
+    </nav>
 </section>
 </main>
 <footer th:replace="~{fragments/layout :: siteFooter}"></footer>

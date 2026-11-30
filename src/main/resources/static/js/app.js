@@ -61,10 +61,92 @@ document.querySelectorAll(".chart").forEach(chart => chart.scrollLeft = chart.sc
 const mega = document.querySelector(".mega");
 if (mega) {
   mega.querySelectorAll(".mega-toggle").forEach(button => button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.closest(".mega-group").classList.toggle("is-open")))));
+  // Dims the page below the header while the menu is open; a click on it closes the menu.
+  const backdrop = document.createElement("div");
+  backdrop.className = "mega-backdrop";
+  document.body.append(backdrop);
+  mega.addEventListener("toggle", () => backdrop.classList.toggle("is-open", mega.open));
   document.addEventListener("click", event => { if (!mega.contains(event.target)) mega.open = false; });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && mega.open) { mega.open = false; mega.querySelector("summary").focus(); } });
 }
+// Looping carousel: each slide sits at an offset from the current one; the slide that wraps around jumps without animating.
+document.querySelectorAll("[data-carousel]").forEach(root => {
+  const slides = [...root.querySelectorAll("[data-slide]")], dots = [...root.querySelectorAll("[data-carousel-dot]")];
+  const pause = root.querySelector("[data-carousel-pause]");
+  if (slides.length < 2) { root.querySelectorAll("button").forEach(button => button.hidden = true); return; }
+  let current = 0, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const render = () => {
+    slides.forEach((slide, index) => {
+      const offset = (index - current + slides.length + 1) % slides.length - 1;
+      slide.style.transition = Math.abs(offset - Number(slide.dataset.offset ?? offset)) > 1 ? "none" : "";
+      slide.style.transform = "translateX(" + offset * 100 + "%)";
+      slide.style.visibility = Math.abs(offset) > 1 ? "hidden" : "";
+      slide.dataset.offset = offset;
+      slide.inert = offset !== 0;
+    });
+    dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
+  };
+  const go = index => { current = (index + slides.length) % slides.length; render(); };
+  const showPause = () => { pause.textContent = paused ? "▶" : "❚❚"; pause.setAttribute("aria-pressed", String(paused)); pause.setAttribute("aria-label", paused ? "Tiếp tục tự chuyển" : "Tạm dừng tự chuyển"); };
+  root.querySelectorAll("[data-carousel-step]").forEach(button => button.addEventListener("click", () => go(current + Number(button.dataset.carouselStep))));
+  dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
+  pause.addEventListener("click", () => { paused = !paused; showPause(); });
+  setInterval(() => { if (!paused && !document.hidden && !root.matches(":hover") && !root.querySelector(":focus-visible")) go(current + 1); }, 4000);
+  render();
+  showPause();
+});
 document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
+// Product page: the bottom buy bar shows whenever the main buy buttons are off screen (on phones they start below the image).
+const buyForm = document.querySelector("[data-buy-form]"), stickyBuy = document.querySelector("[data-sticky-buy]");
+if (buyForm && stickyBuy) new IntersectionObserver(([entry]) => { stickyBuy.hidden = entry.isIntersecting; }).observe(buyForm);
+// Header search: live suggestions from the search API; Enter still opens the full results page.
+document.querySelectorAll(".header-search").forEach(form => {
+  const input = form.querySelector("input[name=q]");
+  const base = new URL(form.action).pathname.replace(/products$/, "");
+  const money = new Intl.NumberFormat("vi-VN", {style:"currency", currency:"VND"});
+  const box = document.createElement("div");
+  box.className = "search-suggest"; box.id = "search-suggest"; box.hidden = true;
+  form.append(box);
+  input.setAttribute("autocomplete", "off"); input.setAttribute("aria-controls", box.id);
+  let timer, pending;
+  const close = () => { box.hidden = true; };
+  const row = item => {
+    const link = document.createElement("a"); link.href = base + "products/" + item.id;
+    const image = new Image(40, 40); image.src = item.imageUrl || ""; image.alt = "";
+    const name = document.createElement("span"); name.textContent = item.name;
+    const price = document.createElement("strong"); price.textContent = money.format(item.price);
+    link.append(image, name, price);
+    return link;
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(timer); pending?.abort();
+    const q = input.value.trim();
+    if (q.length < 2) return close();
+    timer = setTimeout(async () => {
+      pending = new AbortController();
+      try {
+        const response = await fetch(base + "api/vector-search?q=" + encodeURIComponent(q), {signal: pending.signal});
+        if (!response.ok) return close();
+        const data = await response.json();
+        box.replaceChildren(...data.results.slice(0, 6).map(row));
+        const footer = document.createElement(data.results.length ? "a" : "p");
+        footer.className = "search-suggest-all";
+        if (data.results.length) { footer.href = base + "products?q=" + encodeURIComponent(q); footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả →"; }
+        else footer.textContent = "Không tìm thấy sản phẩm phù hợp";
+        box.append(footer);
+        box.hidden = false;
+      } catch (error) { if (error.name !== "AbortError") close(); }
+    }, 250);
+  });
+  input.addEventListener("click", () => { if (box.children.length && input.value.trim().length >= 2) box.hidden = false; });
+  form.addEventListener("keydown", event => {
+    const links = [...box.querySelectorAll("a")], index = links.indexOf(document.activeElement);
+    if (event.key === "Escape") { close(); input.focus(); }
+    else if (event.key === "ArrowDown" && !box.hidden && links.length) { event.preventDefault(); links[Math.min(index + 1, links.length - 1)].focus(); }
+    else if (event.key === "ArrowUp" && index >= 0) { event.preventDefault(); (index === 0 ? input : links[index - 1]).focus(); }
+  });
+  document.addEventListener("click", event => { if (!form.contains(event.target)) close(); });
+});
 
 // Helper function to show Toastify notifications
 window.showToast = function(message, type = "success") {

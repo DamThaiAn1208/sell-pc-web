@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="~{fragments/layout :: head('PC & linh kiện máy tính')}"></head>
+    <head th:replace="~{fragments/layout :: head(${#strings.isEmpty(q) ? 'PC & linh kiện máy tính' : 'Tìm “' + q + '”'})}"></head>
     <body>
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main">
@@ -23,7 +23,11 @@
                     <span class="breadcrumb-current" th:text="${brand}"></span>
                 </th:block>
             </nav>
-            <div class="page-heading">
+            <div class="page-heading" th:if="${!#strings.isEmpty(q)}">
+                <h1 th:text="${'Kết quả tìm kiếm cho “' + q + '”'}"></h1>
+                <p><a th:href="@{/products}">Xóa tìm kiếm ×</a></p>
+            </div>
+            <div class="page-heading" th:if="${#strings.isEmpty(q)}">
                 <h1 th:if="${selectedCategory != null and (brand != null and !brand.isBlank())}"
                     th:text="${selectedCategory.name + ' ' + brand}"></h1>
                 <h1 th:if="${selectedCategory != null and (brand == null or brand.isBlank())}"
@@ -104,13 +108,6 @@
                     </details>
                 </form>
                 <section class="catalog-results">
-                    <div th:if="${semanticActive}" class="semantic-banner">
-                        <div>
-                            <strong>Kết quả tìm kiếm cho</strong>
-                            <span th:text="${'“' + q + '”'}"></span>
-                        </div>
-                        <a class="small" th:href="@{/products}">Xóa tìm kiếm ×</a>
-                    </div>
                     <div class="results-toolbar">
                         <strong th:text="${page.totalElements + ' sản phẩm'}"></strong>
                         <label><span class="sr-only">Sắp xếp sản phẩm</span><select name="sort" form="catalog-filter" onchange="this.form.submit()">

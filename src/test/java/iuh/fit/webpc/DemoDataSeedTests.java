@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:pcspace_seed;MODE=MariaDB;DB_CLOSE_DELAY=-1",
         "app.seed-demo=true", "app.demo.admin-password=Admin@123456", "app.demo.customer-password=Customer@123456"})
@@ -26,6 +27,15 @@ class DemoDataSeedTests {
     @Autowired ProductRepository products;
     @Autowired ApplicationArguments args;
     @Autowired CatalogService catalog;
+    @Autowired org.springframework.test.web.servlet.MockMvc mvc;
+
+    @Test
+    void homePageRendersCompletelyWithShelvesAndBrands() throws Exception {
+        String html = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(html).contains("shelf-grid", "brand-strip", "site-footer").contains("</html>");
+    }
 
     @Test
     void seedCreatesRealCatalogOnceAndEveryImageExists() throws Exception {
@@ -53,6 +63,38 @@ class DemoDataSeedTests {
                     && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
             assertThat(jpeg || webp).as(product.getCode()).isTrue();
         }
+    }
+
+    @Test
+    void everyHomeBannerImageExists() throws Exception {
+        var images = java.util.regex.Pattern.compile("@\\{(/images/products/[^}]+)}")
+                .matcher(Files.readString(Path.of("src/main/resources/templates/home.html"))).results().map(m -> m.group(1)).toList();
+        assertThat(images).hasSize(3).allSatisfy(i -> assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + i))).as(i).isTrue());
+    }
+
+    @Test
+    void shortcutsKeepThePreferredOrderAndStopAtEight() {
+        assertThat(catalog.shortcuts(catalog.categories())).extracting(c -> c.getName()).containsExactly("CPU", "VGA", "RAM", "SSD");
+        var parent = new iuh.fit.webpc.entity.Category();
+        var many = java.util.stream.IntStream.range(0, 12).mapToObj(i -> {
+            var c = new iuh.fit.webpc.entity.Category();
+            c.setName(i == 11 ? "CPU" : "Loại " + i);
+            c.setParent(parent);
+            return c;
+        }).toList();
+        assertThat(catalog.shortcuts(many)).hasSize(8).first().extracting(c -> c.getName()).isEqualTo("CPU");
+    }
+
+    @Test
+    void homeSectionsFollowThePreferredCategoriesAndOnlyUseRealBrands() {
+        var home = catalog.homeSections();
+        assertThat(home.shelves()).extracting(s -> s.category().getName()).containsExactly("VGA", "CPU", "RAM", "SSD");
+        for (var shelf : home.shelves()) {
+            assertThat(shelf.products()).hasSizeBetween(1, 5);
+            for (String brand : shelf.brands())
+                assertThat(catalog.search(null, shelf.category().getId(), brand, null, null, null, null, null, "newest", 0)).isNotEmpty();
+        }
+        assertThat(home.brands()).containsExactly("AMD", "Samsung", "Corsair");
     }
 
     @Test
