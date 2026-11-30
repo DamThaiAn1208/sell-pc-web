@@ -39,7 +39,15 @@ public final class CategoryAttributeDefaults {
             case "LAPTOP" -> List.of(text("cpu", "CPU"), text("ram", "RAM"), text("storage", "Ổ lưu trữ"), text("gpu", "Card đồ họa"),
                     text("os", "Hệ điều hành"));
             case "BÀN PHÍM" -> List.of(text("connection", "Kết nối"), text("switch", "Loại switch"));
-            case "CHUỘT", "TAI NGHE" -> List.of(text("connection", "Kết nối"));
+            case "CHUỘT" -> List.of(text("connection", "Kết nối"), text("dpi", "Độ phân giải DPI"));
+            case "TAI NGHE" -> List.of(text("connection", "Kết nối"), text("microphone", "Microphone"));
+            case "HDD" -> List.of(text("capacity", "Dung lượng"), text("interface", "Chuẩn giao tiếp"), text("form_factor", "Kích thước"));
+            case "THẺ NHỚ / USB" -> List.of(text("type", "Loại"), text("capacity", "Dung lượng"), text("read_speed", "Tốc độ đọc"));
+            case "TẢN NHIỆT" -> List.of(text("type", "Dạng tản nhiệt"), text("fan_size", "Kích thước quạt (mm)"), text("socket_support", "Socket hỗ trợ"),
+                    text("noise", "Độ ồn (dBA)"));
+            case "QUẠT MÁY TÍNH" -> List.of(text("fan_size", "Kích thước quạt (mm)"), text("speed", "Tốc độ quay (RPM)"), text("airflow", "Lưu lượng gió (CFM)"));
+            case "LÓT CHUỘT" -> List.of(text("size", "Kích thước"), text("material", "Chất liệu"));
+            case "WEBCAM" -> List.of(text("resolution", "Độ phân giải"), text("frame_rate", "Tốc độ khung hình"));
             case "LOA" -> List.of(text("connection", "Kết nối"), text("power", "Công suất"));
             default -> List.of();
         };
