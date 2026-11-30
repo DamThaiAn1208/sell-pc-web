@@ -35,7 +35,7 @@ public class StorefrontController {
             model.addAttribute("page",Page.empty());
         }
         model.addAttribute("q",q);model.addAttribute("categoryId",categoryId);model.addAttribute("brand",brand);model.addAttribute("minPrice",minPrice);model.addAttribute("maxPrice",maxPrice);
-        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());
+        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());model.addAttribute("priceRanges",CatalogService.PRICE_RANGES);
         Category selectedCategory = catalog.category(categoryId);
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("categoryTrail", selectedCategory != null ? catalog.breadcrumbTrail(selectedCategory) : List.of());
@@ -67,11 +67,15 @@ public class StorefrontController {
     @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){
         Product p=catalog.product(id);
         model.addAttribute("product",p);
+        String about=p.getDescription()==null||p.getDescription().isBlank()?p.getName():p.getDescription();
+        model.addAttribute("pageDescription",about.length()>160?about.substring(0,157)+"...":about);
+        model.addAttribute("ogImage",p.getImageUrl());
         model.addAttribute("categoryTrail",catalog.breadcrumbTrail(p.getCategory()));
         model.addAttribute("relatedProducts",catalog.related(p));
         return "products/detail";
     }
-    @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){model.addAttribute("cart",carts.view(auth,session));notice(session,model);return "cart";}
+    @GetMapping("/chinh-sach")public String policy(){return "policy";}
+    @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){var cart=carts.view(auth,session);model.addAttribute("cart",cart);model.addAttribute("suggestions",cart.lines().isEmpty()?catalog.featured():List.of());notice(session,model);return "cart";}
     @PostMapping("/cart/add")public String add(@RequestParam Long productId,@RequestParam(defaultValue="1")int quantity,@RequestParam(defaultValue="false")boolean buyNow,Authentication auth,HttpSession session,RedirectAttributes redirect){
         try{carts.add(auth,session,productId,quantity);if(buyNow)return "redirect:/checkout";redirect.addFlashAttribute("success","Đã thêm sản phẩm vào giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/products/"+productId;
     }

@@ -74,7 +74,7 @@
                                     <tr>
                                         <th>Sản phẩm *</th>
                                         <th>Số lượng nhập *</th>
-                                        <th>Giá nhập 1 cái (₫) *</th>
+                                        <th>Giá nhập 1 cái (đ) *</th>
                                         <th>Thành tiền</th>
                                         <th></th>
                                     </tr>
@@ -103,7 +103,7 @@
                                                 maxlength="22" data-money th:value="${line.unitCost}" required
                                                 aria-label="Đơn giá nhập">
                                         </td>
-                                        <td class="nowrap" data-line-total>0 ₫</td>
+                                        <td class="nowrap" data-line-total>0đ</td>
                                         <td>
                                             <button class="text-button danger" type="button" data-remove-receipt-line
                                                 aria-label="Xóa dòng">Xóa</button>
@@ -125,7 +125,7 @@
                         <div class="row-between wrap">
                             <div>
                                 <p class="muted small" data-receipt-summary></p>
-                                <p>Tổng tiền nhập: <strong class="price" data-receipt-total>0 ₫</strong></p>
+                                <p>Tổng tiền nhập: <strong class="price" data-receipt-total>0đ</strong></p>
                             </div>
                             <div class="row wrap">
                                 <a class="btn btn-secondary" th:href="@{/admin/receipts}">Hủy phiếu</a>
@@ -152,7 +152,7 @@
                             <input class="input" data-field="unitCost" type="text" inputmode="numeric" maxlength="22" data-money required
                                 aria-label="Đơn giá nhập">
                         </td>
-                        <td class="nowrap" data-line-total>0 ₫</td>
+                        <td class="nowrap" data-line-total>0đ</td>
                         <td>
                             <button class="text-button danger" type="button" data-remove-receipt-line>Xóa</button>
                         </td>

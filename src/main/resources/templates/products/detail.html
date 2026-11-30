@@ -65,6 +65,12 @@
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
+                        <ul class="policy-list" aria-label="Chính sách mua hàng">
+                            <li><a th:href="@{/chinh-sach#bao-hanh}"><img th:src="@{/images/policy-shield.svg}" width="20" height="20" alt="">Bảo hành chính hãng</a></li>
+                            <li><a th:href="@{/chinh-sach#doi-tra}"><img th:src="@{/images/policy-return.svg}" width="20" height="20" alt="">Đổi mới 7 ngày nếu lỗi</a></li>
+                            <li><a th:href="@{/chinh-sach#giao-hang}"><img th:src="@{/images/policy-truck.svg}" width="20" height="20" alt="">Miễn phí giao hàng</a></li>
+                            <li><a th:href="@{/chinh-sach#thanh-toan}"><img th:src="@{/images/policy-card.svg}" width="20" height="20" alt="">COD hoặc chuyển khoản</a></li>
+                        </ul>
                         <div class="card">
                             <h3 class="card-title">Cấu hình nổi bật</h3>
                             <dl class="spec-list">
@@ -84,6 +90,17 @@
                     </div>
                 </section>
             </div>
+            <section class="stack" th:if="${!#lists.isEmpty(relatedProducts)}" aria-labelledby="related-title">
+                <div class="section-heading">
+                    <h2 id="related-title">Sản phẩm tương tự</h2>
+                    <a th:href="@{/products(categoryId=${product.category.id})}">Xem tất cả →</a>
+                </div>
+                <div class="product-grid shelf-grid">
+                    <th:block th:each="item : ${relatedProducts}">
+                        <article th:replace="~{fragments/layout :: productCard(${item})}"></article>
+                    </th:block>
+                </div>
+            </section>
             <section class="card">
                 <h3 class="card-title">Mô tả sản phẩm</h3>
                 <p class="muted pre-line" th:text="${product.description}"></p>

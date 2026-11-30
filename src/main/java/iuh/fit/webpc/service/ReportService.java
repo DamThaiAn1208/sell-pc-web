@@ -92,7 +92,7 @@ public class ReportService {
             CellStyle heading = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font font = workbook.createFont(); font.setBold(true); font.setColor(IndexedColors.WHITE.getIndex());
             heading.setFont(font); heading.setFillForegroundColor(IndexedColors.ROYAL_BLUE.getIndex()); heading.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            CellStyle currency = workbook.createCellStyle(); currency.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"₫\""));
+            CellStyle currency = workbook.createCellStyle(); currency.setDataFormat(workbook.createDataFormat().getFormat("#,##0\"đ\""));
             sheet.createRow(0).createCell(0).setCellValue("PCSPACE — Báo cáo doanh thu từ đơn hoàn tất");
             sheet.createRow(1).createCell(0).setCellValue("Từ " + DATE.format(report.from) + " đến " + DATE.format(report.to) + " · " + report.getGroupLabel());
             String[] headings = {"Kỳ / Loại sản phẩm", "Doanh thu (VND)", "Số đơn", "Sản phẩm đã bán"};
@@ -134,12 +134,12 @@ public class ReportService {
             }
             NumberFormat money = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
             for (ReportRow row : report.rows) {
-                for (String value : List.of(row.label, money.format(row.revenue) + " ₫", Long.toString(row.orders), Long.toString(row.units))) {
+                for (String value : List.of(row.label, money.format(row.revenue) + "đ", Long.toString(row.orders), Long.toString(row.units))) {
                     PdfPCell cell = new PdfPCell(new Phrase(value, normal)); cell.setPadding(7); cell.setBorderColor(new Color(223, 229, 239)); table.addCell(cell);
                 }
             }
             doc.add(table);
-            Paragraph totals = new Paragraph("Tổng doanh thu: " + money.format(report.totalRevenue) + " ₫\n" + report.totalOrders + " đơn hoàn tất · " + report.totalUnits + " sản phẩm", normal);
+            Paragraph totals = new Paragraph("Tổng doanh thu: " + money.format(report.totalRevenue) + "đ\n" + report.totalOrders + " đơn hoàn tất · " + report.totalUnits + " sản phẩm", normal);
             totals.setSpacingBefore(18); doc.add(totals);
             if (report.group.equals("category")) {
                 doc.add(new Paragraph("Một đơn có thể gồm nhiều loại sản phẩm. Tổng số đơn là số đơn duy nhất trong kỳ.", normal));

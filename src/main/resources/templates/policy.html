@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('Chính sách mua hàng')}"></head>
+    <body>
+        <header th:replace="~{fragments/layout :: siteHeader}"></header>
+        <main id="main" class="container main stack policy-page">
+            <nav class="breadcrumbs" aria-label="Đường dẫn">
+                <a th:href="@{/}">Trang chủ</a>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-current">Chính sách mua hàng</span>
+            </nav>
+            <h1>Chính sách mua hàng</h1>
+            <section class="card" id="bao-hanh">
+                <h2 class="card-title">Bảo hành</h2>
+                <p>Sản phẩm là hàng chính hãng, bảo hành theo thời hạn của nhà sản xuất ghi trên phiếu bảo hành hoặc tem sản phẩm.</p>
+                <p>Khi cần bảo hành, vui lòng mang sản phẩm kèm hóa đơn đến cửa hàng hoặc gọi hotline <a href="tel:0123456789">0123 456 789</a> để được hướng dẫn.</p>
+            </section>
+            <section class="card" id="doi-tra">
+                <h2 class="card-title">Đổi trả</h2>
+                <p>Đổi sản phẩm mới trong 7 ngày kể từ khi nhận hàng nếu sản phẩm lỗi do nhà sản xuất, còn đầy đủ hộp và phụ kiện.</p>
+                <p>Không áp dụng đổi trả với sản phẩm hư hỏng do va đập, vào nước hoặc tự ý sửa chữa.</p>
+            </section>
+            <section class="card" id="giao-hang">
+                <h2 class="card-title">Giao hàng</h2>
+                <p>Miễn phí giao hàng cho mọi đơn. Đơn hàng được xác nhận rồi mới giao; bạn theo dõi trạng thái trong mục <a th:href="@{/orders}">Đơn hàng của tôi</a>.</p>
+                <p>Bạn có thể tự hủy đơn khi đơn còn ở trạng thái Chờ duyệt.</p>
+            </section>
+            <section class="card" id="thanh-toan">
+                <h2 class="card-title">Thanh toán</h2>
+                <p>Thanh toán khi nhận hàng (COD) hoặc chuyển khoản ngân hàng. Thông tin chuyển khoản hiển thị ở bước đặt hàng.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+    </body>
+</html>

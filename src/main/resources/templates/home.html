@@ -64,9 +64,9 @@
         <h2>Lựa chọn cho góc máy của bạn</h2>
         <a th:href="@{/products}">Xem tất cả →</a>
     </div>
-    <div class="product-grid">
+    <div class="product-grid shelf-grid">
         <th:block th:each="product,iter : ${products}">
-            <article th:if="${iter.index < 4}" th:replace="~{fragments/layout :: productCard(${product})}"></article>
+            <article th:if="${iter.index < 5}" th:replace="~{fragments/layout :: productCard(${product})}"></article>
         </th:block>
     </div>
     <div th:if="${#lists.isEmpty(products)}" class="empty-state">

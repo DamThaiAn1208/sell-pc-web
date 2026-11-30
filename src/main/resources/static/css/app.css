@@ -775,7 +775,7 @@ summary{padding-block:10px}
 /* Footer: brand, support, products and account in four columns. */
 .site-footer{margin-top:auto;padding:48px 0 24px;background:var(--navy);color:var(--dim);font-size:13px;line-height:1.6}
 .site-footer .brand{color:#fff}
-.footer-grid{display:grid;grid-template-columns:1.3fr 1.3fr 1.4fr 1fr;gap:40px;align-items:start}
+.footer-grid{display:grid;grid-template-columns:1.2fr 1.2fr 1.4fr .9fr .9fr;gap:32px;align-items:start}
 .footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .footer-col h4{margin:0 0 6px;line-height:30px;color:#fff;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .footer-col>p{margin-top:8px;max-width:300px}
@@ -811,3 +811,37 @@ summary{padding-block:10px}
 .search-suggest strong{color:var(--blue);white-space:nowrap}
 .search-suggest .search-suggest-all{display:block;text-align:center;border-top:1px solid var(--border);color:var(--blue);font-weight:600;padding:10px 14px;margin:0;font-size:13px}
 p.search-suggest-all{color:var(--muted)}
+/* Product page purchase policies. */
+.policy-list{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.policy-list a{display:flex;align-items:center;gap:10px;min-height:36px;color:var(--ink);font-size:13px;font-weight:500}
+.policy-list a:hover{color:var(--blue)}
+.policy-list img{flex:none}
+@media(max-width:640px){.policy-list{grid-template-columns:1fr}}
+.policy-page{max-width:880px}
+.policy-page .card p+p{margin-top:8px}
+.policy-page .card{scroll-margin-top:150px}
+/* Catalog: quick price ranges and sort tabs. */
+.price-presets{display:flex;flex-wrap:wrap;gap:8px}
+.price-presets button{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer;min-height:36px}
+.price-presets button:hover{border-color:var(--blue);color:var(--blue)}
+.price-presets button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-light);color:var(--blue);font-weight:600}
+.sort-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sort-tabs a{padding:8px 14px;border-radius:8px;color:var(--ink);font-size:13px;font-weight:500;min-height:36px;display:inline-flex;align-items:center}
+.sort-tabs a:hover{color:var(--blue);background:var(--blue-light)}
+.sort-tabs a[aria-current=true]{background:var(--blue);color:#fff}
+@media(max-width:900px){.results-toolbar{flex-direction:column;align-items:flex-start}.sort-tabs{overflow-x:auto;flex-wrap:nowrap;max-width:100%}.sort-tabs a{white-space:nowrap}}
+/* Home first screen: shorter banner and one compact category row, so products show above the fold. */
+.hero{height:320px}
+.hero-slide{padding:28px 88px 52px}
+.slide-copy h2{font-size:30px}
+.category-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.category-tile{flex-direction:column;justify-content:center;gap:10px;padding:16px 8px;font-size:14px;text-align:center}
+.category-tile img{width:32px;height:32px}
+@media(max-width:1024px){.hero-slide{padding:24px 72px 52px}.slide-copy h2{font-size:24px}.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.hero{height:540px}.hero-slide{padding:16px 16px 68px}.slide-copy h2{font-size:22px}}
+@media(max-width:640px){.category-tile{padding:12px 4px;font-size:12px}.category-tile img{width:24px;height:24px}}
+@media(min-width:1025px){
+/* The first group's columns show while nothing is hovered, so its row is highlighted too. */
+.mega-list:not(:hover):not(:focus-within) .mega-group:first-child .mega-group-head{background:var(--blue-light)}
+.mega-list:not(:hover):not(:focus-within) .mega-group:first-child .mega-group-link{color:var(--blue)}
+}

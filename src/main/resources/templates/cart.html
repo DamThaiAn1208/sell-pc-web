@@ -18,6 +18,17 @@
                 <p>Khám phá PC và linh kiện phù hợp cho góc máy của bạn.</p>
                 <a class="btn" th:href="@{/products}">Tiếp tục mua sắm →</a>
             </div>
+            <section class="stack" th:if="${#lists.isEmpty(cart.lines) and !#lists.isEmpty(suggestions)}" aria-labelledby="suggest-title" style="margin-top:32px">
+                <div class="section-heading">
+                    <h2 id="suggest-title">Có thể bạn quan tâm</h2>
+                    <a th:href="@{/products}">Xem tất cả →</a>
+                </div>
+                <div class="product-grid shelf-grid">
+                    <th:block th:each="product : ${suggestions}">
+                        <article th:replace="~{fragments/layout :: productCard(${product})}"></article>
+                    </th:block>
+                </div>
+            </section>
             <div th:unless="${#lists.isEmpty(cart.lines)}" class="content-aside">
                 <section class="stack-sm">
                     <article class="card cart-line" th:each="line : ${cart.lines}">

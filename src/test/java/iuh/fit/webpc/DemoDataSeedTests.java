@@ -100,7 +100,8 @@ class DemoDataSeedTests {
     @Test
     void featuredShowsOneInStockProductPerCategory() {
         List<Product> featured = catalog.featured();
-        assertThat(featured).hasSize(4).allSatisfy(p -> assertThat(p.getStock()).isPositive());
+        assertThat(featured).hasSize(5).allSatisfy(p -> assertThat(p.getStock()).isPositive());
+        // The demo seed stocks four categories, so the fifth pick is the newest-product top-up.
         assertThat(featured.stream().map(p -> p.getCategory().getId()).distinct().count()).isEqualTo(4);
     }
 

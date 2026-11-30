@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly=true)
 public class CatalogService {
-    private static final int FEATURED_LIMIT=4;
+    private static final int FEATURED_LIMIT=5;
     private static final int PAGE_SIZE=24;
     private final ProductRepository products;
     private final CategoryRepository categories;
@@ -109,7 +109,7 @@ public class CatalogService {
     public record PriceRange(String label, Long min, Long max) {}
     public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {}
     public record MenuGroup(Category root, List<MenuColumn> columns) {}
-    private static final List<PriceRange> PRICE_RANGES = List.of(
+    public static final List<PriceRange> PRICE_RANGES = List.of(
             new PriceRange("Dưới 3 triệu", null, 2_999_999L), new PriceRange("Từ 3 đến 6 triệu", 3_000_000L, 5_999_999L),
             new PriceRange("Từ 6 đến 10 triệu", 6_000_000L, 9_999_999L), new PriceRange("Từ 10 triệu", 10_000_000L, null));
 
@@ -161,12 +161,12 @@ public class CatalogService {
                     cb.isTrue(root.get("active")),
                     root.get("category").get("id").in(visibleCatIds)
             ));
-            List<ScoredProduct> similar = vs.findSimilarProducts(product, activeCandidates, 3);
+            List<ScoredProduct> similar = vs.findSimilarProducts(product, activeCandidates, 5);
             if (!similar.isEmpty()) {
                 return similar.stream().map(ScoredProduct::product).toList();
             }
         }
-        return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(3).toList();
+        return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(5).toList();
     }
 
     public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){

@@ -5,6 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#101d3a">
         <title th:text="${pageTitle + ' | PCSPACE'}">PCSPACE</title>
+        <meta name="description" th:content="${pageDescription ?: 'PCSPACE bán PC và linh kiện máy tính chính hãng: CPU, VGA, mainboard, RAM, SSD, màn hình, laptop và gaming gear.'}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="PCSPACE">
+        <meta property="og:title" th:content="${pageTitle}">
+        <meta property="og:description" th:content="${pageDescription ?: 'PC và linh kiện máy tính chính hãng tại PCSPACE.'}">
+        <meta property="og:image" th:if="${ogImage != null}" th:content="${#strings.startsWith(ogImage, 'http') ? ogImage : baseUrl + ogImage}">
         <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
         <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
@@ -105,6 +111,13 @@
                         <a th:each="c : ${shortcuts}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
                     </div>
                     <a th:href="@{/products}">Tất cả sản phẩm →</a>
+                </nav>
+                <nav class="footer-col" aria-label="Chính sách">
+                    <h4>Chính sách</h4>
+                    <a th:href="@{/chinh-sach#bao-hanh}">Bảo hành</a>
+                    <a th:href="@{/chinh-sach#doi-tra}">Đổi trả</a>
+                    <a th:href="@{/chinh-sach#giao-hang}">Giao hàng</a>
+                    <a th:href="@{/chinh-sach#thanh-toan}">Thanh toán</a>
                 </nav>
                 <nav class="footer-col" aria-label="Tài khoản">
                     <h4>Tài khoản</h4>
