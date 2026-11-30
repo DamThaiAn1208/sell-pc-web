@@ -80,7 +80,20 @@ public class AdminService {
     }
 
     public List<Product> allProducts() { return products.findAll(Sort.by("name")); }
-    public List<Category> allCategories() { return categories.findAll(Sort.by("sortOrder", "name")); }
+    /** Parents come before their children; siblings keep sort order, then name. */
+    public List<Category> allCategories() {
+        List<Category> all = categories.findAll(Sort.by("sortOrder", "name"));
+        Set<Category> tree = new LinkedHashSet<>();
+        all.stream().filter(c -> c.getParent() == null).forEach(c -> addSubtree(c, all, tree));
+        tree.addAll(all); // anything unreachable from a root stays listed
+        return List.copyOf(tree);
+    }
+
+    private static void addSubtree(Category parent, List<Category> all, Set<Category> tree) {
+        if (!tree.add(parent)) return;
+        all.stream().filter(c -> c.getParent() != null && Objects.equals(c.getParent().getId(), parent.getId()))
+                .forEach(c -> addSubtree(c, all, tree));
+    }
     public List<Supplier> allSuppliers() { return suppliers.findAll(Sort.by("name")); }
 
     public Product product(Long id) {

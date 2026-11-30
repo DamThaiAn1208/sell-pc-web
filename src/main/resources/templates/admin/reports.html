@@ -33,14 +33,6 @@
                             </div>
                             <button class="btn" type="submit">Thống kê</button>
                         </form>
-                        <nav class="tabs">
-                            <a th:href="@{/admin/reports(group='day',from=${report.from},to=${report.to})}"
-                                th:classappend="${report.group == 'day' ? 'active' : ''}">Theo ngày</a>
-                            <a th:href="@{/admin/reports(group='month',from=${report.from},to=${report.to})}"
-                                th:classappend="${report.group == 'month' ? 'active' : ''}">Theo tháng</a>
-                            <a th:href="@{/admin/reports(group='category',from=${report.from},to=${report.to})}"
-                                th:classappend="${report.group == 'category' ? 'active' : ''}">Theo loại sản phẩm</a>
-                        </nav>
                     </section>
                 </div>
                 <section class="metric-grid">
@@ -72,12 +64,12 @@
                 <section class="card" th:if="${!#lists.isEmpty(report.rows)}">
                     <h3 th:text="${'Doanh thu ' + report.groupLabel.toLowerCase()}"></h3>
                     <p class="small muted" style="margin-top:8px">Đơn vị: đồng · Ngày hoàn tất</p>
-                    <div class="chart" aria-label="Biểu đồ doanh thu">
+                    <div class="chart" th:classappend="${report.group == 'day' ? 'chart-dense' : ''}" aria-label="Biểu đồ doanh thu">
                         <div class="chart-column" th:each="row : ${report.rows}">
-                            <span class="chart-value" th:text="${@money.format(row.revenue)}"></span>
+                            <span class="chart-value" th:text="${report.group != 'day' or row.revenue.signum() > 0 ? @money.format(row.revenue) : ''}"></span>
                             <div class="chart-bar"
                                 th:style="${'height:' + (report.maxRevenue.signum() > 0 ? row.revenue.doubleValue() / report.maxRevenue.doubleValue() * 165 : 4) + 'px'}"></div>
-                            <span class="chart-label" th:text="${row.label}"></span>
+                            <span class="chart-label" th:text="${report.group == 'day' ? #strings.substring(row.label, 0, 5) : row.label}"></span>
                         </div>
                     </div>
                 </section>
@@ -92,13 +84,13 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="row : ${report.rows}">
+                            <tr th:each="row : ${report.rows}" th:if="${row.orders > 0}">
                                 <td th:text="${row.label}"></td>
                                 <td th:text="${row.orders}"></td>
                                 <td th:text="${row.units}"></td>
                                 <td class="text-right nowrap" th:text="${@money.format(row.revenue)}"></td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(report.rows)}">
+                            <tr th:if="${report.totalOrders == 0}">
                                 <td colspan="4" class="table-empty">
                                     Không có dữ liệu doanh thu trong khoảng thời gian đã chọn.
                                 </td>

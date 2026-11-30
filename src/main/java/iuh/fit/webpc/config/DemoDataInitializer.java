@@ -94,7 +94,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     private record Catalog(Product r5, Product r7x3d, Product r9700, Product gpu, Product evo, Product pro, Product ram) {}
 
     private static final String PRICE_NOTE = " Giá bán là giá tham khảo dùng cho bản demo, chưa được đối chiếu với giá thị trường hiện tại.";
-    private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất; xem docs/CATALOG_SOURCES.md.";
+    private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất.";
 
     /** Finds or creates the categories and products, so it is safe on both empty and populated databases. */
     private Catalog realCatalog() {

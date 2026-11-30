@@ -67,28 +67,28 @@
             <div class="footer-highlights">
                 <div class="container footer-highlights-grid">
                     <div class="highlight-item">
-                        <span class="highlight-icon">🚚</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-truck.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Giao hàng toàn quốc</strong>
                             <small>Nhanh chóng, đóng gói cẩn thận</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">🛡️</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-shield.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>100% Chính hãng</strong>
                             <small>Bảo hành chính hãng uy tín</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">🔄</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-refresh.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Đổi trả dễ dàng</strong>
                             <small>Hỗ trợ đổi mới trong 7 ngày</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">💬</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-chat.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Hỗ trợ kỹ thuật 24/7</strong>
                             <small>Tư vấn cấu hình chuyên nghiệp</small>
@@ -105,19 +105,19 @@
                     </p>
                     <div class="company-contact">
                         <p class="contact-line">
-                            <span class="contact-icon">📍</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-pin.svg}" width="16" height="16" alt=""></span>
                             <span>12 Nguyễn Văn Bảo, P.4, Q. Gò Vấp, TP.HCM
                                 <br>
                                 <small class="muted-light">Trường ĐH Công nghiệp TP.HCM (IUH)</small></span>
                         </p>
                         <p class="contact-line">
-                            <span class="contact-icon">📞</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-phone.svg}" width="16" height="16" alt=""></span>
                             <span>Hotline:
                                 <a href="tel:0123456789" class="hotline-link">0123 456 789</a>
                                 <small class="muted-light">(8:00 - 21:30)</small></span>
                         </p>
                         <p class="contact-line">
-                            <span class="contact-icon">✉️</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-mail.svg}" width="16" height="16" alt=""></span>
                             <span>Email:
                                 <a href="mailto:support@pcspace.vn">support@pcspace.vn</a></span>
                         </p>
@@ -131,14 +131,14 @@
                         th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
                 </nav>
                 <!-- Cột 3: Chính sách & Dịch vụ -->
-                <nav class="footer-col" aria-label="Chính sách & Hỗ trợ">
+                <div class="footer-col">
                     <h4>Chính sách &amp; Dịch vụ</h4>
-                    <a th:href="@{/products}">Hướng dẫn mua hàng</a>
-                    <a th:href="@{/products}">Chính sách bảo hành</a>
-                    <a th:href="@{/products}">Chính sách đổi trả 7 ngày</a>
-                    <a th:href="@{/products}">Chính sách vận chuyển</a>
-                    <a th:href="@{/products}">Bảo mật thông tin khách hàng</a>
-                </nav>
+                    <span>Hướng dẫn mua hàng</span>
+                    <span>Chính sách bảo hành</span>
+                    <span>Chính sách đổi trả 7 ngày</span>
+                    <span>Chính sách vận chuyển</span>
+                    <span>Bảo mật thông tin khách hàng</span>
+                </div>
                 <!-- Cột 4: Tài khoản & Khách hàng -->
                 <nav class="footer-col" aria-label="Tài khoản khách hàng">
                     <h4>Khách hàng</h4>
@@ -181,7 +181,7 @@
             </div>
             <div th:if="${semanticScores != null and semanticScores.containsKey(product.id)}" class="semantic-match-row">
                 <span class="badge semantic-badge"
-                    th:text="${'Khớp ngữ nghĩa: ' + semanticScores.get(product.id) + '%'}"></span>
+                    th:text="${'Độ phù hợp: ' + semanticScores.get(product.id) + '%'}"></span>
             </div>
             <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
             <p class="spec-summary" th:text="${product.configSummary}"></p>

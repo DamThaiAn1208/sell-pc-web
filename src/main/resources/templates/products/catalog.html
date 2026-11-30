@@ -6,7 +6,7 @@
         <main id="main" class="container main">
             <!-- Cây thư mục Breadcrumbs chuẩn CellphoneS khi lọc theo danh mục hoặc hãng -->
             <nav class="breadcrumbs" aria-label="Đường dẫn">
-                <a th:href="@{/}" class="breadcrumb-home"><span class="breadcrumb-home-icon">🏠</span><span>Trang chủ</span></a>
+                <a th:href="@{/}" class="breadcrumb-home"><span>Trang chủ</span></a>
                 <span class="breadcrumb-sep">/</span>
                 <a th:if="${categoryId != null or (brand != null and !brand.isBlank())}" th:href="@{/products}">Sản phẩm</a>
                 <span th:if="${categoryId == null and (brand == null or brand.isBlank())}" class="breadcrumb-current">Tất cả sản phẩm</span>
@@ -34,11 +34,10 @@
                     PC &amp; linh kiện máy tính
                 </h1>
                 <p>
-                    Chọn cấu hình phù hợp với cách bạn học, làm việc và giải trí — hỗ trợ
-                    <strong>Tìm kiếm theo ngữ nghĩa (Vector Search)</strong>.
+                    Chọn cấu hình phù hợp với cách bạn học, làm việc và giải trí. Bạn có thể tìm bằng cách mô tả nhu cầu.
                 </p>
                 <div class="semantic-suggestions">
-                    <span class="muted small">Gợi ý ngữ nghĩa:</span>
+                    <span class="muted small">Gợi ý tìm kiếm:</span>
                     <a class="semantic-chip" th:href="@{/products(q='máy chơi game mượt')}">máy chơi game mượt</a>
                     <a class="semantic-chip" th:href="@{/products(q='ổ cứng tốc độ cao làm đồ họa')}">ổ cứng tốc độ cao làm đồ họa</a>
                     <a class="semantic-chip" th:href="@{/products(q='card màn hình dựng phim 3D')}">card màn hình dựng phim 3D</a>
@@ -52,11 +51,7 @@
                     <details class="filter-disclosure" open>
                         <summary>Bộ lọc</summary>
                         <div class="filter-panel">
-                            <div class="field filter-search">
-                                <label for="filter-q">Từ khóa / Ngữ nghĩa</label>
-                                <input id="filter-q" type="search" name="q" th:value="${q}"
-                                    placeholder="VD: chơi game mượt, ổ cứng đồ họa...">
-                            </div>
+                            <input type="hidden" name="q" th:value="${q}">
                             <div class="stack-sm filter-types">
                                 <p class="label">Loại sản phẩm</p>
                                 <label class="filter-category">
@@ -111,9 +106,8 @@
                 <section class="catalog-results">
                     <div th:if="${semanticActive}" class="semantic-banner">
                         <div>
-                            <strong>Tìm kiếm ngữ nghĩa Vector DB:</strong>
+                            <strong>Kết quả tìm kiếm cho</strong>
                             <span th:text="${'“' + q + '”'}"></span>
-                            <small class="muted" th:text="${'(' + vectorModel + ' · Cosine Similarity)'}"></small>
                         </div>
                         <a class="small" th:href="@{/products}">Xóa tìm kiếm ×</a>
                     </div>
@@ -122,7 +116,7 @@
                         <label><span class="sr-only">Sắp xếp sản phẩm</span><select name="sort" form="catalog-filter" onchange="this.form.submit()">
                                 <option th:if="${q != null and !#strings.isEmpty(q)}" value="semantic"
                                     th:selected="${sort == 'semantic'}">
-                                    Độ phù hợp ngữ nghĩa (Vector AI)
+                                    Phù hợp nhất
                                 </option>
                                 <option value="newest" th:selected="${sort == 'newest'}">Sản phẩm mới nhất</option>
                                 <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Giá tăng dần ↑</option>

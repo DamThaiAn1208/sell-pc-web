@@ -29,7 +29,8 @@
 <nav class="category-grid" aria-label="Danh mục nổi bật">
     <a th:each="c : ${categories}" th:if="${c.parent != null}" class="category-tile"
         th:href="@{/products(categoryId=${c.id})}">
-        <img th:src="@{/images/icon-category-cpu.svg}" width="28" height="28" alt="">
+        <img th:with="icon=${c.name == 'CPU' or c.name == 'VGA' or c.name == 'RAM' or c.name == 'SSD' ? 'category-' + #strings.toLowerCase(c.name) : 'grid'}"
+            th:src="@{|/images/icon-${icon}.svg|}" width="28" height="28" alt="">
         <span th:text="${c.name}">Danh mục</span></a>
 </nav>
 <section class="stack">
