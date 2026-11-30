@@ -6,7 +6,7 @@
         <main id="main" class="container main stack">
             <div>
                 <nav class="breadcrumbs" aria-label="Đường dẫn">
-                    <a th:href="@{/}" class="breadcrumb-home"><span class="breadcrumb-home-icon">🏠</span><span>Trang chủ</span></a>
+                    <a th:href="@{/}" class="breadcrumb-home"><span>Trang chủ</span></a>
                     <th:block th:each="cat : ${categoryTrail}">
                         <span class="breadcrumb-sep">/</span>
                         <a th:href="@{/products(categoryId=${cat.id})}" th:text="${cat.name}"></a>

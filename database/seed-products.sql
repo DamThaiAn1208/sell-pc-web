@@ -105,18 +105,18 @@ INSERT INTO s_product VALUES
 ('PV-PC-05', 'PC Gaming PV Cupid TM033 (Ryzen 5 7500F / RTX 3050)', 'PC Gaming', 'Phong Vũ', 'PC Gaming · AMD Ryzen 5 7500F · 1 x 16GB · GeForce RTX 3050 · 1TB SSD', 'PC Gaming PV Cupid TM033 (Ryzen 5 7500F / RTX 3050). Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 27990000, 23792000, 5),
 ('PV-PC-06', 'PC Gaming PV Hera TH022 (Core Ultra 7 270K Plus / RTX 3060)', 'PC Gaming', 'Phong Vũ', 'PC Gaming · Intel Core Ultra 7 270K Plus · 2 x 16GB · GeForce RTX 3060 · 1TB SSD', 'PC Gaming PV Hera TH022 (Core Ultra 7 270K Plus / RTX 3060). Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 49990000, 42492000, 13),
 ('PV-PC-07', 'PC Gaming PV Hera TH021 (Core Ultra 7 270K Plus / RTX 5060 Ti)', 'PC Gaming', 'Phong Vũ', 'PC Gaming · Intel Core Ultra 7 270K Plus · 2 x 16GB · GeForce RTX 5060 Ti 16GB · 1TB SSD', 'PC Gaming PV Hera TH021 (Core Ultra 7 270K Plus / RTX 5060 Ti). Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 65990000, 56092000, 12),
-('PV-CASE-01', 'Case máy tính Asus A31 ATX 4FA Plus Đen', 'Vỏ case', 'ASUS', 'Vỏ case · Đen', 'Case máy tính Asus A31 ATX 4FA Plus Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1890000, 1606000, 20),
-('PV-CASE-02', 'Case máy tính Cooler Master COSMOS Alpha Bạc', 'Vỏ case', 'Cooler Master', 'Vỏ case · Bạc', 'Case máy tính Cooler Master COSMOS Alpha Bạc. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 8390000, 7132000, 18),
-('PV-CASE-03', 'Case máy tính MSI MAG FORGE 320R AIRFLOW Đen', 'Vỏ case', 'MSI', 'Vỏ case · Đen', 'Case máy tính MSI MAG FORGE 320R AIRFLOW Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1190000, 1012000, 25),
-('PV-CASE-04', 'Case máy tính Corsair 3500X Tempered Glass Mid-Tower Đen', 'Vỏ case', 'Corsair', 'Vỏ case · Đen', 'Case máy tính Corsair 3500X Tempered Glass Mid-Tower Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1990000, 1692000, 25),
-('PV-CASE-05', 'Case máy tính Xigmatek XA-22 Đen', 'Vỏ case', 'Xigmatek', 'Vỏ case · Đen', 'Case máy tính Xigmatek XA-22 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 399000, 339000, 19),
-('PV-CASE-06', 'Case máy tính Cooler Master MasterFrame 600 Đen', 'Vỏ case', 'Cooler Master', 'Vỏ case · Đen', 'Case máy tính Cooler Master MasterFrame 600 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 5490000, 4666000, 18),
-('PV-CASE-07', 'Case máy tính Jonsbo D400 Đen', 'Vỏ case', 'Jonsbo', 'Vỏ case · Đen', 'Case máy tính Jonsbo D400 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1590000, 1352000, 19),
-('PV-CASE-08', 'Case máy tính Jonsbo D400 Trắng', 'Vỏ case', 'Jonsbo', 'Vỏ case · Trắng', 'Case máy tính Jonsbo D400 Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1590000, 1352000, 20),
-('PV-CASE-09', 'Case máy tính MSI MAG PANO 130R PZ Đen', 'Vỏ case', 'MSI', 'Vỏ case · Đen', 'Case máy tính MSI MAG PANO 130R PZ Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1790000, 1522000, 25),
-('PV-CASE-10', 'Case máy tính Jonsbo TK-3 Trắng', 'Vỏ case', 'Jonsbo', 'Vỏ case · Trắng', 'Case máy tính Jonsbo TK-3 Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1890000, 1606000, 16),
-('PV-CASE-11', 'Case máy tính MSI MAG PANO 130R PZ Trắng', 'Vỏ case', 'MSI', 'Vỏ case · Trắng', 'Case máy tính MSI MAG PANO 130R PZ Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1990000, 1692000, 20),
-('PV-CASE-12', 'Case máy tính NZXT H7 Flow V2 Đen', 'Vỏ case', 'NZXT', 'Vỏ case · Đen', 'Case máy tính NZXT H7 Flow V2 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 2990000, 2542000, 17),
+('PV-CASE-01', 'Case máy tính Asus A31 ATX 4FA Plus Đen', 'Case', 'ASUS', 'Vỏ case · Đen', 'Case máy tính Asus A31 ATX 4FA Plus Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1890000, 1606000, 20),
+('PV-CASE-02', 'Case máy tính Cooler Master COSMOS Alpha Bạc', 'Case', 'Cooler Master', 'Vỏ case · Bạc', 'Case máy tính Cooler Master COSMOS Alpha Bạc. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 8390000, 7132000, 18),
+('PV-CASE-03', 'Case máy tính MSI MAG FORGE 320R AIRFLOW Đen', 'Case', 'MSI', 'Vỏ case · Đen', 'Case máy tính MSI MAG FORGE 320R AIRFLOW Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1190000, 1012000, 25),
+('PV-CASE-04', 'Case máy tính Corsair 3500X Tempered Glass Mid-Tower Đen', 'Case', 'Corsair', 'Vỏ case · Đen', 'Case máy tính Corsair 3500X Tempered Glass Mid-Tower Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1990000, 1692000, 25),
+('PV-CASE-05', 'Case máy tính Xigmatek XA-22 Đen', 'Case', 'Xigmatek', 'Vỏ case · Đen', 'Case máy tính Xigmatek XA-22 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 399000, 339000, 19),
+('PV-CASE-06', 'Case máy tính Cooler Master MasterFrame 600 Đen', 'Case', 'Cooler Master', 'Vỏ case · Đen', 'Case máy tính Cooler Master MasterFrame 600 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 5490000, 4666000, 18),
+('PV-CASE-07', 'Case máy tính Jonsbo D400 Đen', 'Case', 'Jonsbo', 'Vỏ case · Đen', 'Case máy tính Jonsbo D400 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1590000, 1352000, 19),
+('PV-CASE-08', 'Case máy tính Jonsbo D400 Trắng', 'Case', 'Jonsbo', 'Vỏ case · Trắng', 'Case máy tính Jonsbo D400 Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1590000, 1352000, 20),
+('PV-CASE-09', 'Case máy tính MSI MAG PANO 130R PZ Đen', 'Case', 'MSI', 'Vỏ case · Đen', 'Case máy tính MSI MAG PANO 130R PZ Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1790000, 1522000, 25),
+('PV-CASE-10', 'Case máy tính Jonsbo TK-3 Trắng', 'Case', 'Jonsbo', 'Vỏ case · Trắng', 'Case máy tính Jonsbo TK-3 Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1890000, 1606000, 16),
+('PV-CASE-11', 'Case máy tính MSI MAG PANO 130R PZ Trắng', 'Case', 'MSI', 'Vỏ case · Trắng', 'Case máy tính MSI MAG PANO 130R PZ Trắng. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 1990000, 1692000, 20),
+('PV-CASE-12', 'Case máy tính NZXT H7 Flow V2 Đen', 'Case', 'NZXT', 'Vỏ case · Đen', 'Case máy tính NZXT H7 Flow V2 Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 2990000, 2542000, 17),
 ('PV-HEAD-01', 'Tai nghe chụp tai không dây Bluetooth Havit H2590BT PRO Đen', 'Tai nghe', 'Havit', 'Tai nghe · Không dây', 'Tai nghe chụp tai không dây Bluetooth Havit H2590BT PRO Đen. Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 249000, 212000, 7),
 ('PV-HEAD-02', 'Tai nghe gaming Asus TUF Gaming H3 ĐEN XÁM (90YH028G-B1UA00)', 'Tai nghe', 'Asus', 'Tai nghe', 'Tai nghe gaming Asus TUF Gaming H3 ĐEN XÁM (90YH028G-B1UA00). Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 849000, 722000, 20),
 ('PV-HEAD-03', 'Tai nghe ASUS TUF Gaming H1 Gen II (90YH044B-BHUA00)', 'Tai nghe', 'Asus', 'Tai nghe', 'Tai nghe ASUS TUF Gaming H1 Gen II (90YH044B-BHUA00). Tên, giá và thông số tham khảo từ phongvu.vn ngày 30/11/2026; tồn kho và giá nhập là số liệu minh họa.', 990000, 842000, 22),
@@ -694,8 +694,8 @@ INSERT INTO s_def VALUES
 ('Tai nghe', 'connection', 'Kết nối', 'TEXT', 1),
 ('Loa', 'connection', 'Kết nối', 'TEXT', 1),
 ('Loa', 'power', 'Công suất', 'TEXT', 2),
-('Vỏ case', 'form_factor', 'Hỗ trợ mainboard', 'TEXT', 1),
-('Vỏ case', 'color', 'Màu sắc', 'TEXT', 2),
+('Case', 'form_factor', 'Hỗ trợ mainboard', 'TEXT', 1),
+('Case', 'color', 'Màu sắc', 'TEXT', 2),
 ('Mainboard', 'socket', 'Socket', 'TEXT', 1),
 ('Mainboard', 'form_factor', 'Kích thước', 'TEXT', 2),
 ('Mainboard', 'ram_slots', 'Số khe RAM', 'NUMBER', 3),
@@ -712,6 +712,10 @@ INSERT INTO s_def VALUES
 START TRANSACTION;
 
 INSERT INTO categories (name, parent_id, sort_order, active)
+SELECT 'Main, CPU, VGA', NULL, 1, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Main, CPU, VGA');
+INSERT INTO categories (name, parent_id, sort_order, active)
+SELECT 'Case, Nguồn, Tản nhiệt', NULL, 2, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Case, Nguồn, Tản nhiệt');
+INSERT INTO categories (name, parent_id, sort_order, active)
 SELECT 'Laptop', NULL, 4, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Laptop');
 INSERT INTO categories (name, parent_id, sort_order, active)
 SELECT 'Gaming Gear', NULL, 6, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Gaming Gear');
@@ -724,13 +728,13 @@ SELECT 'Tai nghe', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 
 INSERT INTO categories (name, parent_id, sort_order, active)
 SELECT 'Loa', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Gaming Gear') x), 4, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Loa');
 INSERT INTO categories (name, parent_id, sort_order, active)
-SELECT 'Mainboard', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Linh kiện máy tính') x), 5, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Mainboard');
+SELECT 'Mainboard', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Main, CPU, VGA') x), 5, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Mainboard');
 INSERT INTO categories (name, parent_id, sort_order, active)
-SELECT 'Nguồn máy tính', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Linh kiện máy tính') x), 6, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Nguồn máy tính');
+SELECT 'Nguồn máy tính', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Case, Nguồn, Tản nhiệt') x), 6, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Nguồn máy tính');
 INSERT INTO categories (name, parent_id, sort_order, active)
 SELECT 'Màn hình', NULL, 5, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Màn hình');
 INSERT INTO categories (name, parent_id, sort_order, active)
-SELECT 'Vỏ case', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Linh kiện máy tính') x), 7, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Vỏ case');
+SELECT 'Case', (SELECT MIN(id) FROM (SELECT id FROM categories WHERE name = 'Case, Nguồn, Tản nhiệt') x), 7, b'1' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Case');
 
 INSERT INTO category_attributes (category_id, code, label, data_type, sort_order)
 SELECT c.id, d.attr, d.label, d.data_type, d.sort_order

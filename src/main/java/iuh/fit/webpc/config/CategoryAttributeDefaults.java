@@ -35,7 +35,7 @@ public final class CategoryAttributeDefaults {
             case "NGUỒN MÁY TÍNH" -> List.of(text("wattage", "Công suất"), text("efficiency", "Chứng nhận hiệu suất"), text("modular", "Kiểu dây"));
             case "MÀN HÌNH" -> List.of(text("size", "Kích thước"), text("resolution", "Độ phân giải"), text("panel", "Tấm nền"),
                     text("refresh_rate", "Tần số quét"), text("response_time", "Thời gian phản hồi"));
-            case "VỎ CASE" -> List.of(text("form_factor", "Hỗ trợ mainboard"), text("color", "Màu sắc"));
+            case "CASE", "VỎ CASE" -> List.of(text("form_factor", "Hỗ trợ mainboard"), text("color", "Màu sắc"));
             case "LAPTOP" -> List.of(text("cpu", "CPU"), text("ram", "RAM"), text("storage", "Ổ lưu trữ"), text("gpu", "Card đồ họa"),
                     text("os", "Hệ điều hành"));
             case "BÀN PHÍM" -> List.of(text("connection", "Kết nối"), text("switch", "Loại switch"));

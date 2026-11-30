@@ -34,6 +34,7 @@ public class ReportService {
     private final CustomerOrderRepository orders;
     private final String configuredFont;
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public ReportService(CustomerOrderRepository orders, @Value("${app.pdf-font:}") String configuredFont) {
         this.orders = orders; this.configuredFont = configuredFont;
@@ -56,7 +57,7 @@ public class ReportService {
         // Include zero periods so the chart accurately reflects days without revenue.
         if (actualGroup.equals("day")) {
             for (LocalDate date = actualFrom; !date.isAfter(actualTo); date = date.plusDays(1))
-                buckets.put(date.toString(), new Accumulator(date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+                buckets.put(date.toString(), new Accumulator(date.format(DATE)));
         } else if (actualGroup.equals("month")) {
             for (LocalDate date = actualFrom.withDayOfMonth(1); !date.isAfter(actualTo); date = date.plusMonths(1))
                 buckets.put(date.toString().substring(0, 7), new Accumulator(date.format(DateTimeFormatter.ofPattern("MM/yyyy"))));
@@ -91,9 +92,9 @@ public class ReportService {
             CellStyle heading = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font font = workbook.createFont(); font.setBold(true); font.setColor(IndexedColors.WHITE.getIndex());
             heading.setFont(font); heading.setFillForegroundColor(IndexedColors.ROYAL_BLUE.getIndex()); heading.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            CellStyle currency = workbook.createCellStyle(); currency.setDataFormat(workbook.createDataFormat().getFormat("#,##0.00 \"đ\""));
+            CellStyle currency = workbook.createCellStyle(); currency.setDataFormat(workbook.createDataFormat().getFormat("#,##0 \"₫\""));
             sheet.createRow(0).createCell(0).setCellValue("PCSPACE — Báo cáo doanh thu từ đơn hoàn tất");
-            sheet.createRow(1).createCell(0).setCellValue("Từ " + report.from + " đến " + report.to + " · " + report.getGroupLabel());
+            sheet.createRow(1).createCell(0).setCellValue("Từ " + DATE.format(report.from) + " đến " + DATE.format(report.to) + " · " + report.getGroupLabel());
             String[] headings = {"Kỳ / Loại sản phẩm", "Doanh thu (VND)", "Số đơn", "Sản phẩm đã bán"};
             Row header = sheet.createRow(3);
             for (int i = 0; i < headings.length; i++) { Cell c = header.createCell(i); c.setCellValue(headings[i]); c.setCellStyle(heading); }
@@ -125,7 +126,7 @@ public class ReportService {
             Document doc = new Document(PageSize.A4, 36, 36, 40, 40);
             PdfWriter.getInstance(doc, out); doc.open();
             doc.add(new Paragraph("PCSPACE · BÁO CÁO DOANH THU", titleFont));
-            Paragraph subtitle = new Paragraph("Từ " + report.from + " đến " + report.to + " · " + report.getGroupLabel() + "\nChỉ tính các đơn đã hoàn tất.", normal);
+            Paragraph subtitle = new Paragraph("Từ " + DATE.format(report.from) + " đến " + DATE.format(report.to) + " · " + report.getGroupLabel() + "\nChỉ tính các đơn đã hoàn tất.", normal);
             subtitle.setSpacingAfter(18); doc.add(subtitle);
             PdfPTable table = new PdfPTable(new float[]{4, 3, 1.5f, 2}); table.setWidthPercentage(100); table.setHeaderRows(1);
             for (String label : List.of("Kỳ / Loại sản phẩm", "Doanh thu (VND)", "Số đơn", "SL bán")) {
@@ -133,12 +134,12 @@ public class ReportService {
             }
             NumberFormat money = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));
             for (ReportRow row : report.rows) {
-                for (String value : List.of(row.label, money.format(row.revenue) + " đ", Long.toString(row.orders), Long.toString(row.units))) {
+                for (String value : List.of(row.label, money.format(row.revenue) + " ₫", Long.toString(row.orders), Long.toString(row.units))) {
                     PdfPCell cell = new PdfPCell(new Phrase(value, normal)); cell.setPadding(7); cell.setBorderColor(new Color(223, 229, 239)); table.addCell(cell);
                 }
             }
             doc.add(table);
-            Paragraph totals = new Paragraph("Tổng doanh thu: " + money.format(report.totalRevenue) + " đ\n" + report.totalOrders + " đơn hoàn tất · " + report.totalUnits + " sản phẩm", normal);
+            Paragraph totals = new Paragraph("Tổng doanh thu: " + money.format(report.totalRevenue) + " ₫\n" + report.totalOrders + " đơn hoàn tất · " + report.totalUnits + " sản phẩm", normal);
             totals.setSpacingBefore(18); doc.add(totals);
             if (report.group.equals("category")) {
                 doc.add(new Paragraph("Một đơn có thể gồm nhiều loại sản phẩm. Tổng số đơn là số đơn duy nhất trong kỳ.", normal));

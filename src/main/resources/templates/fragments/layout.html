@@ -7,6 +7,7 @@
         <title th:text="${pageTitle + ' | PCSPACE'}">PCSPACE</title>
         <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
         <script defer th:src="@{/js/toastify.js}"></script>
         <script defer th:src="@{/js/app.js}"></script>
     </head>
@@ -17,23 +18,22 @@
                 <img th:src="@{/images/icon-brand.svg}" width="20" height="20" alt=""></span>
             <span>PCSPACE</span></a>
         <header th:fragment="siteHeader" class="site-header" id="top">
-            <div class="utility-bar">
-                <div class="container">
-                    <span>CÔNG NGHỆ CHO MỌI KHỞI ĐẦU</span>
-                    <span class="utility-spacer" aria-hidden="true"></span>
-                    <span>PC &amp; linh kiện máy tính</span>
-                </div>
-            </div>
-            <div class="container header-main">
-                <a th:replace="~{fragments/layout :: brand}"></a>
-                <form class="header-search" th:action="@{/products}" method="get" role="search">
-                    <button type="submit" aria-label="Tìm kiếm"><img th:src="@{/images/icon-search.svg}" width="22" height="22" alt=""></button>
-                    <input type="search" name="q" th:value="${param.q}" placeholder="Tìm sản phẩm"
-                        aria-label="Tìm PC hoặc linh kiện">
-                </form>
-                <!-- THÊM THẺ DIV BAO BỌC Ở ĐÂY VÀ DÙNG MARGIN-LEFT: AUTO -->
-                <div style="margin-left: auto; display: flex; align-items: center; gap: 20px;">
-                    <a th:if="${currentUser == null}" class="header-action" th:href="@{/login}">
+            <div class="header-bar">
+                <div class="container header-main">
+                    <a th:replace="~{fragments/layout :: brand}"></a>
+                    <form class="header-search" th:action="@{/products}" method="get" role="search">
+                        <input type="search" name="q" th:value="${param.q}" placeholder="Bạn cần tìm gì?"
+                            aria-label="Tìm PC hoặc linh kiện">
+                        <button type="submit" aria-label="Tìm kiếm"><img th:src="@{/images/icon-search.svg}" width="22" height="22" alt=""></button>
+                    </form>
+                    <div class="header-actions">
+                        <a class="header-action header-extra" href="tel:0123456789" aria-label="Hotline 0123 456 789">
+                            <img th:src="@{/images/foot-phone.svg}" width="22" height="22" alt="">
+                            <span>Hotline<br>0123 456 789</span></a>
+                        <a class="header-action header-extra" th:href="@{/orders}" aria-label="Tra cứu đơn hàng">
+                            <img th:src="@{/images/icon-box.svg}" width="22" height="22" alt="">
+                            <span>Tra cứu<br>đơn hàng</span></a>
+                        <a th:if="${currentUser == null}" class="header-action" th:href="@{/login}">
                         <img th:src="@{/images/icon-user.svg}" width="22" height="22" alt="">
                         <span>Đăng nhập</span></a>
                     <details th:if="${currentUser != null}" class="account-menu">
@@ -51,43 +51,69 @@
                     <a class="header-action cart-action" th:href="@{/cart}">
                         <img th:src="@{/images/icon-cart.svg}" width="22" height="22" alt="">
                         <span><span class="cart-label">Giỏ hàng </span>(<span th:text="${cartCount}">0</span>)</span></a>
+                    </div>
                 </div>
             </div>
-            <nav class="container nav-links" aria-label="Điều hướng chính">
-                <a th:href="@{/products}">Tất cả sản phẩm</a>
-                <a th:each="c : ${categories}" th:if="${c.parent == null}" th:href="@{/products(categoryId=${c.id})}"
-                    th:text="${c.name}">Danh mục</a>
-                <a th:if="${currentUser != null}" th:href="@{/orders}">Đơn hàng</a>
-                <a th:if="${currentUser != null}" th:href="@{/account/profile}">Tài khoản</a>
-            </nav>
+            <div class="nav-bar">
+                <div class="container nav-row">
+                    <details class="mega">
+                        <summary><span class="mega-icon" aria-hidden="true">☰</span> Danh mục</summary>
+                        <div class="mega-panel">
+                            <ul class="mega-list">
+                                <li class="mega-group" th:each="group : ${menu}">
+                                    <div class="mega-group-head">
+                                        <a class="mega-group-link" th:href="@{/products(categoryId=${group.root.id})}" th:text="${group.root.name}">Nhóm</a>
+                                        <button type="button" class="mega-toggle" aria-expanded="false" th:aria-label="${'Mở nhóm ' + group.root.name}">›</button>
+                                    </div>
+                                    <div class="mega-columns">
+                                        <div class="mega-column" th:each="column : ${group.columns}">
+                                            <a class="mega-title" th:href="@{/products(categoryId=${column.category.id})}" th:text="${column.category.name}">Loại</a>
+                                            <ul>
+                                                <li th:each="b : ${column.brands}"><a th:href="@{/products(categoryId=${column.category.id}, brand=${b})}" th:text="${column.category.name + ' ' + b}"></a></li>
+                                                <li th:each="r : ${column.prices}"><a th:href="${r.min == null} ? @{/products(categoryId=${column.category.id}, maxPrice=${r.max})} : (${r.max == null} ? @{/products(categoryId=${column.category.id}, minPrice=${r.min})} : @{/products(categoryId=${column.category.id}, minPrice=${r.min}, maxPrice=${r.max})})" th:text="${r.label}"></a></li>
+                                                <li class="mega-empty" th:if="${#lists.isEmpty(column.brands)}">Đang cập nhật</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </details>
+                    <nav class="nav-links" aria-label="Điều hướng chính">
+                        <a th:href="@{/products}">Tất cả sản phẩm</a>
+                        <a th:each="c : ${categories}" th:if="${c.parent != null}" th:href="@{/products(categoryId=${c.id})}"
+                            th:text="${c.name}">Danh mục</a>
+                    </nav>
+                </div>
+            </div>
         </header>
         <footer th:fragment="siteFooter" class="site-footer">
             <!-- Thanh cam kết dịch vụ (Service Highlights) chuẩn E-commerce -->
             <div class="footer-highlights">
                 <div class="container footer-highlights-grid">
                     <div class="highlight-item">
-                        <span class="highlight-icon">🚚</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-truck.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Giao hàng toàn quốc</strong>
                             <small>Nhanh chóng, đóng gói cẩn thận</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">🛡️</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-shield.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>100% Chính hãng</strong>
                             <small>Bảo hành chính hãng uy tín</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">🔄</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-refresh.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Đổi trả dễ dàng</strong>
                             <small>Hỗ trợ đổi mới trong 7 ngày</small>
                         </div>
                     </div>
                     <div class="highlight-item">
-                        <span class="highlight-icon">💬</span>
+                        <span class="highlight-icon"><img th:src="@{/images/foot-chat.svg}" width="24" height="24" alt=""></span>
                         <div>
                             <strong>Hỗ trợ kỹ thuật 24/7</strong>
                             <small>Tư vấn cấu hình chuyên nghiệp</small>
@@ -104,19 +130,19 @@
                     </p>
                     <div class="company-contact">
                         <p class="contact-line">
-                            <span class="contact-icon">📍</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-pin.svg}" width="16" height="16" alt=""></span>
                             <span>12 Nguyễn Văn Bảo, P.4, Q. Gò Vấp, TP.HCM
                                 <br>
                                 <small class="muted-light">Trường ĐH Công nghiệp TP.HCM (IUH)</small></span>
                         </p>
                         <p class="contact-line">
-                            <span class="contact-icon">📞</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-phone.svg}" width="16" height="16" alt=""></span>
                             <span>Hotline:
                                 <a href="tel:0123456789" class="hotline-link">0123 456 789</a>
                                 <small class="muted-light">(8:00 - 21:30)</small></span>
                         </p>
                         <p class="contact-line">
-                            <span class="contact-icon">✉️</span>
+                            <span class="contact-icon"><img th:src="@{/images/foot-mail.svg}" width="16" height="16" alt=""></span>
                             <span>Email:
                                 <a href="mailto:support@pcspace.vn">support@pcspace.vn</a></span>
                         </p>
@@ -130,14 +156,14 @@
                         th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
                 </nav>
                 <!-- Cột 3: Chính sách & Dịch vụ -->
-                <nav class="footer-col" aria-label="Chính sách & Hỗ trợ">
+                <div class="footer-col">
                     <h4>Chính sách &amp; Dịch vụ</h4>
-                    <a th:href="@{/products}">Hướng dẫn mua hàng</a>
-                    <a th:href="@{/products}">Chính sách bảo hành</a>
-                    <a th:href="@{/products}">Chính sách đổi trả 7 ngày</a>
-                    <a th:href="@{/products}">Chính sách vận chuyển</a>
-                    <a th:href="@{/products}">Bảo mật thông tin khách hàng</a>
-                </nav>
+                    <span>Hướng dẫn mua hàng</span>
+                    <span>Chính sách bảo hành</span>
+                    <span>Chính sách đổi trả 7 ngày</span>
+                    <span>Chính sách vận chuyển</span>
+                    <span>Bảo mật thông tin khách hàng</span>
+                </div>
                 <!-- Cột 4: Tài khoản & Khách hàng -->
                 <nav class="footer-col" aria-label="Tài khoản khách hàng">
                     <h4>Khách hàng</h4>
@@ -180,7 +206,7 @@
             </div>
             <div th:if="${semanticScores != null and semanticScores.containsKey(product.id)}" class="semantic-match-row">
                 <span class="badge semantic-badge"
-                    th:text="${'Khớp ngữ nghĩa: ' + semanticScores.get(product.id) + '%'}"></span>
+                    th:text="${'Độ phù hợp: ' + semanticScores.get(product.id) + '%'}"></span>
             </div>
             <a class="product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
             <p class="spec-summary" th:text="${product.configSummary}"></p>
@@ -188,7 +214,7 @@
             <a class="btn btn-secondary btn-block" th:href="@{/products/{id}(id=${product.id})}"
                 th:attr="aria-label=${'Xem chi tiết ' + product.name}">Xem chi tiết</a>
         </article>
-        <nav th:fragment="pagination(page)" th:if="${page != null and page.totalPages > 0}" class="pagination"
+        <nav th:fragment="pagination(page)" th:if="${page != null and page.totalElements > 0}" class="pagination"
             aria-label="Phân trang">
             <span th:text="${'Hiển thị ' + (page.number * page.size + 1) + '–' + (page.number * page.size + page.numberOfElements) + ' / ' + page.totalElements + ' kết quả'}"></span>
             <div class="pagination-links" th:if="${page.totalPages > 1}">

@@ -59,7 +59,7 @@
                             </div>
                             <div class="field">
                                 <label for="price">Giá bán *</label>
-                                <input id="price" name="price" type="number" min="1" step="1000"
+                                <input id="price" name="price" type="text" inputmode="numeric" maxlength="22" data-money
                                     th:value="${form.price}" required>
                                 <small>Giá bán phải lớn hơn 0.</small>
                             </div>
