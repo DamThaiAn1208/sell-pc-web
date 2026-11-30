@@ -14,7 +14,7 @@ public class CommonModelAdvice {
     @Value("${app.bank.name}")private String bankName;@Value("${app.bank.account}")private String bankAccount;@Value("${app.bank.holder}")private String bankHolder;@Value("${app.bank.demo:true}")private boolean bankDemo;
     public CommonModelAdvice(AccountService accounts,CartService carts,CatalogService catalog){this.accounts=accounts;this.carts=carts;this.catalog=catalog;}
     @ModelAttribute public void common(Authentication auth,HttpServletRequest request,Model model){
-        model.addAttribute("currentUser",accounts.current(auth));model.addAttribute("cartCount",carts.count(auth,request.getSession(false)));model.addAttribute("categories",catalog.categories());
+        model.addAttribute("currentUser",accounts.current(auth));model.addAttribute("cartCount",carts.count(auth,request.getSession(false)));model.addAttribute("categories",catalog.categories());model.addAttribute("menu",catalog.menu());
         model.addAttribute("bankName",bankName);model.addAttribute("bankAccount",bankAccount);model.addAttribute("bankHolder",bankHolder);model.addAttribute("bankDemo",bankDemo);
         model.addAttribute("fieldErrors",Map.of());model.addAttribute("requestPath",request.getRequestURI());
     }

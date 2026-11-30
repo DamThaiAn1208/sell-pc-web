@@ -11,7 +11,8 @@
                     <p class="muted">Tạo mật khẩu mới để tiếp tục sử dụng tài khoản.</p>
                 </div>
                 <div th:replace="~{fragments/layout :: flash}"></div>
-                <form class="stack" th:action="@{/reset-password}" method="post">
+                <div class="notice notice-error" role="alert" th:if="${invalidToken}">Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng.</div>
+                <form class="stack" th:unless="${invalidToken}" th:action="@{/reset-password}" method="post">
                     <input type="hidden" name="token" th:value="${form != null ? form.token : param.token}">
                     <div class="field">
                         <label for="password">Mật khẩu mới</label>

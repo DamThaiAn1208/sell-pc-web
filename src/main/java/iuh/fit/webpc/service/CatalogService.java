@@ -70,6 +70,34 @@ public class CatalogService {
         return List.copyOf(picks.values());
     }
     public List<String> brands(){return products.findActiveBrands();}
+
+    public record PriceRange(String label, Long min, Long max) {}
+    public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {}
+    public record MenuGroup(Category root, List<MenuColumn> columns) {}
+    private static final List<PriceRange> PRICE_RANGES = List.of(
+            new PriceRange("Dưới 3 triệu", null, 2_999_999L), new PriceRange("Từ 3 đến 6 triệu", 3_000_000L, 5_999_999L),
+            new PriceRange("Từ 6 đến 10 triệu", 6_000_000L, 9_999_999L), new PriceRange("Từ 10 triệu", 10_000_000L, null));
+
+    /**
+     * Header menu: every visible root with its direct children, including empty ones.
+     * Brand and price links come from active products, so none of them leads to an empty result.
+     */
+    // shortcut: loads all active products on each page view; cache or aggregate in SQL when the catalog grows large.
+    public List<MenuGroup> menu(){
+        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
+        List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active")));
+        return all.stream().filter(c->c.getParent()==null).map(root->{
+            List<Category> children=all.stream().filter(c->c.getParent()!=null && c.getParent().getId().equals(root.getId())).toList();
+            return new MenuGroup(root,(children.isEmpty()?List.of(root):children).stream().map(c->column(c,active)).toList());
+        }).toList();
+    }
+    private MenuColumn column(Category category,List<Product> active){
+        List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(c->c.getId().equals(category.getId()))).toList();
+        List<String> brands=own.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank()).distinct().sorted().toList();
+        List<PriceRange> prices=PRICE_RANGES.stream().filter(r->own.stream().anyMatch(p->
+                (r.min()==null || p.getPrice().longValue()>=r.min()) && (r.max()==null || p.getPrice().longValue()<=r.max()))).toList();
+        return new MenuColumn(category,brands,prices);
+    }
     public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
 
     /** Returns the category hierarchy trail from root down to this category. */

@@ -402,6 +402,7 @@ public class VectorSearchService {
             String cleaned = p.getDescription()
                     .replace("Giá bán là giá tham khảo dùng cho bản demo, chưa được đối chiếu với giá thị trường hiện tại.", "")
                     .replace("Thông số theo trang sản phẩm của nhà sản xuất; xem docs/CATALOG_SOURCES.md.", "")
+                    .replace("Thông số theo trang sản phẩm của nhà sản xuất.", "")
                     .trim();
             appendField(sb, cleaned);
         }

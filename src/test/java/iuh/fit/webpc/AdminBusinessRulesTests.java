@@ -114,6 +114,18 @@ class AdminBusinessRulesTests {
     }
 
     @Test
+    void categoriesAreListedWithParentsBeforeChildren() {
+        Fixture f = fixture();
+        Long childId = tx(() -> {
+            Category child = new Category(); child.setName("0 con " + UUID.randomUUID()); child.setSortOrder(-1);
+            child.setParent(em.getReference(Category.class, f.category.getId())); em.persist(child); em.flush(); return child.getId();
+        });
+        var ids = tx(() -> admin.allCategories().stream().map(Category::getId).toList());
+        assertThat(ids.indexOf(childId)).isGreaterThan(ids.indexOf(f.category.getId()));
+        assertThat(ids).doesNotHaveDuplicates();
+    }
+
+    @Test
     void categoryCannotBeMovedBelowItsOwnDescendant() {
         Fixture f = fixture();
         Long childId = tx(() -> {

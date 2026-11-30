@@ -44,7 +44,9 @@ public class DemoDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (count("UserAccount") > 0 || count("Category") > 0 || count("Product") > 0) {
+        boolean populated = count("UserAccount") > 0 || count("Category") > 0 || count("Product") > 0;
+        organiseCategories();
+        if (populated) {
             addRealCatalogIfMissing();
             return;
         }
@@ -94,15 +96,58 @@ public class DemoDataInitializer implements ApplicationRunner {
     private record Catalog(Product r5, Product r7x3d, Product r9700, Product gpu, Product evo, Product pro, Product ram) {}
 
     private static final String PRICE_NOTE = " Giá bán là giá tham khảo dùng cho bản demo, chưa được đối chiếu với giá thị trường hiện tại.";
-    private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất; xem docs/CATALOG_SOURCES.md.";
+    private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất.";
+
+    private static final String LEGACY_ROOT = "Linh kiện máy tính";
+    private static final String CORE_GROUP = "Main, CPU, VGA";
+    private static final String STORAGE_GROUP = "Ổ cứng, RAM, Thẻ nhớ";
+
+    /**
+     * Builds the component menu tree on an empty database, or once on a database that still has the old single root.
+     * Any other existing tree belongs to the administrator and is left alone.
+     */
+    private void organiseCategories() {
+        Category legacy = em.createQuery("select c from Category c where c.name = :n and c.parent is null", Category.class)
+                .setParameter("n", LEGACY_ROOT).getResultList().stream().findFirst().orElse(null);
+        if (legacy == null && count("Category") > 0) return;
+        Map<String, List<String>> tree = new LinkedHashMap<>();
+        tree.put(CORE_GROUP, List.of("Mainboard", "CPU", "VGA"));
+        tree.put("Case, Nguồn, Tản nhiệt", List.of("Case", "Nguồn máy tính", "Tản nhiệt"));
+        tree.put(STORAGE_GROUP, List.of("RAM", "SSD", "HDD", "Thẻ nhớ / USB"));
+        int groupOrder = 1;
+        for (var entry : tree.entrySet()) {
+            Category group = findOrCreateCategory(entry.getKey(), null, groupOrder++);
+            int order = 1;
+            for (String name : entry.getValue()) {
+                Category existing = legacy == null ? null : child(name, legacy);
+                if (existing == null) {
+                    findOrCreateCategory(name, group, order++);
+                } else {
+                    existing.setParent(group);
+                    existing.setSortOrder(order++);
+                }
+            }
+        }
+        if (legacy == null) return;
+        em.flush();
+        long used = em.createQuery("select count(c) from Category c where c.parent = :p", Long.class).setParameter("p", legacy).getSingleResult()
+                + em.createQuery("select count(p) from Product p where p.category = :p", Long.class).setParameter("p", legacy).getSingleResult();
+        if (used == 0) em.remove(legacy);
+    }
+
+    private Category child(String name, Category parent) {
+        return em.createQuery("select c from Category c where c.name = :n and c.parent = :p", Category.class)
+                .setParameter("n", name).setParameter("p", parent).getResultList().stream().findFirst().orElse(null);
+    }
 
     /** Finds or creates the categories and products, so it is safe on both empty and populated databases. */
     private Catalog realCatalog() {
-        Category components = findOrCreateCategory("Linh kiện máy tính", null, 1);
-        Category cpu = findOrCreateCategory("CPU", components, 1);
-        Category vga = findOrCreateCategory("VGA", components, 2);
-        Category ram = findOrCreateCategory("RAM", components, 3);
-        Category ssd = findOrCreateCategory("SSD", components, 4);
+        Category core = findOrCreateCategory(CORE_GROUP, null, 1);
+        Category storage = findOrCreateCategory(STORAGE_GROUP, null, 3);
+        Category cpu = findOrCreateCategory("CPU", core, 2);
+        Category vga = findOrCreateCategory("VGA", core, 3);
+        Category ram = findOrCreateCategory("RAM", storage, 1);
+        Category ssd = findOrCreateCategory("SSD", storage, 2);
         return new Catalog(
             product("CPU-AMD-R5-7600X", "AMD Ryzen 5 7600X", cpu, "AMD",
                     "AMD Ryzen 5 7600X", null, null, null,

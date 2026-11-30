@@ -14,7 +14,6 @@
                     <span class="badge" th:classappend="${'status-' + order.status.name()}"
                         th:text="${order.status.label}"></span>
                     <a class="btn btn-secondary" th:href="@{/orders}">← Danh sách đơn</a>
-                    <a th:if="${order.status.name() == 'PENDING'}" class="btn btn-danger" href="#cancel-order">Hủy đơn hàng</a>
                 </div>
             </div>
             <section class="card" th:unless="${order.status.name() == 'CANCELLED'}">
@@ -61,8 +60,10 @@
             <div th:replace="~{fragments/layout :: orderItems(${order})}"></div>
             <p class="price" th:text="${'Tổng cộng: ' + @money.format(order.total)}"></p>
             <div th:replace="~{fragments/layout :: orderHistory(${order})}"></div>
-            <section class="card stack-sm" id="cancel-order" th:if="${order.status.name() == 'PENDING'}">
-                <h3>Hủy đơn hàng</h3>
+            <section class="card" th:if="${order.status.name() == 'PENDING'}">
+                <details class="details-inline">
+                <summary>Hủy đơn hàng</summary>
+                <div class="stack-sm">
                 <p class="muted">Bạn chỉ có thể hủy khi đơn còn Chờ duyệt. Hàng sẽ được hoàn lại tồn kho.</p>
                 <form class="stack-sm" th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post"
                     data-confirm-title="Hủy đơn hàng này?"
@@ -74,6 +75,8 @@
                     </div>
                     <button class="btn btn-danger" style="align-self:flex-start" type="submit">Xác nhận hủy đơn</button>
                 </form>
+                </div>
+                </details>
             </section>
         </main>
         <footer th:replace="~{fragments/layout :: siteFooter}"></footer>

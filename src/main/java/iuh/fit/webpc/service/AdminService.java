@@ -3,6 +3,7 @@ package iuh.fit.webpc.service;
 import iuh.fit.webpc.dto.AdminForms.*;
 import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.BusinessException;
+import iuh.fit.webpc.exception.NotFoundException;
 import iuh.fit.webpc.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -79,28 +80,47 @@ public class AdminService {
     }
 
     public List<Product> allProducts() { return products.findAll(Sort.by("name")); }
-    public List<Category> allCategories() { return categories.findAll(Sort.by("sortOrder", "name")); }
+    /** Parents come before their children; siblings keep sort order, then name. */
+    public List<Category> allCategories() {
+        List<Category> all = categories.findAll(Sort.by("sortOrder", "name"));
+        Set<Category> tree = new LinkedHashSet<>();
+        all.stream().filter(c -> c.getParent() == null).forEach(c -> addSubtree(c, all, tree));
+        tree.addAll(all); // anything unreachable from a root stays listed
+        return List.copyOf(tree);
+    }
+
+    private static void addSubtree(Category parent, List<Category> all, Set<Category> tree) {
+        if (!tree.add(parent)) return;
+        all.stream().filter(c -> c.getParent() != null && Objects.equals(c.getParent().getId(), parent.getId()))
+                .forEach(c -> addSubtree(c, all, tree));
+    }
     public List<Supplier> allSuppliers() { return suppliers.findAll(Sort.by("name")); }
 
     public Product product(Long id) {
-        return products.findById(id).orElseThrow(() -> new BusinessException("Không tìm thấy sản phẩm."));
+        return products.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm."));
     }
 
     public Category category(Long id) {
-        return categories.findById(id).orElseThrow(() -> new BusinessException("Không tìm thấy loại sản phẩm."));
+        return categories.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy loại sản phẩm."));
     }
 
     public UserAccount account(Long id) {
-        return accounts.findById(id).orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản."));
+        return accounts.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy tài khoản."));
     }
 
     public Page<Product> productPage(String q, Long categoryId, String state, int page) {
         return page(products.findAll().stream()
                 .filter(p -> contains(q, p.getName(), p.getCode(), p.getBrand()))
-                .filter(p -> categoryId == null || (p.getCategory() != null && Objects.equals(p.getCategory().getId(), categoryId)))
+                .filter(p -> categoryId == null || inCategory(p.getCategory(), categoryId))
                 .filter(p -> !"active".equals(state) || p.isActive())
                 .filter(p -> !"stopped".equals(state) || !p.isActive())
                 .sorted(Comparator.comparing((Product p) -> p.getId()).reversed()).toList(), page);
+    }
+
+    private static boolean inCategory(Category c, Long id) {
+        for (Set<Long> seen = new HashSet<>(); c != null && seen.add(c.getId()); c = c.getParent())
+            if (Objects.equals(c.getId(), id)) return true;
+        return false;
     }
 
     @Transactional
@@ -258,7 +278,7 @@ public class AdminService {
     }
 
     public StockReceipt receipt(Long id) {
-        return receipts.findById(id).orElseThrow(() -> new BusinessException("Không tìm thấy phiếu nhập."));
+        return receipts.findById(id).orElseThrow(() -> new NotFoundException("Không tìm thấy phiếu nhập."));
     }
 
     @Transactional

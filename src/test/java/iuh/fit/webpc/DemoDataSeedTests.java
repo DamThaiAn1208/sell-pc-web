@@ -65,7 +65,22 @@ class DemoDataSeedTests {
     @Test
     void categoriesAreListedWithParentBeforeChildren() {
         assertThat(catalog.categories()).extracting(c -> c.getName())
-                .containsExactly("Linh kiện máy tính", "CPU", "VGA", "RAM", "SSD");
+                .containsExactly("Main, CPU, VGA", "CPU", "VGA", "Ổ cứng, RAM, Thẻ nhớ", "RAM", "SSD");
+    }
+
+    @Test
+    void menuListsEveryComponentGroupAndOnlyLinksToExistingProducts() {
+        var menu = catalog.menu();
+        assertThat(menu).extracting(g -> g.root().getName())
+                .containsExactly("Main, CPU, VGA", "Case, Nguồn, Tản nhiệt", "Ổ cứng, RAM, Thẻ nhớ");
+        for (var column : menu.stream().flatMap(g -> g.columns().stream()).toList()) {
+            Long id = column.category().getId();
+            for (String brand : column.brands())
+                assertThat(catalog.search(null, id, brand, null, null, null, null, null, "newest", 0)).isNotEmpty();
+            for (var range : column.prices())
+                assertThat(catalog.search(null, id, null, range.min() == null ? null : java.math.BigDecimal.valueOf(range.min()),
+                        range.max() == null ? null : java.math.BigDecimal.valueOf(range.max()), null, null, null, "newest", 0)).isNotEmpty();
+        }
     }
 
     @Test

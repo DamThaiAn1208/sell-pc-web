@@ -1,3 +1,20 @@
+// Money inputs show "5.490.000" but submit plain digits; VND has no minor unit.
+const moneyDigits = text => text.replace(/\D/g, "");
+const groupMoney = text => moneyDigits(text).replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+// shortcut: a stored fraction (1000.50) is dropped on load; keep decimals if a non-VND currency is ever needed.
+document.querySelectorAll("[data-money]").forEach(input => input.value = groupMoney(input.value.replace(/\.\d{1,2}$/, "")));
+document.addEventListener("input", event => {
+  const input = event.target;
+  if (!input.matches("[data-money]")) return;
+  const digitsAfterCaret = moneyDigits(input.value.slice(input.selectionStart)).length;
+  input.value = groupMoney(input.value);
+  let caret = input.value.length;
+  for (let seen = 0; caret > 0 && seen < digitsAfterCaret; caret--) if (input.value[caret - 1] !== ".") seen++;
+  // Stay left of a separator, or Backspace would only delete a dot that gets re-inserted (Delete is the mirror case).
+  if (event.inputType !== "deleteContentForward" && input.value[caret - 1] === ".") caret--;
+  input.setSelectionRange(caret, caret);
+});
+document.addEventListener("formdata", event => event.target.querySelectorAll("[data-money][name]").forEach(input => event.formData.set(input.name, moneyDigits(input.value))));
 document.querySelectorAll(".notice-close").forEach(button => button.addEventListener("click", () => button.closest(".notice").remove()));
 document.querySelectorAll("[data-page]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("page", link.dataset.page); link.href = url.pathname + url.search; });
 document.querySelectorAll("[data-quantity]").forEach(control => {
@@ -34,10 +51,18 @@ const receiptBody = document.querySelector("[data-receipt-lines]");
 const receiptTemplate = document.querySelector("#receipt-line-template");
 if (receiptBody && receiptTemplate) {
   const reindex = () => { receiptBody.querySelectorAll("tr").forEach((row, index) => row.querySelectorAll("[data-field]").forEach(input => input.name = "lines[" + index + "]." + input.dataset.field)); updateTotal(); };
-  const updateTotal = () => { let total = 0; receiptBody.querySelectorAll("tr").forEach(row => { const qty = Number(row.querySelector('[data-field="quantity"]').value || 0), cost = Number(row.querySelector('[data-field="unitCost"]').value || 0); total += qty * cost; const display = row.querySelector("[data-line-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(qty * cost); }); const display = document.querySelector("[data-receipt-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(total); };
+  const updateTotal = () => { let total = 0; receiptBody.querySelectorAll("tr").forEach(row => { const qty = Number(row.querySelector('[data-field="quantity"]').value || 0), cost = Number(moneyDigits(row.querySelector('[data-field="unitCost"]').value)); total += qty * cost; const display = row.querySelector("[data-line-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(qty * cost); }); const display = document.querySelector("[data-receipt-total]"); if (display) display.textContent = new Intl.NumberFormat("vi-VN", {style:"currency",currency:"VND"}).format(total); };
   document.querySelector("[data-add-receipt-line]")?.addEventListener("click", () => { if (receiptBody.children.length >= 100) return; receiptBody.append(receiptTemplate.content.cloneNode(true)); reindex(); });
   receiptBody.addEventListener("click", event => { const button = event.target.closest("[data-remove-receipt-line]"); if (button && receiptBody.children.length > 1) { button.closest("tr").remove(); reindex(); } });
   receiptBody.addEventListener("input", updateTotal); reindex();
+}
+// Revenue charts open on the newest period instead of the oldest.
+document.querySelectorAll(".chart").forEach(chart => chart.scrollLeft = chart.scrollWidth);
+const mega = document.querySelector(".mega");
+if (mega) {
+  mega.querySelectorAll(".mega-toggle").forEach(button => button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.closest(".mega-group").classList.toggle("is-open")))));
+  document.addEventListener("click", event => { if (!mega.contains(event.target)) mega.open = false; });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && mega.open) { mega.open = false; mega.querySelector("summary").focus(); } });
 }
 document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
 

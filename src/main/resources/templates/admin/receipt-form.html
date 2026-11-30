@@ -34,7 +34,7 @@
                             <h3>Sản phẩm nhập hàng</h3>
                             <button type="button" class="btn btn-secondary btn-sm" data-add-receipt-line>+ Thêm dòng</button>
                         </div>
-                        <div class="table-wrap">
+                        <div class="table-wrap receipt-table">
                             <table class="receipt-lines">
                                 <thead>
                                     <tr>
@@ -48,7 +48,7 @@
                                 <tbody data-receipt-lines>
                                     <tr th:each="line,iter : ${form.lines}">
                                         <td>
-                                            <select class="input" data-field="productId"
+                                            <select class="input" data-field="productId" aria-label="Sản phẩm nhập"
                                                 th:name="${'lines[' + iter.index + '].productId'}" required>
                                                 <option value="">Chọn sản phẩm</option>
                                                 <option th:each="p : ${products}" th:value="${p.id}"
@@ -64,8 +64,8 @@
                                         </td>
                                         <td>
                                             <input class="input" data-field="unitCost"
-                                                th:name="${'lines[' + iter.index + '].unitCost'}" type="number" min="1"
-                                                step="0.01" th:value="${line.unitCost}" required
+                                                th:name="${'lines[' + iter.index + '].unitCost'}" type="text" inputmode="numeric"
+                                                maxlength="22" data-money th:value="${line.unitCost}" required
                                                 aria-label="Đơn giá nhập">
                                         </td>
                                         <td class="nowrap" data-line-total>0 ₫</td>
@@ -90,7 +90,7 @@
                 <template id="receipt-line-template">
                     <tr>
                         <td>
-                            <select class="input" data-field="productId" required>
+                            <select class="input" data-field="productId" aria-label="Sản phẩm nhập" required>
                                 <option value="">Chọn sản phẩm</option>
                                 <option th:each="p : ${products}" th:value="${p.id}"
                                     th:text="${p.code + ' · ' + p.name}"></option>
@@ -101,7 +101,7 @@
                                 required aria-label="Số lượng nhập">
                         </td>
                         <td>
-                            <input class="input" data-field="unitCost" type="number" min="1" step="0.01" required
+                            <input class="input" data-field="unitCost" type="text" inputmode="numeric" maxlength="22" data-money required
                                 aria-label="Đơn giá nhập">
                         </td>
                         <td class="nowrap" data-line-total>0 ₫</td>
