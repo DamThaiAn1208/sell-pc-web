@@ -70,12 +70,12 @@
                             <hr class="divider">
                             <div class="field">
                                 <label for="min-price">Giá từ</label>
-                                <input id="min-price" type="number" min="0" step="1000" name="minPrice"
+                                <input id="min-price" type="text" inputmode="numeric" maxlength="22" data-money name="minPrice"
                                     th:value="${minPrice}" placeholder="0 ₫">
                             </div>
                             <div class="field">
                                 <label for="max-price">Đến</label>
-                                <input id="max-price" type="number" min="0" step="1000" name="maxPrice"
+                                <input id="max-price" type="text" inputmode="numeric" maxlength="22" data-money name="maxPrice"
                                     th:value="${maxPrice}" placeholder="Không giới hạn">
                             </div>
                             <details>

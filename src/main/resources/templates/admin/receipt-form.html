@@ -64,8 +64,8 @@
                                         </td>
                                         <td>
                                             <input class="input" data-field="unitCost"
-                                                th:name="${'lines[' + iter.index + '].unitCost'}" type="number" min="1"
-                                                step="0.01" th:value="${line.unitCost}" required
+                                                th:name="${'lines[' + iter.index + '].unitCost'}" type="text" inputmode="numeric"
+                                                maxlength="22" data-money th:value="${line.unitCost}" required
                                                 aria-label="Đơn giá nhập">
                                         </td>
                                         <td class="nowrap" data-line-total>0 ₫</td>
@@ -101,7 +101,7 @@
                                 required aria-label="Số lượng nhập">
                         </td>
                         <td>
-                            <input class="input" data-field="unitCost" type="number" min="1" step="0.01" required
+                            <input class="input" data-field="unitCost" type="text" inputmode="numeric" maxlength="22" data-money required
                                 aria-label="Đơn giá nhập">
                         </td>
                         <td class="nowrap" data-line-total>0 ₫</td>

@@ -75,7 +75,8 @@
                     <hr class="divider">
                     <strong>Tổng thanh toán</strong>
                     <p class="total-price" th:text="${@money.format(cart.total)}"></p>
-                    <button class="btn btn-block" type="submit" form="checkout-form">Xác nhận đặt hàng</button>
+                    <button class="btn btn-block" type="submit" form="checkout-form"
+                        th:disabled="${#lists.isEmpty(cart.lines)}">Xác nhận đặt hàng</button>
                     <a class="btn btn-secondary btn-block" th:href="@{/cart}">Quay lại giỏ hàng</a>
                     <small class="muted">Thông tin và tình trạng hàng được kiểm tra lại khi xác nhận.</small>
                 </aside>
