@@ -13,34 +13,68 @@
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
                 </div>
-                <form class="stack" th:action="@{/admin/receipts}" method="post"
+                <section class="card stack">
+                    <div class="receipt-step">
+                        <span class="receipt-step-number">1</span>
+                        <div>
+                            <h3>Chọn nhà cung cấp</h3>
+                            <p class="small muted">Lô hàng này mua của ai? Nếu cần thêm mới, hãy thêm trước khi chọn sản phẩm.</p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="supplierId">Nhà cung cấp *</label>
+                        <select id="supplierId" name="supplierId" form="receipt-form" required>
+                            <option value="">Chọn nhà cung cấp</option>
+                            <option th:each="s : ${suppliers}" th:value="${s.id}"
+                                th:selected="${s.id == form.supplierId}" th:text="${s.name}"></option>
+                        </select>
+                    </div>
+                    <details class="supplier-disclosure receipt-new-supplier">
+                        <summary>Chưa có trong danh sách? + Thêm nhà cung cấp mới</summary>
+                        <form class="stack" th:action="@{/admin/suppliers}" method="post">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="supplier-name">Tên nhà cung cấp *</label>
+                                    <input id="supplier-name" name="name" maxlength="190" required>
+                                </div>
+                                <div class="field">
+                                    <label for="supplier-phone">Số điện thoại</label>
+                                    <input id="supplier-phone" name="phone" type="tel" maxlength="20">
+                                </div>
+                                <div class="field">
+                                    <label for="supplier-email">Email</label>
+                                    <input id="supplier-email" name="email" type="email" maxlength="190">
+                                </div>
+                                <div class="field">
+                                    <label for="supplier-address">Địa chỉ</label>
+                                    <input id="supplier-address" name="address" maxlength="500">
+                                </div>
+                            </div>
+                            <button class="btn" style="align-self:flex-start" type="submit">Lưu nhà cung cấp</button>
+                        </form>
+                    </details>
+                </section>
+                <form id="receipt-form" class="stack" th:action="@{/admin/receipts}" method="post"
                     data-confirm-title="Xác nhận nhập hàng?"
                     data-confirm="Phiếu nhập sẽ được lưu và số lượng hàng được cộng vào tồn kho.">
                     <input name="requestKey" type="hidden" th:value="${form.requestKey}">
                     <section class="card stack">
-                        <h3>Thông tin phiếu nhập</h3>
-                        <div class="field">
-                            <label for="supplierId">Nhà cung cấp *</label>
-                            <select id="supplierId" name="supplierId" required>
-                                <option value="">Chọn nhà cung cấp</option>
-                                <option th:each="s : ${suppliers}" th:value="${s.id}"
-                                    th:selected="${s.id == form.supplierId}" th:text="${s.name}"></option>
-                            </select>
-                            <small>Có thể thêm nhà cung cấp mới ở cuối trang.</small>
-                        </div>
-                    </section>
-                    <section class="card stack">
                         <div class="section-heading">
-                            <h3>Sản phẩm nhập hàng</h3>
-                            <button type="button" class="btn btn-secondary btn-sm" data-add-receipt-line>+ Thêm dòng</button>
+                            <div class="receipt-step">
+                                <span class="receipt-step-number">2</span>
+                                <div>
+                                    <h3>Chọn sản phẩm và số lượng</h3>
+                                    <p class="small muted">Mỗi dòng là một sản phẩm. Giá nhập được điền sẵn theo lần nhập trước, sửa lại nếu giá đã đổi.</p>
+                                </div>
+                            </div>
                         </div>
                         <div class="table-wrap">
                             <table class="receipt-lines">
                                 <thead>
                                     <tr>
                                         <th>Sản phẩm *</th>
-                                        <th>Số lượng *</th>
-                                        <th>Đơn giá nhập *</th>
+                                        <th>Số lượng nhập *</th>
+                                        <th>Giá nhập 1 cái (₫) *</th>
                                         <th>Thành tiền</th>
                                         <th></th>
                                     </tr>
@@ -51,10 +85,11 @@
                                             <select class="input" data-field="productId"
                                                 th:name="${'lines[' + iter.index + '].productId'}" required>
                                                 <option value="">Chọn sản phẩm</option>
-                                                <option th:each="p : ${products}" th:value="${p.id}"
+                                                <option th:each="p : ${products}" th:value="${p.id}" th:attr="data-cost=${p.purchasePrice},data-stock=${p.stock}"
                                                     th:selected="${p.id == line.productId}"
                                                     th:text="${p.code + ' · ' + p.name}"></option>
                                             </select>
+                                            <small class="muted" data-stock-hint></small>
                                         </td>
                                         <td>
                                             <input class="input" data-field="quantity"
@@ -77,24 +112,37 @@
                                 </tbody>
                             </table>
                         </div>
+                        <button type="button" class="btn btn-secondary receipt-add" data-add-receipt-line>+ Thêm sản phẩm khác</button>
+                    </section>
+                    <section class="card stack">
+                        <div class="receipt-step">
+                            <span class="receipt-step-number">3</span>
+                            <div>
+                                <h3>Kiểm tra và xác nhận</h3>
+                                <p class="small muted">Sau khi xác nhận, số lượng được cộng ngay vào tồn kho.</p>
+                            </div>
+                        </div>
                         <div class="row-between wrap">
-                            <p class="muted small">Số lượng và đơn giá sẽ được kiểm tra khi xác nhận.</p>
-                            <strong class="price" data-receipt-total>0 ₫</strong>
+                            <div>
+                                <p class="muted small" data-receipt-summary></p>
+                                <p>Tổng tiền nhập: <strong class="price" data-receipt-total>0 ₫</strong></p>
+                            </div>
+                            <div class="row wrap">
+                                <a class="btn btn-secondary" th:href="@{/admin/receipts}">Hủy phiếu</a>
+                                <button class="btn" type="submit">Xác nhận nhập hàng</button>
+                            </div>
                         </div>
                     </section>
-                    <div class="row wrap">
-                        <button class="btn" type="submit">Xác nhận nhập hàng</button>
-                        <a class="btn btn-secondary" th:href="@{/admin/receipts}">Hủy phiếu</a>
-                    </div>
                 </form>
                 <template id="receipt-line-template">
                     <tr>
                         <td>
                             <select class="input" data-field="productId" required>
                                 <option value="">Chọn sản phẩm</option>
-                                <option th:each="p : ${products}" th:value="${p.id}"
+                                <option th:each="p : ${products}" th:value="${p.id}" th:attr="data-cost=${p.purchasePrice},data-stock=${p.stock}"
                                     th:text="${p.code + ' · ' + p.name}"></option>
                             </select>
+                            <small class="muted" data-stock-hint></small>
                         </td>
                         <td>
                             <input class="input" data-field="quantity" type="number" min="1" max="1000000" value="1"
@@ -110,31 +158,8 @@
                         </td>
                     </tr>
                 </template>
-                <details class="card supplier-disclosure">
-                    <summary>+ Thêm nhà cung cấp mới</summary>
-                    <form class="stack" th:action="@{/admin/suppliers}" method="post">
-                        <div class="form-grid">
-                            <div class="field">
-                                <label for="supplier-name">Tên nhà cung cấp *</label>
-                                <input id="supplier-name" name="name" maxlength="190" required>
-                            </div>
-                            <div class="field">
-                                <label for="supplier-phone">Số điện thoại</label>
-                                <input id="supplier-phone" name="phone" type="tel" maxlength="20">
-                            </div>
-                            <div class="field">
-                                <label for="supplier-email">Email</label>
-                                <input id="supplier-email" name="email" type="email" maxlength="190">
-                            </div>
-                            <div class="field">
-                                <label for="supplier-address">Địa chỉ</label>
-                                <input id="supplier-address" name="address" maxlength="500">
-                            </div>
-                        </div>
-                        <button class="btn" style="align-self:flex-start" type="submit">Lưu nhà cung cấp</button>
-                    </form>
-                </details>
             </main>
         </div>
+        <script defer th:src="@{/js/receipt-form.js}"></script>
     </body>
 </html>

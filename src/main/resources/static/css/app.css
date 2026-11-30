@@ -664,3 +664,15 @@ td small{display:block;margin-top:3px}
 .rc-bar.rc-best{opacity:1}
 .rc-bar:hover{opacity:.75}
 .rc-average{stroke:var(--muted);stroke-dasharray:5 4}
+/* Form lập phiếu nhập: chia 3 bước */
+.receipt-step{display:flex;gap:12px;align-items:flex-start}
+.receipt-step-number{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700}
+.receipt-new-supplier summary{cursor:pointer;color:var(--blue);font-weight:600}
+.receipt-new-supplier[open] summary{margin-bottom:16px}
+.receipt-lines td{vertical-align:top}
+.receipt-lines td:first-child{width:46%;min-width:260px}
+.receipt-lines td:nth-child(2) .input{min-width:90px}
+.receipt-lines td:nth-child(3) .input{min-width:140px}
+.receipt-lines td:nth-child(n+4){padding-top:26px}
+.receipt-lines small{display:block;margin-top:6px;font-size:12px}
+.receipt-add{align-self:flex-start}
