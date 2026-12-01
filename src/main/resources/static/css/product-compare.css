@@ -389,24 +389,21 @@
     gap: 4px;
 }
 
-.site-footer {
-    padding-bottom: calc(32px + var(--compare-dock, 0px));
+/* Everything else pinned to the bottom (back to top, chat) and the footer's end move above the dock. */
+.back-to-top,
+.chat-toggle,
+.chat-teaser {
+    margin-bottom: var(--compare-dock, 0px);
 }
 
-.sticky-buy:not([hidden])~.site-footer {
-    padding-bottom: calc(84px + var(--compare-dock, 0px));
+.site-footer::after {
+    content: "";
+    display: block;
+    height: var(--compare-dock, 0px);
 }
 
 .sticky-buy:not([hidden])~.site-footer .compare-dock {
     bottom: 69px;
-}
-
-.back-to-top {
-    bottom: calc(24px + var(--compare-dock, 0px));
-}
-
-.sticky-buy:not([hidden])~.site-footer .back-to-top {
-    bottom: calc(88px + var(--compare-dock, 0px));
 }
 
 .compare-feedback {
@@ -548,65 +545,4 @@
     .sticky-buy:not([hidden])~.site-footer .compare-dock {
         bottom: 65px;
     }
-
-    .back-to-top {
-        bottom: calc(16px + var(--compare-dock, 0px));
-    }
-
-    .sticky-buy:not([hidden])~.site-footer .back-to-top {
-        bottom: calc(80px + var(--compare-dock, 0px));
-    }
-}
-
-/* Better values: tinted cell plus a worded badge, so colour is never the only signal. */
-.compare-legend {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.compare-legend span {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    border: 1px solid #8fd3ae;
-    border-radius: 4px;
-    background: #e8f7ee;
-}
-
-.compare-table td.compare-better {
-    background: #e8f7ee;
-}
-
-.compare-wins {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: 6px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.compare-wins li,
-.compare-cheapest {
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #fff;
-    border: 1px solid #8fd3ae;
-    color: #0f6b3c;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.5;
-}
-
-.compare-wins li::before,
-.compare-cheapest::before {
-    content: "✓ ";
-}
-
-.compare-cheapest {
-    background: #e8f7ee;
 }
