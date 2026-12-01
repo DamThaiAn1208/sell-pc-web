@@ -5,6 +5,9 @@
   const base = new URL(document.currentScript.src).pathname.replace(/js\/chat\.js$/, "");
   const endpoint = base + "api/chat";
   const OPEN_KEY = "pcspace-chat-open";
+  const UNREAD_KEY = "pcspace-chat-unread";
+  const GREETED_KEY = "pcspace-chat-greeted";
+  const GREETING = "Xin chào! Bạn cần mình giúp gì không?";
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -12,13 +15,43 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const remember = open => { try { sessionStorage.setItem(OPEN_KEY, open ? "1" : ""); } catch (ignored) { /* chế độ riêng tư */ } };
-  const wasOpen = () => { try { return sessionStorage.getItem(OPEN_KEY) === "1"; } catch (ignored) { return false; } };
+  const stored = key => { try { return sessionStorage.getItem(key); } catch (ignored) { return null; } };
+  const store = (key, value) => { try { sessionStorage.setItem(key, value); } catch (ignored) { /* chế độ riêng tư */ } };
+  const icon = name => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(ns, "use");
+    use.setAttribute("href", base + "images/icons.svg#" + name);
+    svg.append(use);
+    return svg;
+  };
 
-  const toggle = element("button", "chat-toggle", "Tư vấn AI");
+  const toggle = element("button", "chat-toggle");
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", "chat-panel");
+  const dot = element("span", "chat-dot");
+  toggle.append(icon("chat"), dot);
+
+  // Lời chào nhỏ cạnh nút, chỉ hiện một lần cho khách mới vào.
+  const teaser = element("div", "chat-teaser");
+  teaser.hidden = true;
+  teaser.setAttribute("role", "status");
+  const teaserText = element("button", "chat-teaser-text", GREETING);
+  teaserText.type = "button";
+  const teaserClose = element("button", "chat-teaser-close", "×");
+  teaserClose.type = "button";
+  teaserClose.setAttribute("aria-label", "Đóng lời chào");
+  teaser.append(teaserText, teaserClose);
+
+  // Chấm đỏ: có tin chưa đọc (lời chào với khách mới, hoặc câu trả lời đến khi khung đang đóng).
+  const setUnread = unread => {
+    dot.hidden = !unread;
+    toggle.setAttribute("aria-label", unread ? "Mở khung tư vấn, có tin nhắn mới" : "Mở khung tư vấn");
+    store(UNREAD_KEY, unread ? "1" : "");
+  };
 
   const panel = element("section", "chat-panel");
   panel.id = "chat-panel";
@@ -43,7 +76,7 @@
   send.type = "submit";
   form.append(input, send);
   panel.append(head, log, element("p", "chat-note", "AI có thể trả lời sai. Đừng nhập số điện thoại, địa chỉ hay mật khẩu."), form);
-  document.body.append(toggle, panel);
+  document.body.append(toggle, teaser, panel);
   document.body.classList.add("has-chat");
 
   const scrollDown = () => { log.scrollTop = log.scrollHeight; };
@@ -75,7 +108,7 @@
   const load = async () => {
     if (loaded) return;
     loaded = true;
-    bubble("bot", "Chào bạn! Hãy cho mình biết nhu cầu và ngân sách, ví dụ: “card chơi game dưới 10 triệu”.");
+    bubble("bot", GREETING + " Hãy cho mình biết nhu cầu và ngân sách, ví dụ: “card chơi game dưới 10 triệu”.");
     try {
       const response = await fetch(endpoint, {headers: {Accept: "application/json"}});
       if (response.ok) (await response.json()).messages.forEach(show);
@@ -86,13 +119,20 @@
     panel.hidden = !open;
     toggle.hidden = open;
     toggle.setAttribute("aria-expanded", String(open));
-    remember(open);
-    if (open) load();
+    store(OPEN_KEY, open ? "1" : "");
+    if (open) {
+      teaser.hidden = true;
+      store(GREETED_KEY, "1");
+      setUnread(false);
+      load();
+    }
     if (focus) (open ? input : toggle).focus();
     if (open) scrollDown();
   };
   toggle.addEventListener("click", () => setOpen(true, true));
   closeButton.addEventListener("click", () => setOpen(false, true));
+  teaserText.addEventListener("click", () => setOpen(true, true));
+  teaserClose.addEventListener("click", () => { teaser.hidden = true; toggle.focus(); });
   panel.addEventListener("keydown", event => { if (event.key === "Escape") setOpen(false, true); });
 
   form.addEventListener("submit", async event => {
@@ -124,11 +164,24 @@
     } finally {
       busy = false;
       send.disabled = false;
+      if (panel.hidden) setUnread(true);
     }
     waiting.textContent = failure;
     waiting.classList.add("chat-error");
     input.value = message;
   });
 
-  if (wasOpen()) setOpen(true, false);
+  if (stored(OPEN_KEY) === "1") {
+    setOpen(true, false);
+  } else {
+    // Chưa lưu gì nghĩa là khách mới: coi lời chào là tin chưa đọc.
+    setUnread(stored(UNREAD_KEY) !== "");
+    if (!dot.hidden && !stored(GREETED_KEY)) {
+      setTimeout(() => {
+        if (!panel.hidden) return;
+        teaser.hidden = false;
+        store(GREETED_KEY, "1");
+      }, 1200);
+    }
+  }
 })();
