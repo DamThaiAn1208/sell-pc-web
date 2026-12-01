@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -35,7 +36,8 @@ public class CatalogService {
             Map<Long, Integer> matchScores,
             boolean semanticActive,
             String activeModel,
-            long indexedVectors) {}
+            long indexedVectors,
+            List<String> brandOptions) {}
 
     public record SearchSuggestion(String label, String url, String type) {}
 
@@ -99,18 +101,12 @@ public class CatalogService {
         return List.copyOf(picks.values());
     }
     public List<String> brands() {
-        Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        unique.addAll(products.findActiveBrands());
-        return List.copyOf(unique);
+        return brandOptions(products.findActiveBrands().stream());
     }
 
-    /** Brands that have an active product in this category or below it (every visible category when null). */
-    public List<String> brandsIn(Long categoryId) {
-        Set<Long> ids = visibleCategoryIds(categoryId);
+    private static List<String> brandOptions(Stream<String> brands) {
         Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))).stream()
-                .filter(p -> ids.contains(p.getCategory().getId()) && p.getBrand() != null && !p.getBrand().isBlank())
-                .forEach(p -> unique.add(p.getBrand()));
+        brands.filter(Objects::nonNull).map(String::trim).filter(brand -> !brand.isBlank()).sorted().forEach(unique::add);
         return List.copyOf(unique);
     }
 
@@ -224,6 +220,17 @@ public class CatalogService {
     }
 
     public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
+        return search(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, sort, page, fastMode, false);
+    }
+
+    public SemanticSearchResult browse(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                       String cpu, String ram, String gpu, String sort, int page) {
+        return search(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, sort, page, false, true);
+    }
+
+    private SemanticSearchResult search(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                        String cpu, String ram, String gpu, String sort, int page,
+                                        boolean fastMode, boolean includeBrandOptions) {
         if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         Set<Long> ids=visibleCategoryIds(categoryId);
@@ -233,12 +240,14 @@ public class CatalogService {
         long indexedCount = vs != null ? vs.stats().indexedCount() : 0L;
 
         if(ids.isEmpty()){
-            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,indexedCount);
+            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,indexedCount,List.of());
         }
 
+        String selectedBrand = brand == null ? "" : brand.trim();
+        Specification<Product> brandFilter = (root, query, cb) -> selectedBrand.isEmpty() ? cb.conjunction()
+                : cb.equal(cb.lower(cb.trim(root.get("brand"))), selectedBrand.toLowerCase(Locale.ROOT));
         Specification<Product> baseFilter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
-            if(brand!=null && !brand.isBlank())p.add(cb.equal(cb.lower(root.get("brand")),brand.trim().toLowerCase(Locale.ROOT)));
             if(minPrice!=null)p.add(cb.greaterThanOrEqualTo(root.get("price"),minPrice));if(maxPrice!=null)p.add(cb.lessThanOrEqualTo(root.get("price"),maxPrice));
             if(cpu!=null && !cpu.isBlank())p.add(hardware(root,query,cb,"cpu","CPU",like(cpu)));
             if(ram!=null && !ram.isBlank())p.add(hardware(root,query,cb,"ram","RAM",like(ram)));
@@ -248,8 +257,15 @@ public class CatalogService {
 
         boolean hasQuery = q != null && !q.isBlank();
         if (hasQuery && vs != null) {
-            List<Product> candidates = products.findAll(baseFilter);
+            List<Product> candidates = products.findAll(includeBrandOptions ? baseFilter : baseFilter.and(brandFilter));
             List<ScoredProduct> scored = new ArrayList<>(vs.search(q, candidates, fastMode));
+            // Keep the other matching brands available when a brand is already selected.
+            List<String> options = includeBrandOptions
+                    ? brandOptions(scored.stream().map(hit -> hit.product().getBrand())) : List.of();
+            if (includeBrandOptions && !selectedBrand.isEmpty()) {
+                scored.removeIf(hit -> hit.product().getBrand() == null
+                        || !hit.product().getBrand().trim().equalsIgnoreCase(selectedBrand));
+            }
             applySecondarySort(scored, sort);
 
             Map<Long, Integer> scoreMap = new LinkedHashMap<>();
@@ -265,20 +281,24 @@ public class CatalogService {
                     rankedProducts.subList(start, end),
                     PageRequest.of(clampedPage, PAGE_SIZE),
                     rankedProducts.size());
-            return new SemanticSearchResult(resultPage, scoreMap, true, vs.activeModelName(), vs.stats().indexedCount());
+            return new SemanticSearchResult(resultPage, scoreMap, true, vs.activeModelName(), vs.stats().indexedCount(), options);
         }
 
         Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
-        Specification<Product> filter=hasQuery ? baseFilter.and((root,query,cb)->{
+        Specification<Product> unbrandedFilter=hasQuery ? baseFilter.and((root,query,cb)->{
             String pattern=like(q);
             return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
         }) : baseFilter;
+        List<String> options = includeBrandOptions ? brandOptions(products.findBy(unbrandedFilter,
+                query -> query.as(ProductRepository.BrandOption.class).all()).stream().map(ProductRepository.BrandOption::getBrand))
+                : List.of();
+        Specification<Product> filter = unbrandedFilter.and(brandFilter);
         Page<Product> resultPage = products.findAll(filter, PageRequest.of(safePage, PAGE_SIZE, ordering));
         if (resultPage.getTotalPages() > 0 && safePage >= resultPage.getTotalPages()) {
             int lastPage = resultPage.getTotalPages() - 1;
             resultPage = products.findAll(filter, PageRequest.of(lastPage, PAGE_SIZE, ordering));
         }
-        return new SemanticSearchResult(resultPage,Map.of(),false,modelName,indexedCount);
+        return new SemanticSearchResult(resultPage,Map.of(),false,modelName,indexedCount, options);
     }
 
     /** Returns up to 5 category, category+brand, or popular semantic search suggestions. */

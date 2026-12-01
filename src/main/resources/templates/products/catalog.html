@@ -78,7 +78,7 @@
                                     </th:block>
                                 </ul>
                             </details>
-                            <details class="filter-section" open th:if="${!brands.isEmpty()}">
+                            <details class="filter-section brand-filter" open th:if="${!brands.isEmpty()}">
                                 <summary>Thương hiệu<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
                                 <div class="filter-chips">
                                     <th:block th:each="b, it : ${brands}">
@@ -86,7 +86,7 @@
                                             th:attr="aria-current=${on ? 'true' : null}" th:text="${b}"></a>
                                     </th:block>
                                 </div>
-                                <details class="filter-more" th:if="${brands.size() > 10}" th:open="${brand != null and brands.indexOf(brand) >= 10}">
+                                <details class="filter-more" th:if="${brands.size() > 10}" th:open="${showMoreBrands}">
                                     <summary th:text="${'Xem thêm ' + (brands.size() - 10) + ' thương hiệu'}"></summary>
                                     <div class="filter-chips">
                                         <th:block th:each="b, it : ${brands}">

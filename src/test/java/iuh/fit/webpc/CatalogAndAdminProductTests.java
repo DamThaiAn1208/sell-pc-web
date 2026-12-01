@@ -35,6 +35,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +78,43 @@ class CatalogAndAdminProductTests {
     @Autowired ProductEmbeddingRepository embeddings;
     @Autowired EntityManager em;
     @Autowired PlatformTransactionManager txManager;
+
+    @Test
+    @Transactional
+    void catalogBrandOptionsFollowTheCategoryAndSearchBeforeTheBrandSelection() throws Exception {
+        Category ssd = categories.findAll().stream().filter(c -> "SSD".equals(c.getName())).findFirst().orElseThrow();
+        saveExtraProduct("TEST-FACET-OMEGA", "Linh kiện zankovex Omega", ssd, "Omega", new BigDecimal("1100000"), true);
+        saveExtraProduct("TEST-FACET-ZETA", "Linh kiện zankovex Zeta", ssd, "Zeta", new BigDecimal("1200000"), true);
+        saveExtraProduct("TEST-FACET-STOPPED", "Linh kiện zankovex ngừng bán", ssd, "Stopped", new BigDecimal("1300000"), false);
+        saveExtraProduct("TEST-FACET-EXPENSIVE", "Linh kiện zankovex giá cao", ssd, "Expensive", new BigDecimal("2200000"), true);
+
+        mvc.perform(get("/products").param("categoryId", ssd.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Expensive", "Omega", "Samsung", "Zeta")));
+
+        var parentResult = mvc.perform(get("/products").param("categoryId", ssd.getParent().getId().toString()))
+                .andExpect(status().isOk()).andReturn();
+        @SuppressWarnings("unchecked")
+        List<String> parentBrands = (List<String>) parentResult.getModelAndView().getModel().get("brands");
+        assertThat(parentBrands).contains("Corsair", "Samsung", "Omega", "Zeta").doesNotContain("AMD", "Stopped");
+
+        var selected = mvc.perform(get("/products").param("q", "zankovex").param("maxPrice", "2000000")
+                        .param("brand", "omega"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Omega", "Zeta")))
+                .andReturn();
+        @SuppressWarnings("unchecked")
+        Page<Product> matches = (Page<Product>) selected.getModelAndView().getModel().get("page");
+        assertThat(matches.getContent()).extracting(Product::getCode).containsExactly("TEST-FACET-OMEGA");
+
+        mvc.perform(get("/products").param("q", "zankovex").param("maxPrice", "2000000")
+                        .param("brand", "Unrelated"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Omega", "Zeta")));
+
+        mvc.perform(get("/products").param("categoryId", "999999999"))
+                .andExpect(status().isOk()).andExpect(model().attribute("brands", List.of()));
+    }
 
     @Test
     void storefrontSearchFilterSortPaginationAndDetailWorkEndToEnd() throws Exception {

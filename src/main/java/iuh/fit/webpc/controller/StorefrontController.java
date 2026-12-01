@@ -33,9 +33,13 @@ public class StorefrontController {
     public String products(@RequestParam(required=false)String q,@RequestParam(required=false)Long categoryId,@RequestParam(required=false)String brand,
         @RequestParam(required=false)BigDecimal minPrice,@RequestParam(required=false)BigDecimal maxPrice,@RequestParam(required=false)String cpu,@RequestParam(required=false)String ram,@RequestParam(required=false)String gpu,
         @RequestParam(defaultValue="newest")String sort,@RequestParam(defaultValue="0")int page,Model model){
+        brand = brand == null || brand.isBlank() ? null : brand.trim();
         String effectiveSort = (q != null && !q.isBlank() && "newest".equals(sort)) ? "semantic" : sort;
+        List<String> brands = List.of();
         try{
-            model.addAttribute("page",catalog.searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,effectiveSort,page).page());
+            var result = catalog.browse(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,effectiveSort,page);
+            model.addAttribute("page", result.page());
+            brands = result.brandOptions();
         }catch(BusinessException e){
             model.addAttribute("error",e.getMessage());
             model.addAttribute("page",Page.empty());
@@ -45,7 +49,7 @@ public class StorefrontController {
         Category selectedCategory = catalog.category(categoryId);
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("categoryTrail", selectedCategory != null ? catalog.breadcrumbTrail(selectedCategory) : List.of());
-        filterPanel(model,selectedCategory,new CatalogQuery(queryParams(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,"newest".equals(sort)?null:sort)));
+        filterPanel(model,selectedCategory,brands,new CatalogQuery(queryParams(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,"newest".equals(sort)?null:sort)));
         model.addAttribute("activeNav","products");return "products/catalog";
     }
     private static Map<String,String> queryParams(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort){
@@ -56,12 +60,13 @@ public class StorefrontController {
         return params;
     }
     public record AppliedFilter(String label,String url){}
-    /** Sidebar data: brands of the chosen category, counts, the removable applied filters and whether hardware fields apply. */
-    private void filterPanel(Model model,Category selected,CatalogQuery filter){
+    /** Sidebar data for the current catalog selection. */
+    private void filterPanel(Model model,Category selected,List<String> brands,CatalogQuery filter){
         Map<String,String> p=filter.params();
         List<Category> trail=selected==null?List.of():catalog.breadcrumbTrail(selected);
         model.addAttribute("filter",filter);
-        model.addAttribute("brands",catalog.brandsIn(selected==null?null:selected.getId()));
+        model.addAttribute("brands",brands);
+        model.addAttribute("showMoreBrands",brands.stream().skip(10).anyMatch(b -> b.equalsIgnoreCase(p.get("brand"))));
         // Counts describe the whole category, so they are hidden once a search or price filter narrows the list.
         model.addAttribute("categoryCounts",p.containsKey("q")||p.containsKey("minPrice")||p.containsKey("maxPrice")?Map.of():catalog.categoryCounts());
         List<AppliedFilter> applied=new ArrayList<>();
