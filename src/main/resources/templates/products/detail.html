@@ -25,11 +25,14 @@
                         <div class="main-product-image">
                             <img data-main-image th:src="${product.imageUrl}" th:alt="${product.name}">
                         </div>
-                        <div class="gallery-thumbs" th:if="${!#lists.isEmpty(product.extraImages)}">
+                        <div class="gallery-thumbs" role="group" aria-label="Ảnh sản phẩm"
+                            th:if="${!#lists.isEmpty(product.extraImages)}">
                             <button type="button" th:attr="data-gallery-src=${product.imageUrl}"
-                                aria-label="Xem ảnh đại diện"><img th:src="${product.imageUrl}" alt=""></button>
-                            <button type="button" th:each="image : ${product.extraImages}"
-                                th:attr="data-gallery-src=${image}" aria-label="Xem ảnh sản phẩm"><img th:src="${image}" alt=""></button>
+                                aria-label="Xem ảnh đại diện" aria-pressed="true"><img th:src="${product.imageUrl}" alt=""></button>
+                            <button type="button" th:each="image, item : ${product.extraImages}" aria-pressed="false"
+                                th:attr="data-gallery-src=${image},aria-label=${'Xem ảnh sản phẩm ' + (item.count + 1)}">
+                                <img th:src="${image}" alt="" loading="lazy">
+                            </button>
                         </div>
                     </div>
                     <div class="product-info">
@@ -49,12 +52,12 @@
                                 <label for="product-quantity" class="label">Số lượng</label>
                                 <div class="quantity-control" data-quantity>
                                     <button type="button" data-step="-1" aria-label="Giảm số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}">−</button>
+                                        th:disabled="${product.stock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('minus')}"></i></button>
                                     <input id="product-quantity" type="number" name="quantity" value="1" min="1"
                                         th:max="${product.stock}" th:disabled="${product.stock <= 0 or !product.active}"
                                         aria-label="Số lượng sản phẩm">
                                     <button type="button" data-step="1" aria-label="Tăng số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}">+</button>
+                                        th:disabled="${product.stock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('plus')}"></i></button>
                                 </div>
                             </div>
                             <div class="buy-actions" th:if="${product.stock > 0 and product.active}">
@@ -65,45 +68,64 @@
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
-                        <ul class="policy-list" aria-label="Chính sách mua hàng">
-                            <li><a th:href="@{/chinh-sach#bao-hanh}"><img th:src="@{/images/policy-shield.svg}" width="20" height="20" alt="">Bảo hành chính hãng</a></li>
-                            <li><a th:href="@{/chinh-sach#doi-tra}"><img th:src="@{/images/policy-return.svg}" width="20" height="20" alt="">Đổi mới 7 ngày nếu lỗi</a></li>
-                            <li><a th:href="@{/chinh-sach#giao-hang}"><img th:src="@{/images/policy-truck.svg}" width="20" height="20" alt="">Miễn phí giao hàng</a></li>
-                            <li><a th:href="@{/chinh-sach#thanh-toan}"><img th:src="@{/images/policy-card.svg}" width="20" height="20" alt="">COD hoặc chuyển khoản</a></li>
-                        </ul>
-                        <div class="card">
-                            <h3 class="card-title">Cấu hình nổi bật</h3>
-                            <dl class="spec-list">
-                                <dt th:if="${product.brand != null and !product.brand.isBlank()}">Thương hiệu</dt>
-                                <dd th:if="${product.brand != null and !product.brand.isBlank()}"
-                                    th:text="${product.brand}"></dd>
-                                <th:block th:if="${product.configSummary != null and !product.configSummary.isBlank()}">
-                                    <dt>Thông số</dt>
-                                    <dd th:text="${product.configSummary}"></dd>
-                                </th:block>
-                                <th:block th:each="spec : ${product.specs}">
-                                    <dt th:text="${spec.key.label}"></dt>
-                                    <dd th:text="${spec.value}"></dd>
-                                </th:block>
-                            </dl>
+                        <div class="row wrap" th:if="${manufacturerUrl != null or !#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">
+                            <a class="product-spec-link" href="#thong-so"
+                                th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">Xem thông số kỹ thuật</a>
+                            <a class="product-spec-link" th:if="${manufacturerUrl != null}" th:href="${manufacturerUrl}"
+                                data-manufacturer-link target="_blank" rel="noopener noreferrer">Trang chính thức của hãng</a>
                         </div>
+                        <ul class="policy-list" aria-label="Chính sách mua hàng">
+                            <li><a th:href="@{/chinh-sach#bao-hanh}"><i th:replace="~{fragments/layout :: icon('shield')}"></i>Bảo hành chính hãng</a></li>
+                            <li><a th:href="@{/chinh-sach#doi-tra}"><i th:replace="~{fragments/layout :: icon('return')}"></i>Đổi mới 7 ngày nếu lỗi</a></li>
+                            <li><a th:href="@{/chinh-sach#giao-hang}"><i th:replace="~{fragments/layout :: icon('truck')}"></i>Miễn phí giao hàng</a></li>
+                            <li><a th:href="@{/chinh-sach#thanh-toan}"><i th:replace="~{fragments/layout :: icon('card')}"></i>COD hoặc chuyển khoản</a></li>
+                        </ul>
                     </div>
                 </section>
             </div>
+            <section id="thong-so" class="card product-specs" aria-labelledby="spec-title"
+                th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary) or !#strings.isEmpty(product.brand)}">
+                <h2 id="spec-title" class="card-title">Thông số kỹ thuật</h2>
+                <table class="product-spec-table" aria-labelledby="spec-title">
+                    <tbody>
+                        <tr th:if="${!#strings.isEmpty(product.brand)}">
+                            <th scope="row">Thương hiệu</th>
+                            <td th:text="${product.brand}"></td>
+                        </tr>
+                        <tr th:each="spec : ${product.specs}">
+                            <th scope="row" th:text="${spec.key.label}"></th>
+                            <td th:with="destination=${componentDestinations.get(spec.key.code)}">
+                                <th:block th:if="${destination == null}" th:text="${spec.value}"></th:block>
+                                <th:block th:if="${destination != null}">
+                                    <a class="product-spec-link" th:if="${destination.productId != null}"
+                                        th:href="@{/products/{id}(id=${destination.productId})}" th:text="${destination.name}"></a>
+                                    <a class="product-spec-link" th:if="${destination.manufacturerUrl != null}" th:href="${destination.manufacturerUrl}"
+                                        th:text="${destination.name}" target="_blank" rel="noopener noreferrer"
+                                        th:attr="aria-label=${destination.name + ' (trang hãng, mở tab mới)'}"></a>
+                                </th:block>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(product.specs) and !#strings.isEmpty(product.configSummary)}">
+                            <th scope="row">Cấu hình</th>
+                            <td th:text="${product.configSummary}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <section class="card" th:if="${!#strings.isEmpty(product.description)}">
+                <h2 class="card-title">Mô tả sản phẩm</h2>
+                <p class="muted pre-line" th:text="${product.description}"></p>
+            </section>
             <section class="stack" th:if="${!#lists.isEmpty(relatedProducts)}" aria-labelledby="related-title">
                 <div class="section-heading">
                     <h2 id="related-title">Sản phẩm tương tự</h2>
-                    <a th:href="@{/products(categoryId=${product.category.id})}">Xem tất cả →</a>
+                    <a th:href="@{/products(categoryId=${product.category.id})}">Xem tất cả <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                 </div>
                 <div class="product-grid shelf-grid">
                     <th:block th:each="item : ${relatedProducts}">
                         <article th:replace="~{fragments/layout :: productCard(${item})}"></article>
                     </th:block>
                 </div>
-            </section>
-            <section class="card">
-                <h3 class="card-title">Mô tả sản phẩm</h3>
-                <p class="muted pre-line" th:text="${product.description}"></p>
             </section>
         </main>
         <div class="sticky-buy" data-sticky-buy hidden th:if="${product.stock > 0 and product.active}">

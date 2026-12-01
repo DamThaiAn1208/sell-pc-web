@@ -33,7 +33,7 @@ public class CategoryAttribute {
     @Column(nullable = false)
     private int sortOrder;
 
-    /** Symbol id in /images/spec-icons.svg shown before this spec on product cards. */
+    /** Symbol id shown before this spec on product cards. */
     public String getIcon() {
         return switch (code == null ? "" : code) {
             case "socket", "socket_support", "chip", "cpu", "cores", "threads" -> "chip";

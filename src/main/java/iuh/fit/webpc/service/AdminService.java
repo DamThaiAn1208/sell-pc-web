@@ -40,6 +40,7 @@ public class AdminService {
     private final StockMovementRepository movements;
     private final EntityManager em;
     private final ObjectProvider<VectorSearchService> vectorSearch;
+    private final ProductShoppingLinks shoppingLinks;
     private final Path uploadDirectory;
     private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -47,11 +48,12 @@ public class AdminService {
                         UserAccountRepository accounts, CustomerOrderRepository orders,
                         StockReceiptRepository receipts, SupplierRepository suppliers,
                         StockMovementRepository movements, EntityManager em,
-                        ObjectProvider<VectorSearchService> vectorSearch,
+                        ObjectProvider<VectorSearchService> vectorSearch, ProductShoppingLinks shoppingLinks,
                         @Value("${app.upload-dir:./uploads}") String uploadDirectory) {
         this.products = products; this.categories = categories; this.accounts = accounts;
         this.orders = orders; this.receipts = receipts; this.suppliers = suppliers;
         this.movements = movements; this.em = em; this.vectorSearch = vectorSearch;
+        this.shoppingLinks = shoppingLinks;
         this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
     }
 
@@ -147,6 +149,11 @@ public class AdminService {
         p.setBrand(optional(f.brand, 100)); p.setConfigSummary(optional(f.configSummary, 500));
         p.setDescription(optional(f.description, 20000)); p.setPrice(price);
         p.setActive(f.active); p.setLowStockThreshold(f.lowStockThreshold);
+        if (cat.isPcBuild() || f.manufacturerUrl != null) {
+            p.setManufacturerUrl(cat.isPcBuild() ? null : manufacturerLink(f.manufacturerUrl));
+        }
+        applyAttributes(p, cat, f.attributes);
+        applyComponentLinks(p, f);
         if (p.getPurchasePrice() == null) p.setPurchasePrice(BigDecimal.ZERO);
         p.setImageUrl(localImagePath(f.imageUrl == null || f.imageUrl.isBlank() ? "/images/product-pc.svg" : f.imageUrl));
         List<String> additional = new ArrayList<>();
@@ -158,10 +165,46 @@ public class AdminService {
         if (additional.size() > 10) throw new BusinessException("Tối đa 10 ảnh bổ sung cho một sản phẩm.");
         if (image != null && !image.isEmpty()) p.setImageUrl(storeImage(image));
         p.getImages().clear(); p.getImages().addAll(additional.stream().distinct().toList());
-        applyAttributes(p, cat, f.attributes);
         Product saved = products.saveAndFlush(p);
         vectorSearch.ifAvailable(vs -> vs.indexProduct(saved));
         return saved;
+    }
+
+    private void applyComponentLinks(Product product, ProductForm form) {
+        if (!product.getCategory().isPcBuild()) {
+            product.getComponentReferences().clear();
+            return;
+        }
+        Map<String, String> specs = product.getAttributes().entrySet().stream()
+                .collect(Collectors.toMap(entry -> entry.getKey().getCode(), Map.Entry::getValue));
+        Map<String, ProductComponentReference> references = product.getComponentReferences();
+        references.keySet().retainAll(specs.keySet());
+        for (PcComponent part : PcComponent.values()) {
+            String key = part.code();
+            String name = specs.get(key);
+            if (name == null || (!form.componentProductCodes.containsKey(key)
+                    && !form.componentManufacturerUrls.containsKey(key))) continue;
+            String code = optional(form.componentProductCodes.get(key), 64).toUpperCase(Locale.ROOT);
+            String url = manufacturerLink(form.componentManufacturerUrls.get(key));
+            Product target = code.isEmpty() ? null : products.findByCode(code)
+                    .filter(candidate -> part.matches(candidate.getCategory()))
+                    .orElseThrow(() -> new BusinessException("Mã linh kiện " + code + " không tồn tại hoặc sai loại."));
+            if (url == null && target != null) url = shoppingLinks.manufacturerUrl(target);
+            ProductComponentReference previous = references.get(key);
+            boolean stale = previous != null && !name.equalsIgnoreCase(previous.getComponentName())
+                    && Objects.equals(target, previous.getProduct()) && Objects.equals(url, previous.getManufacturerUrl());
+            if (stale || (target == null && url == null)) references.remove(key);
+            else references.put(key, new ProductComponentReference(name, target, url));
+        }
+    }
+
+    private String manufacturerLink(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return ProductShoppingLinks.httpsUrl(value);
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException("URL trang hãng phải là địa chỉ HTTPS hợp lệ (tối đa 1.000 ký tự).");
+        }
     }
 
     /** Chỉ lưu thông số thuộc loại đã chọn; đổi loại thì thông số của loại cũ bị bỏ. */
@@ -194,7 +237,7 @@ public class AdminService {
         return path;
     }
 
-    private String storeImage(MultipartFile upload) {
+    String storeImage(MultipartFile upload) {
         if (upload.getSize() > 5 * 1024 * 1024) throw new BusinessException("Ảnh không được lớn hơn 5 MB.");
         String contentType = upload.getContentType();
         if (!Set.of("image/png", "image/jpeg", "image/gif").contains(contentType == null ? "" : contentType))

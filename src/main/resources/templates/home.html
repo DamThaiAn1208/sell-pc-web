@@ -6,63 +6,30 @@
         <main id="main" class="container main stack">
             <div th:replace="~{fragments/layout :: flash}"></div>
             <h1 class="sr-only">Linh kiện máy tính tại PCSPACE</h1>
-            <section class="hero" data-carousel role="region" aria-roledescription="carousel" aria-label="Gợi ý mua sắm">
-                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'VGA']}">
-                    <div class="slide-copy">
-                        <span class="slide-kicker">Card đồ họa</span>
-                        <h2>Nâng cấp hiệu năng chơi game</h2>
-                        <p>Chọn card đồ họa phù hợp với độ phân giải và tựa game bạn yêu thích.</p>
-                        <div class="slide-actions">
-                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem card đồ họa</a>
-                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
-                        </div>
-                    </div>
-                    <div class="slide-media"><img th:src="@{/images/products/cutout/amd-radeon-rx-7600-xt.webp}" alt="" width="460" height="345"></div>
+            <!-- Posters are managed in /admin/banners; the whole area is hidden when none is active. -->
+            <section class="hero" th:unless="${#lists.isEmpty(banners)}" data-carousel role="region" aria-roledescription="carousel" aria-label="Khuyến mãi và gợi ý mua sắm">
+                <div class="hero-slide" data-slide th:each="banner, it : ${banners}">
+                    <a th:if="${banner.link != null}" th:href="${banner.link.startsWith('/')} ? @{${banner.link}} : ${banner.link}">
+                        <img th:src="@{${banner.imageUrl}}" th:alt="${banner.title}" width="3840" height="960" th:loading="${it.first ? 'eager' : 'lazy'}"></a>
+                    <img th:if="${banner.link == null}" th:src="@{${banner.imageUrl}}" th:alt="${banner.title}" width="3840" height="960" th:loading="${it.first ? 'eager' : 'lazy'}">
                 </div>
-                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'CPU']}">
-                    <div class="slide-copy">
-                        <span class="slide-kicker">Bộ vi xử lý</span>
-                        <h2>Nền tảng AM5 cho cấu hình mới</h2>
-                        <p>Bộ xử lý AMD Ryzen cho học tập, làm việc và sáng tạo.</p>
-                        <div class="slide-actions">
-                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem CPU</a>
-                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
-                        </div>
-                    </div>
-                    <div class="slide-media"><img th:src="@{/images/products/cutout/amd-ryzen-7-9700x.webp}" alt="" width="460" height="345"></div>
-                </div>
-                <div class="hero-slide" data-slide th:with="match=${categories.?[name == 'Ổ cứng, RAM, Thẻ nhớ']}">
-                    <div class="slide-copy">
-                        <span class="slide-kicker">Lưu trữ và bộ nhớ</span>
-                        <h2>Khởi động nhanh, lưu trữ thoải mái</h2>
-                        <p>SSD NVMe và RAM DDR5 cho máy tính phản hồi nhanh hơn.</p>
-                        <div class="slide-actions">
-                            <a class="btn" th:href="${match.isEmpty()} ? @{/products} : @{/products(categoryId=${match[0].id})}">Xem ổ cứng và RAM</a>
-                            <a class="slide-link" th:href="@{/products}">Khám phá sản phẩm</a>
-                        </div>
-                    </div>
-                    <div class="slide-media"><img th:src="@{/images/products/samsung-990-pro-1tb.webp}" alt="" width="460" height="345"></div>
-                </div>
-                <button type="button" class="carousel-arrow prev" data-carousel-step="-1" aria-label="Banner trước">‹</button>
-                <button type="button" class="carousel-arrow next" data-carousel-step="1" aria-label="Banner sau">›</button>
+                <button type="button" class="carousel-arrow prev" data-carousel-step="-1" aria-label="Banner trước"><i th:replace="~{fragments/layout :: icon('chevron-left')}"></i></button>
+                <button type="button" class="carousel-arrow next" data-carousel-step="1" aria-label="Banner sau"><i th:replace="~{fragments/layout :: icon('chevron-right')}"></i></button>
                 <div class="carousel-dots">
-                    <button type="button" data-carousel-dot aria-label="Xem banner 1"></button>
-                    <button type="button" data-carousel-dot aria-label="Xem banner 2"></button>
-                    <button type="button" data-carousel-dot aria-label="Xem banner 3"></button>
-                    <button type="button" class="carousel-pause" data-carousel-pause aria-pressed="false" aria-label="Tạm dừng tự chuyển">❚❚</button>
+                    <button type="button" data-carousel-dot th:each="banner, it : ${banners}" th:attr="aria-label=${'Xem banner ' + it.count}"></button>
+                    <button type="button" class="carousel-pause" data-carousel-pause aria-pressed="false" aria-label="Tạm dừng tự chuyển"><i th:replace="~{fragments/layout :: icon('pause')}"></i></button>
                 </div>
             </section>
 <nav class="category-grid" aria-label="Danh mục nổi bật">
     <a th:each="c : ${shortcuts}" class="category-tile"
         th:href="@{/products(categoryId=${c.id})}">
-        <img th:with="icon=${ {'CPU':'cpu','VGA':'vga','RAM':'ram','SSD':'ssd','Mainboard':'mainboard','Case':'case','Nguồn máy tính':'psu','Bàn phím':'keyboard'}[c.name] }"
-            th:src="@{${icon == null ? '/images/icon-category-grid.svg' : '/images/icon-category-' + icon + '.svg'}}" width="28" height="28" alt="">
+        <th:block th:with="icon=${ {'CPU':'cat-cpu','VGA':'cat-gpu','RAM':'cat-memory','SSD':'cat-ssd','Mainboard':'cat-board','Case':'cat-tower','Nguồn máy tính':'cat-psu','Bàn phím':'cat-keyboard'}[c.name] }"><i th:replace="~{fragments/layout :: icon(${icon ?: 'cat-grid'})}"></i></th:block>
         <span th:text="${c.name}">Danh mục</span></a>
 </nav>
 <section class="stack">
     <div class="section-heading">
         <h2>Lựa chọn cho góc máy của bạn</h2>
-        <a th:href="@{/products}">Xem tất cả →</a>
+        <a th:href="@{/products}">Xem tất cả <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
     </div>
     <div class="product-grid shelf-grid">
         <th:block th:each="product,iter : ${products}">
@@ -74,27 +41,52 @@
         <p>Cửa hàng sẽ sớm giới thiệu những lựa chọn mới cho bạn.</p>
     </div>
 </section>
-<section class="stack" th:each="shelf : ${home.shelves}" th:aria-label="${shelf.category.name}">
+<section class="card shelf" data-shelf th:each="shelf : ${home.shelves}" th:aria-label="${shelf.category.name}">
     <div class="section-heading shelf-heading">
         <h2 th:text="${shelf.category.name}"></h2>
-        <nav class="shelf-brands" th:aria-label="${'Hãng ' + shelf.category.name}">
-            <a th:each="b : ${shelf.brands}" th:href="@{/products(categoryId=${shelf.category.id}, brand=${b})}" th:text="${b}"></a>
-        </nav>
-        <a th:href="@{/products(categoryId=${shelf.category.id})}">Xem tất cả →</a>
+        <!-- Tabs swap the row in place; without JavaScript they stay hidden and "Xem tất cả" still leads to the catalog. -->
+        <div class="shelf-brands" data-shelf-tabs hidden role="group" th:aria-label="${'Chọn hãng ' + shelf.category.name}">
+            <button type="button" aria-pressed="true" data-shelf-tab="" th:attr="data-href=@{/products(categoryId=${shelf.category.id})}">Tất cả</button>
+            <button type="button" aria-pressed="false" th:each="b : ${shelf.brands}" th:text="${b}"
+                th:attr="data-shelf-tab=${b},data-href=@{/products(categoryId=${shelf.category.id}, brand=${b})}"></button>
+        </div>
+        <a data-shelf-all th:href="@{/products(categoryId=${shelf.category.id})}">Xem tất cả <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
     </div>
-    <div class="product-grid shelf-grid">
+    <div class="product-grid shelf-grid" data-shelf-panel="">
         <th:block th:each="product : ${shelf.products}">
             <article th:replace="~{fragments/layout :: productCard(${product})}"></article>
         </th:block>
     </div>
-</section>
-<section class="stack" th:unless="${#lists.isEmpty(home.brands)}" aria-labelledby="brand-title">
-    <div class="section-heading">
-        <h2 id="brand-title">Thương hiệu</h2>
+    <div class="product-grid shelf-grid" hidden th:each="b : ${shelf.brands}" th:attr="data-shelf-panel=${b}">
+        <th:block th:each="product : ${shelf.byBrand.get(b)}">
+            <article th:replace="~{fragments/layout :: productCard(${product})}"></article>
+        </th:block>
     </div>
-    <nav class="brand-strip" aria-label="Thương hiệu">
-        <a th:each="b : ${home.brands}" th:href="@{/products(brand=${b})}" th:text="${b}"></a>
-    </nav>
+</section>
+<section class="stack brand-showcase" data-marquee th:unless="${#lists.isEmpty(home.brands)}" aria-labelledby="brand-title">
+    <div class="section-heading">
+        <h2 id="brand-title">Thương hiệu đang phân phối</h2>
+        <button type="button" class="marquee-pause" data-marquee-pause aria-pressed="false" aria-label="Tạm dừng dải thương hiệu"><i th:replace="~{fragments/layout :: icon('pause')}"></i></button>
+    </div>
+    <!-- Two rows sliding in opposite directions; each holds its list twice so the loop has no seam. -->
+    <div class="marquee" th:each="row : ${ {0, 1} }" th:if="${row == 0 or home.brands.size() > 6}">
+        <div class="marquee-track" th:classappend="${row == 1 ? 'reverse' : ''}">
+            <th:block th:each="copy : ${ {0, 1} }">
+                <th:block th:each="b, it : ${home.brands}">
+                    <a th:if="${row == 0 ? it.index < 6 : it.index >= 6}" th:href="@{/products(brand=${b})}"
+                        th:classappend="${copy == 1 ? 'duplicate' : ''}"
+                        th:attr="aria-label=${b},aria-hidden=${copy == 1 ? 'true' : null},tabindex=${copy == 1 ? '-1' : null}">
+                        <!-- Logos live in images/brands; a symbol without lettering keeps the name beside it. -->
+                        <th:block th:with="slug=${b.toLowerCase()}">
+                            <span class="brand-logo" aria-hidden="true" th:attr="data-logo=${slug}"
+                                th:if="${ {'amd','asus','corsair','deepcool','gigabyte','kingston','lenovo','logitech','msi','samsung'}.contains(slug) }"></span>
+                            <span class="brand-name" th:text="${b}"
+                                th:unless="${ {'amd','asus','gigabyte','lenovo','logitech','samsung'}.contains(slug) }"></span>
+                        </th:block></a>
+                </th:block>
+            </th:block>
+        </div>
+    </div>
 </section>
 </main>
 <footer th:replace="~{fragments/layout :: siteFooter}"></footer>

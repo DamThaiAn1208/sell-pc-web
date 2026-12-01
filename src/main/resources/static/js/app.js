@@ -17,16 +17,6 @@ document.addEventListener("input", event => {
 });
 document.addEventListener("formdata", event => event.target.querySelectorAll("[data-money][name]").forEach(input => event.formData.set(input.name, moneyDigits(input.value))));
 document.querySelectorAll(".notice-close").forEach(button => button.addEventListener("click", () => button.closest(".notice").remove()));
-// Catalog filters: one-click choices apply at once; typed fields (price, CPU/RAM/VGA) still use the button.
-document.querySelectorAll("form[data-autofilter]").forEach(form => {
-  form.addEventListener("change", event => { if (event.target.matches("input[type=radio], select")) form.requestSubmit(); });
-  form.querySelectorAll(".price-presets button").forEach(button => button.addEventListener("click", () => {
-    const on = button.getAttribute("aria-pressed") !== "true"; // clicking the active range clears it
-    form.elements.minPrice.value = on ? groupMoney(button.dataset.min || "") : "";
-    form.elements.maxPrice.value = on ? groupMoney(button.dataset.max || "") : "";
-    form.requestSubmit();
-  }));
-});
 document.querySelectorAll("[data-sort]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("sort", link.dataset.sort); url.searchParams.delete("page"); link.href = url.pathname + url.search; });
 document.querySelectorAll("[data-page]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("page", link.dataset.page); link.href = url.pathname + url.search; });
 document.querySelectorAll("[data-quantity]").forEach(control => {
@@ -38,8 +28,15 @@ document.querySelectorAll("[data-quantity]").forEach(control => {
     if (control.dataset.autosubmit === "true") control.closest("form").requestSubmit();
   }));
 });
-document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => { const input = document.getElementById(button.dataset.passwordToggle); const visible = input.type === "password"; input.type = visible ? "text" : "password"; button.textContent = visible ? "Ẩn" : "Hiện"; button.setAttribute("aria-pressed", String(visible)); }));
-document.querySelectorAll("[data-gallery-src]").forEach(button => button.addEventListener("click", () => { const image = document.querySelector("[data-main-image]"); if (image) image.src = button.dataset.gallerySrc; }));
+document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => { const input = document.getElementById(button.dataset.passwordToggle); const visible = input.type === "password"; input.type = visible ? "text" : "password"; const use = button.querySelector("use"); use.setAttribute("href", use.getAttribute("href").replace(/#.*/, visible ? "#eye-off" : "#eye")); button.setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"); button.setAttribute("aria-pressed", String(visible)); }));
+document.querySelectorAll(".product-gallery").forEach(gallery => {
+  const image = gallery.querySelector("[data-main-image]");
+  const thumbnails = gallery.querySelectorAll("[data-gallery-src]");
+  thumbnails.forEach(button => button.addEventListener("click", () => {
+    image.src = button.dataset.gallerySrc;
+    thumbnails.forEach(thumbnail => thumbnail.setAttribute("aria-pressed", String(thumbnail === button)));
+  }));
+});
 const paymentChoices = document.querySelectorAll('input[name="paymentMethod"]');
 const updatePayment = () => { const selected = document.querySelector('input[name="paymentMethod"]:checked'); document.querySelectorAll("[data-bank-info]").forEach(box => box.hidden = !selected || selected.value !== "BANK_TRANSFER"); };
 paymentChoices.forEach(input => input.addEventListener("change", updatePayment)); updatePayment();
@@ -100,7 +97,7 @@ document.querySelectorAll("[data-carousel]").forEach(root => {
     dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
   };
   const go = index => { current = (index + slides.length) % slides.length; render(); };
-  const showPause = () => { pause.textContent = paused ? "▶" : "❚❚"; pause.setAttribute("aria-pressed", String(paused)); pause.setAttribute("aria-label", paused ? "Tiếp tục tự chuyển" : "Tạm dừng tự chuyển"); };
+  const showPause = () => { const use = pause.querySelector("use"); use.setAttribute("href", use.getAttribute("href").replace(/#.*/, paused ? "#play" : "#pause")); pause.setAttribute("aria-pressed", String(paused)); pause.setAttribute("aria-label", paused ? "Tiếp tục tự chuyển" : "Tạm dừng tự chuyển"); };
   root.querySelectorAll("[data-carousel-step]").forEach(button => button.addEventListener("click", () => go(current + Number(button.dataset.carouselStep))));
   dots.forEach((dot, index) => dot.addEventListener("click", () => go(index)));
   pause.addEventListener("click", () => { paused = !paused; showPause(); });
@@ -108,14 +105,37 @@ document.querySelectorAll("[data-carousel]").forEach(root => {
   render();
   showPause();
 });
-// Phones start with the filter panel closed, so its title counts the filters in use ("Bộ lọc (2)").
-document.querySelectorAll(".filter-disclosure").forEach(panel => {
-  const params = new URLSearchParams(window.location.search);
-  const active = ["categoryId", "brand", "cpu", "ram", "gpu"].filter(key => params.get(key)).length + (params.get("minPrice") || params.get("maxPrice") ? 1 : 0);
-  if (active) panel.querySelector("summary").append(" (" + active + ")");
-  if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open");
+// Brand marquee: motion this long needs a pause control.
+document.querySelectorAll("[data-marquee]").forEach(root => {
+  const button = root.querySelector("[data-marquee-pause]");
+  button.addEventListener("click", () => {
+    const paused = root.classList.toggle("is-paused");
+    const use = button.querySelector("use");
+    use.setAttribute("href", use.getAttribute("href").replace(/#.*/, paused ? "#play" : "#pause"));
+    button.setAttribute("aria-pressed", String(paused));
+    button.setAttribute("aria-label", paused ? "Cho dải thương hiệu chạy tiếp" : "Tạm dừng dải thương hiệu");
+  });
 });
+// Home rows: a brand tab shows that brand's products in place and points "Xem tất cả" at it.
+document.querySelectorAll("[data-shelf]").forEach(shelf => {
+  const group = shelf.querySelector("[data-shelf-tabs]"), all = shelf.querySelector("[data-shelf-all]");
+  const tabs = [...group.querySelectorAll("[data-shelf-tab]")];
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    tabs.forEach(other => other.setAttribute("aria-pressed", String(other === tab)));
+    shelf.querySelectorAll("[data-shelf-panel]").forEach(panel => { panel.hidden = panel.dataset.shelfPanel !== tab.dataset.shelfTab; });
+    all.href = tab.dataset.href;
+  }));
+  group.hidden = false;
+});
+// Phones start with the filter panel closed so the results show first.
+document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
 // Product page: the bottom buy bar shows whenever the main buy buttons are off screen (on phones they start below the image).
+const backToTop = document.querySelector(".back-to-top");
+if (backToTop) {
+  const toggleBackToTop = () => backToTop.classList.toggle("show", window.scrollY > 400);
+  window.addEventListener("scroll", toggleBackToTop, { passive: true });
+  toggleBackToTop();
+}
 const buyForm = document.querySelector("[data-buy-form]"), stickyBuy = document.querySelector("[data-sticky-buy]");
 if (buyForm && stickyBuy) new IntersectionObserver(([entry]) => { stickyBuy.hidden = entry.isIntersecting; }).observe(buyForm);
 // Header search: live semantic + keyword/category suggestions; Enter still opens the full results page.
@@ -147,7 +167,8 @@ document.querySelectorAll(".header-search").forEach(form => {
     link.href = base + (item.url || "products").replace(/^\//, "");
     const tag = document.createElement("span");
     tag.className = "search-suggest-tag" + (item.type === "category" ? " is-category" : "");
-    tag.textContent = item.type === "category" ? "Danh mục" : "🔍";
+    if (item.type === "category") tag.textContent = "Danh mục";
+    else tag.innerHTML = '<svg class="icon" aria-hidden="true"><use href="' + base + 'images/icons.svg#search"></use></svg>';
     const label = document.createElement("span");
     label.className = "search-suggest-kw-text";
     label.textContent = item.label || "";
@@ -196,7 +217,7 @@ document.querySelectorAll(".header-search").forEach(form => {
       const footer = document.createElement("a");
       footer.className = "search-suggest-all";
       footer.href = base + "products?q=" + encodeURIComponent(q);
-      footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả cho “" + q + "” →";
+      footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả cho “" + q + "”";
       nodes.push(footer);
     } else if (q && !results.length && !suggestions.length) {
       const empty = document.createElement("p");
@@ -247,13 +268,8 @@ window.showToast = function(message, type = "success") {
     console.log(message);
     return;
   }
-  const icons = {
-    success: "✓ ",
-    error: "✕ ",
-    info: "ℹ "
-  };
   Toastify({
-    text: (icons[type] || "") + message,
+    text: message,
     duration: 3500,
     close: true,
     gravity: "top",

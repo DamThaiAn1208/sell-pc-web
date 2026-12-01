@@ -1,6 +1,7 @@
 -- 504 sản phẩm mẫu kèm ảnh. Tồn kho và giá nhập là số liệu minh họa.
 -- Cần chạy ứng dụng ít nhất một lần (để có bảng của migration V4). Chạy lại nhiều lần không tạo trùng:
 -- chỉ thêm sản phẩm chưa có mã, và mỗi lần thêm lập một phiếu nhập PNPSxx cho đúng các sản phẩm đó.
+-- Khởi động lại với app.seed-demo=true để nạp thông số đối chiếu trong resources/catalog.
 SET NAMES utf8mb4;
 
 CREATE TEMPORARY TABLE s_product (code VARCHAR(64) PRIMARY KEY, name VARCHAR(200), category VARCHAR(120), brand VARCHAR(100), summary VARCHAR(500), description TEXT, price DECIMAL(19,2), cost DECIMAL(19,2), qty INT, image VARCHAR(500)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -3779,6 +3780,10 @@ INSERT INTO s_def VALUES
 ('Tai nghe', 'connection', 'Kết nối', 'TEXT', 1),
 ('Loa', 'connection', 'Kết nối', 'TEXT', 1),
 ('Loa', 'power', 'Công suất', 'TEXT', 2),
+('PC Gaming', 'cpu', 'CPU', 'TEXT', 1),
+('PC Gaming', 'ram', 'RAM', 'TEXT', 2),
+('PC Gaming', 'gpu', 'VGA', 'TEXT', 3),
+('PC Gaming', 'storage', 'Ổ lưu trữ', 'TEXT', 4),
 ('Case', 'form_factor', 'Hỗ trợ mainboard', 'TEXT', 1),
 ('Case', 'color', 'Màu sắc', 'TEXT', 2),
 ('Mainboard', 'socket', 'Socket', 'TEXT', 1),
@@ -3816,15 +3821,18 @@ INSERT INTO s_def VALUES
 ('CPU', 'cores', 'Số nhân', 'NUMBER', 2),
 ('CPU', 'threads', 'Số luồng', 'NUMBER', 3),
 ('CPU', 'base_clock', 'Xung cơ bản', 'TEXT', 4),
+('CPU', 'boost_clock', 'Xung tối đa', 'TEXT', 5),
 ('CPU', 'cache', 'Bộ nhớ đệm', 'TEXT', 6),
 ('CPU', 'tdp', 'TDP', 'TEXT', 7),
 ('CPU', 'memory_support', 'RAM hỗ trợ', 'TEXT', 8),
 ('RAM', 'memory_type', 'Chuẩn RAM', 'TEXT', 1),
 ('RAM', 'capacity', 'Dung lượng', 'TEXT', 2),
+('RAM', 'kit', 'Cấu hình bộ nhớ', 'TEXT', 3),
 ('RAM', 'bus', 'Tốc độ bus', 'TEXT', 4),
 ('RAM', 'latency', 'Độ trễ', 'TEXT', 5),
 ('VGA', 'chip', 'Chip đồ họa', 'TEXT', 1),
 ('VGA', 'vram', 'Dung lượng VRAM', 'TEXT', 2),
+('VGA', 'memory_type', 'Loại bộ nhớ', 'TEXT', 3),
 ('VGA', 'power', 'Công suất', 'TEXT', 5),
 ('SSD', 'capacity', 'Dung lượng', 'TEXT', 1),
 ('SSD', 'interface', 'Chuẩn giao tiếp', 'TEXT', 2),
@@ -3898,11 +3906,12 @@ INSERT INTO products (code, name, category_id, brand, config_summary, descriptio
 SELECT s.code, s.name, c.id, s.brand, s.summary, s.description, s.price, s.cost, s.qty, 5, b'1', s.image, 0
 FROM s_new n JOIN s_product s ON s.code = n.code JOIN categories c ON c.name = s.category;
 
--- ảnh và thông số: bổ sung phần còn thiếu, kể cả cho sản phẩm đã nạp trước đó
+-- Bổ sung ảnh còn thiếu, kể cả cho sản phẩm đã nạp trước đó.
 INSERT INTO product_images (product_id, sort_order, image_url)
 SELECT p.id, i.sort_order, i.url FROM s_image i JOIN products p ON p.code = i.code
 WHERE NOT EXISTS (SELECT 1 FROM product_images x WHERE x.product_id = p.id AND x.sort_order = i.sort_order);
 
+-- Nạp thông số gốc cho sản phẩm mới. Ứng dụng bổ sung thông số đã đối chiếu sau khi khởi động.
 INSERT INTO product_attributes (product_id, attribute_id, attr_value)
 SELECT p.id, a.id, s.value
 FROM s_spec s JOIN s_new n ON n.code = s.code JOIN products p ON p.code = s.code

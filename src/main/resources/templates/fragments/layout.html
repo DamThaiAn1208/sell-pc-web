@@ -18,10 +18,11 @@
         <script defer th:src="@{/js/app.js}"></script>
     </head>
     <body>
+        <svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="@{'/images/icons.svg'} + '#' + ${name}"></use></svg>
         <a th:fragment="skipLink" class="skip-link" href="#main">Bỏ qua điều hướng</a>
         <a th:fragment="brand" class="brand" th:href="@{/}" aria-label="PCSPACE - Trang chủ">
             <span class="brand-mark">
-                <img th:src="@{/images/icon-brand.svg}" width="20" height="20" alt=""></span>
+                <i th:replace="~{fragments/layout :: icon('chip')}"></i></span>
             <span>PCSPACE</span></a>
         <header th:fragment="siteHeader" class="site-header" id="top">
             <div class="header-bar">
@@ -30,21 +31,21 @@
                     <form class="header-search" th:action="@{/products}" method="get" role="search">
                         <input type="search" name="q" th:value="${param.q}" placeholder="Bạn cần tìm gì?"
                             aria-label="Tìm PC hoặc linh kiện">
-                        <button type="submit" aria-label="Tìm kiếm"><img th:src="@{/images/icon-search.svg}" width="22" height="22" alt=""></button>
+                        <button type="submit" aria-label="Tìm kiếm"><i th:replace="~{fragments/layout :: icon('search')}"></i></button>
                     </form>
                     <div class="header-actions">
                         <a class="header-action header-extra" href="tel:0123456789" aria-label="Hotline 0123 456 789">
-                            <img th:src="@{/images/foot-phone.svg}" width="22" height="22" alt="">
+                            <i th:replace="~{fragments/layout :: icon('phone')}"></i>
                             <span>Hotline<br>0123 456 789</span></a>
                         <a class="header-action header-extra" th:href="@{/orders}" aria-label="Tra cứu đơn hàng">
-                            <img th:src="@{/images/icon-box.svg}" width="22" height="22" alt="">
+                            <i th:replace="~{fragments/layout :: icon('box')}"></i>
                             <span>Tra cứu<br>đơn hàng</span></a>
                         <a th:if="${currentUser == null}" class="header-action" th:href="@{/login}">
-                        <img th:src="@{/images/icon-user.svg}" width="22" height="22" alt="">
+                        <i th:replace="~{fragments/layout :: icon('user')}"></i>
                         <span>Đăng nhập</span></a>
                     <details th:if="${currentUser != null}" class="account-menu">
                         <summary class="header-action">
-                            <img th:src="@{/images/icon-user.svg}" width="22" height="22" alt="">
+                            <i th:replace="~{fragments/layout :: icon('user')}"></i>
                             <span th:text="${currentUser.fullName}">Tài khoản</span>
                         </summary>
                         <div class="account-dropdown">
@@ -55,7 +56,7 @@
                         </div>
                     </details>
                     <a class="header-action cart-action" th:href="@{/cart}">
-                        <img th:src="@{/images/icon-cart.svg}" width="22" height="22" alt="">
+                        <i th:replace="~{fragments/layout :: icon('cart')}"></i>
                         <span><span class="cart-label">Giỏ hàng </span>(<span th:text="${cartCount}">0</span>)</span></a>
                     </div>
                 </div>
@@ -63,13 +64,13 @@
             <div class="nav-bar">
                 <div class="container nav-row">
                     <details class="mega">
-                        <summary><span class="mega-icon" aria-hidden="true">☰</span> Danh mục</summary>
+                        <summary><span class="mega-icon"><i th:replace="~{fragments/layout :: icon('menu')}"></i><i th:replace="~{fragments/layout :: icon('close')}"></i></span> Danh mục</summary>
                         <div class="mega-panel">
                             <ul class="mega-list">
                                 <li class="mega-group" th:each="group : ${menu}">
                                     <div class="mega-group-head">
                                         <a class="mega-group-link" th:href="@{/products(categoryId=${group.root.id})}" th:text="${group.root.name}">Nhóm</a>
-                                        <button type="button" class="mega-toggle" aria-expanded="false" th:aria-label="${'Mở nhóm ' + group.root.name}">›</button>
+                                        <button type="button" class="mega-toggle" aria-expanded="false" th:aria-label="${'Mở nhóm ' + group.root.name}"><i th:replace="~{fragments/layout :: icon('chevron-right')}"></i></button>
                                     </div>
                                     <div class="mega-columns">
                                         <div class="mega-column" th:each="column : ${group.columns}">
@@ -110,7 +111,7 @@
                     <div class="footer-links">
                         <a th:each="c : ${shortcuts}" th:href="@{/products(categoryId=${c.id})}" th:text="${c.name}">Danh mục</a>
                     </div>
-                    <a th:href="@{/products}">Tất cả sản phẩm →</a>
+                    <a th:href="@{/products}">Tất cả sản phẩm <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                 </nav>
                 <nav class="footer-col" aria-label="Chính sách">
                     <h4>Chính sách</h4>
@@ -130,17 +131,17 @@
             </div>
             <div class="container footer-bottom">
                 <span>© 2026 PCSPACE · Đồ án Công nghệ Web, ĐH Công nghiệp TP.HCM (IUH)</span>
-                <a href="#top" class="back-to-top">Về đầu trang ↑</a>
             </div>
+            <a href="#" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang"><i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
         </footer>
         <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
             <div th:if="${success != null}" class="notice notice-success" role="status">
                 <span th:text="${success}"></span>
-                <button class="notice-close" type="button" aria-label="Đóng thông báo">×</button>
+                <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
             </div>
             <div th:if="${error != null}" class="notice notice-error" role="alert">
                 <span th:text="${error}"></span>
-                <button class="notice-close" type="button" aria-label="Đóng thông báo">×</button>
+                <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
             </div>
         </div>
         <span th:fragment="fieldError(name)" class="field-error"
@@ -157,7 +158,7 @@
             <!-- A bare number ("4", "16") means nothing without its label, so those chips keep the label. -->
             <ul class="spec-chips" th:if="${!#lists.isEmpty(product.specs)}">
                 <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}">
-                    <svg width="14" height="14" aria-hidden="true"><use th:href="@{'/images/spec-icons.svg#' + ${spec.key.icon}}"></use></svg>
+                    <i th:replace="~{fragments/layout :: icon(${spec.key.icon})}"></i>
                     <span th:text="${spec.value matches '[0-9]+' ? spec.key.label + ': ' + spec.value : spec.value}"></span></li>
             </ul>
             <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
@@ -169,36 +170,37 @@
             <span th:text="${'Hiển thị ' + (page.number * page.size + 1) + '–' + (page.number * page.size + page.numberOfElements) + ' / ' + page.totalElements + ' kết quả'}"></span>
             <div class="pagination-links" th:if="${page.totalPages > 1}">
                 <a th:if="${!page.first}" th:href="${'?page=' + (page.number - 1)}"
-                    th:attr="data-page=${page.number - 1}" aria-label="Trang trước">←</a>
+                    th:attr="data-page=${page.number - 1}" aria-label="Trang trước"><i th:replace="~{fragments/layout :: icon('chevron-left')}"></i></a>
                 <th:block th:each="n : ${#numbers.sequence(T(java.lang.Math).max(0, page.number - 2), T(java.lang.Math).min(page.totalPages - 1, page.number + 2))}"><span th:if="${n == page.number}" class="current" aria-current="page" th:text="${n + 1}"></span><a th:unless="${n == page.number}" th:href="${'?page=' + n}" th:attr="data-page=${n}" th:text="${n + 1}"></a></th:block>
                 <a th:if="${!page.last}" th:href="${'?page=' + (page.number + 1)}"
-                    th:attr="data-page=${page.number + 1}" aria-label="Trang sau">→</a>
+                    th:attr="data-page=${page.number + 1}" aria-label="Trang sau"><i th:replace="~{fragments/layout :: icon('chevron-right')}"></i></a>
             </div>
         </nav>
         <aside th:fragment="adminSidebar" class="admin-sidebar" id="admin-sidebar" aria-label="Quản trị cửa hàng">
             <a th:replace="~{fragments/layout :: brand}"></a>
             <p class="sidebar-caption">QUẢN TRỊ CỬA HÀNG</p>
             <nav class="admin-nav">
-                <a th:href="@{/admin}" th:classappend="${activePage == 'dashboard' ? 'active' : ''}"><img th:src="@{/images/icon-grid.svg}" width="20" height="20" alt="">Tổng quan</a>
-                <a th:href="@{/admin/orders}" th:classappend="${activePage == 'orders' ? 'active' : ''}"><img th:src="@{/images/icon-box.svg}" width="20" height="20" alt="">Đơn hàng</a>
-                <a th:href="@{/admin/products}" th:classappend="${activePage == 'products' ? 'active' : ''}"><img th:src="@{/images/icon-cpu.svg}" width="20" height="20" alt="">Sản phẩm</a>
-                <a th:href="@{/admin/categories}" th:classappend="${activePage == 'categories' ? 'active' : ''}"><img th:src="@{/images/icon-grid.svg}" width="20" height="20" alt="">Loại sản phẩm</a>
-                <a th:href="@{/admin/receipts}" th:classappend="${activePage == 'receipts' ? 'active' : ''}"><img th:src="@{/images/icon-truck.svg}" width="20" height="20" alt="">Nhập hàng</a>
-                <a th:href="@{/admin/stock}" th:classappend="${activePage == 'stock' ? 'active' : ''}"><img th:src="@{/images/icon-box.svg}" width="20" height="20" alt="">Tồn kho</a>
-                <a th:href="@{/admin/accounts}" th:classappend="${activePage == 'accounts' ? 'active' : ''}"><img th:src="@{/images/icon-admin-user.svg}" width="20" height="20" alt="">Tài khoản</a>
-                <a th:href="@{/admin/reports}" th:classappend="${activePage == 'reports' ? 'active' : ''}"><img th:src="@{/images/icon-chart.svg}" width="20" height="20" alt="">Doanh thu</a>
+                <a th:href="@{/admin}" th:classappend="${activePage == 'dashboard' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('grid')}"></i>Tổng quan</a>
+                <a th:href="@{/admin/orders}" th:classappend="${activePage == 'orders' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('cart')}"></i>Đơn hàng</a>
+                <a th:href="@{/admin/products}" th:classappend="${activePage == 'products' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('chip')}"></i>Sản phẩm</a>
+                <a th:href="@{/admin/categories}" th:classappend="${activePage == 'categories' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('layers')}"></i>Loại sản phẩm</a>
+                <a th:href="@{/admin/receipts}" th:classappend="${activePage == 'receipts' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('truck')}"></i>Nhập hàng</a>
+                <a th:href="@{/admin/stock}" th:classappend="${activePage == 'stock' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('box')}"></i>Tồn kho</a>
+                <a th:href="@{/admin/banners}" th:classappend="${activePage == 'banners' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('image')}"></i>Banner</a>
+                <a th:href="@{/admin/accounts}" th:classappend="${activePage == 'accounts' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('user')}"></i>Tài khoản</a>
+                <a th:href="@{/admin/reports}" th:classappend="${activePage == 'reports' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('chart')}"></i>Doanh thu</a>
             </nav>
             <div class="sidebar-bottom">
-                <a th:href="@{/}">← Xem cửa hàng</a>
-                <a th:href="@{/account/password}">Đổi mật khẩu</a>
+                <a th:href="@{/}"><i th:replace="~{fragments/layout :: icon('store')}"></i>Xem cửa hàng</a>
+                <a th:href="@{/account/password}"><i th:replace="~{fragments/layout :: icon('key')}"></i>Đổi mật khẩu</a>
                 <form th:action="@{/logout}" method="post">
-                    <button type="submit">Đăng xuất ↗</button>
+                    <button type="submit"><i th:replace="~{fragments/layout :: icon('logout')}"></i>Đăng xuất</button>
                 </form>
             </div>
         </aside>
         <header th:fragment="adminTopbar" class="admin-topbar">
             <button class="mobile-menu-button" type="button" data-toggle-sidebar aria-label="Mở điều hướng"
-                aria-controls="admin-sidebar" aria-expanded="false">☰</button>
+                aria-controls="admin-sidebar" aria-expanded="false"><i th:replace="~{fragments/layout :: icon('menu')}"></i></button>
             <div class="breadcrumbs">
                 <span>PCSPACE</span>
                 <span>/</span>
@@ -220,19 +222,10 @@
         <header th:fragment="authHeader" class="auth-header" id="top">
             <a th:replace="~{fragments/layout :: brand}"></a>
         </header>
-        <aside th:fragment="authStory" class="auth-story">
-            <span class="eyebrow">BẮT ĐẦU TỪ MỘT CHIẾC PC.</span>
-            <h2>
-                Không gian mới.
-                <br>
-                Khả năng mới.
-            </h2>
-            <p>
-                PC và linh kiện cho học tập, làm việc
-                <br>
-                và những trận game bạn yêu thích.
-            </p>
-            <img th:src="@{/images/auth-pc.svg}" alt="Máy tính PCSPACE">
+        <aside th:fragment="authSide" class="auth-side">
+            <a th:replace="~{fragments/layout :: brand}"></a>
+            <p class="auth-slogan">Góc máy của bạn,<br>bắt đầu từ đây.</p>
+            <img th:src="@{/images/products/cutout/amd-radeon-rx-7600-xt.webp}" alt="" width="954" height="559">
         </aside>
         <div th:fragment="orderItems(order)" class="table-wrap">
             <table>

@@ -67,7 +67,7 @@ public class CatalogService {
 
     /** Visible categories that have active products, directly or through a descendant. */
     public List<Category> categories(){
-        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
+        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
         Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
         Set<Long> withProducts=new HashSet<>();
         for(Category c:active){
@@ -84,7 +84,7 @@ public class CatalogService {
             if(Objects.equals(parent,parentId)){tree.add(c);appendChildren(c.getId(),all,tree);}
         }
     }
-    private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
+    static boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
     /** One in-stock product per category for variety, topped up with the newest products. */
     public List<Product> featured(){
         Map<Long,Product> picks=new LinkedHashMap<>();
@@ -104,7 +104,26 @@ public class CatalogService {
         return List.copyOf(unique);
     }
 
-    public record Shelf(Category category, List<String> brands, List<Product> products) {}
+    /** Brands that have an active product in this category or below it (every visible category when null). */
+    public List<String> brandsIn(Long categoryId) {
+        Set<Long> ids = visibleCategoryIds(categoryId);
+        Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))).stream()
+                .filter(p -> ids.contains(p.getCategory().getId()) && p.getBrand() != null && !p.getBrand().isBlank())
+                .forEach(p -> unique.add(p.getBrand()));
+        return List.copyOf(unique);
+    }
+
+    /** Active products per category, each counted in its category and in every parent. */
+    public Map<Long, Long> categoryCounts() {
+        Map<Long, Long> counts = new HashMap<>();
+        for (Product p : products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))))
+            for (Category c : breadcrumbTrail(p.getCategory())) counts.merge(c.getId(), 1L, Long::sum);
+        return counts;
+    }
+
+    /** One home row: the default products plus what each brand tab shows in their place. */
+    public record Shelf(Category category, List<String> brands, List<Product> products, Map<String, List<Product>> byBrand) {}
     public record HomeSections(List<Shelf> shelves, List<String> brands) {}
     private static final List<String> SHELF_NAMES=List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");
 
@@ -114,10 +133,16 @@ public class CatalogService {
         List<Category> all=categories();
         List<Shelf> shelves=SHELF_NAMES.stream().flatMap(name->all.stream().filter(c->c.getName().equals(name)).limit(1)).map(c->{
             List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(a->a.getId().equals(c.getId()))).toList();
-            // in stock first, then newest
-            return new Shelf(c,topBrands(own,5),own.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList());
+            List<String> brands=topBrands(own,5);
+            Map<String,List<Product>> byBrand=new LinkedHashMap<>();
+            for(String brand:brands)byBrand.put(brand,shelfPicks(own.stream().filter(p->brand.equalsIgnoreCase(p.getBrand())).toList()));
+            return new Shelf(c,brands,shelfPicks(own),byBrand);
         }).filter(s->!s.products().isEmpty()).limit(4).toList();
         return new HomeSections(shelves,topBrands(active,12));
+    }
+    /** Five products for a row: in stock first, then newest. */
+    private static List<Product> shelfPicks(List<Product> list){
+        return list.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList();
     }
     private static List<String> topBrands(List<Product> list,int limit){
         return list.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank())
@@ -138,7 +163,7 @@ public class CatalogService {
      */
     // shortcut: loads all active products on each page view; cache or aggregate in SQL when the catalog grows large.
     public List<MenuGroup> menu(){
-        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
+        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
         List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active")));
         return all.stream().filter(c->c.getParent()==null).map(root->{
             List<Category> children=all.stream().filter(c->c.getParent()!=null && c.getParent().getId().equals(root.getId())).toList();
@@ -170,7 +195,7 @@ public class CatalogService {
 
     public Category category(Long id) {
         if (id == null) return null;
-        return categories.findById(id).filter(this::visible).orElse(null);
+        return categories.findById(id).filter(CatalogService::visible).orElse(null);
     }
 
     /** Recommends related products using semantic vector similarity when available. */

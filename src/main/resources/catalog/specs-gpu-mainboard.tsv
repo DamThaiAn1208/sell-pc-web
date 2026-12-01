@@ -1,0 +1,1700 @@
+code	attribute	value	previous
+# VGA-AMD-RX7600XT https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600-xt.html
+VGA-AMD-RX7600XT	chip	AMD Radeon RX 7600 XT
+VGA-AMD-RX7600XT	vram	16 GB	16GB
+VGA-AMD-RX7600XT	memory_type	GDDR6
+VGA-AMD-RX7600XT	memory_bus	128 bit
+VGA-AMD-RX7600XT	gpu_architecture	AMD RDNA 3
+VGA-AMD-RX7600XT	shader_count	2048
+VGA-AMD-RX7600XT	boost_clock	Đến 2755 MHz
+VGA-AMD-RX7600XT	memory_speed	18 Gbps
+VGA-AMD-RX7600XT	outputs	DisplayPort 2.1, HDMI 2.1 (tùy phiên bản)
+VGA-AMD-RX7600XT	power_connector	2 × 8 pin
+VGA-AMD-RX7600XT	recommended_psu	600 W
+VGA-AMD-RX7600XT	dimensions	Dài 241 mm (tham chiếu AMD)
+VGA-AMD-RX7600XT	slot_width	2 khe (tham chiếu AMD)
+VGA-AMD-RX7600XT	power	190 W (TBP tham chiếu AMD)
+# PS-VGA-01 https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx3050-o6g/techspec/ https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-VGA-01	model_number	DUAL-RTX3050-O6G
+PS-VGA-01	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-01	vram	6 GB	6GB
+PS-VGA-01	memory_type	GDDR6
+PS-VGA-01	memory_bus	96 bit
+PS-VGA-01	gpu_architecture	NVIDIA Ampere
+PS-VGA-01	shader_count	2304
+PS-VGA-01	boost_clock	1507 MHz mặc định, 1537 MHz chế độ OC
+PS-VGA-01	memory_speed	14 Gbps
+PS-VGA-01	pcie	PCIe 4.0
+PS-VGA-01	outputs	1 × HDMI 2.1, 1 × DisplayPort 1.4a, 1 × DVI-D
+PS-VGA-01	power_connector	Không cần nguồn phụ
+PS-VGA-01	recommended_psu	450 W
+PS-VGA-01	dimensions	201 × 120 × 37 mm
+PS-VGA-01	slot_width	2 khe
+# PS-VGA-02 https://www.msi.com/Graphics-Card/GeForce-RTX-3050-VENTUS-2X-6G-OC/Specification https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-VGA-02	model_number	GeForce RTX 3050 VENTUS 2X 6G OC
+PS-VGA-02	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-02	vram	6 GB	6GB
+PS-VGA-02	memory_type	GDDR6
+PS-VGA-02	memory_bus	96 bit
+PS-VGA-02	gpu_architecture	NVIDIA Ampere
+PS-VGA-02	shader_count	2304
+PS-VGA-02	boost_clock	1492 MHz
+PS-VGA-02	memory_speed	14 Gbps
+PS-VGA-02	pcie	PCIe 4.0 x16 (chạy x8)
+PS-VGA-02	outputs	2 × HDMI 2.1, 1 × DisplayPort 1.4a
+PS-VGA-02	power_connector	Không cần nguồn phụ
+PS-VGA-02	recommended_psu	300 W
+PS-VGA-02	dimensions	189 × 109 × 42 mm
+PS-VGA-02	power	70 W
+# PS-VGA-03 https://www.gigabyte.com/us/Graphics-Card/GV-N3050WF2OCV2-6GD/sp https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-VGA-03	model_number	GV-N3050WF2OCV2-6GD
+PS-VGA-03	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-03	vram	6 GB	6GB
+PS-VGA-03	memory_type	GDDR6
+PS-VGA-03	memory_bus	96 bit
+PS-VGA-03	gpu_architecture	NVIDIA Ampere
+PS-VGA-03	shader_count	2304
+PS-VGA-03	boost_clock	1477 MHz
+PS-VGA-03	memory_speed	14 Gbps
+PS-VGA-03	pcie	PCIe 4.0
+PS-VGA-03	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-03	power_connector	Không cần nguồn phụ
+PS-VGA-03	recommended_psu	300 W
+PS-VGA-03	dimensions	191 × 111 × 36 mm
+# PS-VGA-04 https://tncstore.vn/collections/vga-colorful https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-VGA-04	model_number	GeForce RTX 3050 6GB V4-V
+PS-VGA-04	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-04	vram	6 GB	6GB
+PS-VGA-04	memory_type	GDDR6
+PS-VGA-04	memory_bus	96 bit
+PS-VGA-04	gpu_architecture	NVIDIA Ampere
+PS-VGA-04	shader_count	2304
+# PS-VGA-05 https://inno3d.com/product/inno3d-geforce-rtx-3050-6gb-twin-x2-v2
+PS-VGA-05	model_number	GeForce RTX 3050 6GB TWIN X2 V2
+PS-VGA-05	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-05	vram	6 GB	6GB
+PS-VGA-05	memory_type	GDDR6
+PS-VGA-05	memory_bus	96 bit
+PS-VGA-05	gpu_architecture	NVIDIA Ampere
+PS-VGA-05	shader_count	2304
+PS-VGA-05	boost_clock	1470 MHz
+PS-VGA-05	memory_speed	14 Gbps
+PS-VGA-05	pcie	PCIe 4.0
+PS-VGA-05	outputs	HDMI 2.1, DisplayPort 1.4a, DVI-D
+PS-VGA-05	power_connector	Không cần nguồn phụ
+PS-VGA-05	recommended_psu	450 W
+PS-VGA-05	dimensions	222 × 120 mm (dài × cao)
+PS-VGA-05	slot_width	2 khe
+# PS-VGA-06 https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o16g/techspec/ https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/
+PS-VGA-06	model_number	DUAL-RTX5060TI-O16G
+PS-VGA-06	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060 Ti
+PS-VGA-06	vram	16 GB	16GB
+PS-VGA-06	memory_type	GDDR7
+PS-VGA-06	memory_bus	128 bit
+PS-VGA-06	gpu_architecture	NVIDIA Blackwell
+PS-VGA-06	shader_count	4608
+PS-VGA-06	boost_clock	2602 MHz mặc định, 2632 MHz chế độ OC
+PS-VGA-06	memory_speed	28 Gbps
+PS-VGA-06	pcie	PCIe 5.0
+PS-VGA-06	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-06	power_connector	1 × 8 pin
+PS-VGA-06	recommended_psu	550 W
+PS-VGA-06	dimensions	229 × 120 × 50 mm
+PS-VGA-06	slot_width	2,5 khe
+# PS-VGA-07 https://www.msi.com/Graphics-Card/GeForce-RTX-5060-Ti-16G-SHADOW-2X-OC-PLUS/Specification https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/
+PS-VGA-07	model_number	G506T-16S2CP
+PS-VGA-07	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060 Ti
+PS-VGA-07	vram	16 GB	16GB
+PS-VGA-07	memory_type	GDDR7
+PS-VGA-07	memory_bus	128 bit
+PS-VGA-07	gpu_architecture	NVIDIA Blackwell
+PS-VGA-07	shader_count	4608
+PS-VGA-07	boost_clock	2602 MHz mặc định, 2617 MHz với MSI Center
+PS-VGA-07	memory_speed	28 Gbps
+PS-VGA-07	pcie	PCIe 5.0 x16 (chạy x8)
+PS-VGA-07	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-07	power_connector	1 × 8 pin
+PS-VGA-07	recommended_psu	600 W
+PS-VGA-07	dimensions	226 × 126 × 41 mm
+PS-VGA-07	power	180 W
+# PS-VGA-08 https://www.leadtek.com/eng/products/workstation_graphics%282%29/nvidia_rtx_a400%2851013%29/detail
+PS-VGA-08	model_number	NVIDIA RTX A400
+PS-VGA-08	chip	NVIDIA RTX A400
+PS-VGA-08	vram	4 GB	4GB
+PS-VGA-08	memory_type	GDDR6
+PS-VGA-08	memory_bus	64 bit
+PS-VGA-08	gpu_architecture	NVIDIA Ampere
+PS-VGA-08	shader_count	768
+PS-VGA-08	pcie	PCIe 4.0 x8
+PS-VGA-08	outputs	4 × Mini DisplayPort 1.4a
+PS-VGA-08	dimensions	162,6 × 68,6 mm (dài × cao)
+PS-VGA-08	slot_width	1 khe, low profile
+PS-VGA-08	power	50 W tối đa
+# PS-VGA-09 https://www.asus.com/in/motherboards-components/graphics-cards/dual/dual-rx9050-o8g/techspec/ https://www.amd.com/en/products/specifications/graphics.html
+PS-VGA-09	model_number	DUAL-RX9050-O8G
+PS-VGA-09	chip	AMD Radeon RX 9050	Radeon RX 9050
+PS-VGA-09	vram	8 GB	8GB
+PS-VGA-09	memory_type	GDDR6
+PS-VGA-09	memory_bus	128 bit
+PS-VGA-09	gpu_architecture	AMD RDNA 4
+PS-VGA-09	shader_count	1024
+PS-VGA-09	boost_clock	Đến 2760 MHz mặc định, 2770 MHz chế độ OC
+PS-VGA-09	memory_speed	18 Gbps
+PS-VGA-09	pcie	PCIe 5.0
+PS-VGA-09	outputs	1 × HDMI 2.1, 2 × DisplayPort 2.1a
+PS-VGA-09	power_connector	1 × 8 pin
+PS-VGA-09	recommended_psu	550 W
+PS-VGA-09	dimensions	203 × 120,2 × 40 mm
+PS-VGA-09	slot_width	2 khe
+# PS-VGA-10 https://www.gigabyte.com/Graphics-Card/GV-R65XTEAGLE-4GD/sp
+PS-VGA-10	model_number	GV-R65XTEAGLE-4GD
+PS-VGA-10	chip	AMD Radeon RX 6500 XT	Radeon RX 6500 XT
+PS-VGA-10	vram	4 GB	4GB
+PS-VGA-10	memory_type	GDDR6
+PS-VGA-10	memory_bus	64 bit
+PS-VGA-10	gpu_architecture	AMD RDNA 2
+PS-VGA-10	shader_count	1024
+PS-VGA-10	boost_clock	Đến 2815 MHz
+PS-VGA-10	memory_speed	18 Gbps
+PS-VGA-10	pcie	PCIe 4.0
+PS-VGA-10	outputs	1 × HDMI 2.1, 1 × DisplayPort 1.4a
+PS-VGA-10	power_connector	1 × 6 pin
+PS-VGA-10	recommended_psu	400 W
+PS-VGA-10	dimensions	192 × 117 × 38 mm
+# PS-VGA-11 https://www.asus.com/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/
+PS-VGA-11	model_number	PRIME-RX9070XT-O16G
+PS-VGA-11	chip	AMD Radeon RX 9070 XT	Radeon RX 9070 XT
+PS-VGA-11	vram	16 GB	16GB
+PS-VGA-11	memory_type	GDDR6
+PS-VGA-11	memory_bus	256 bit
+PS-VGA-11	gpu_architecture	AMD RDNA 4
+PS-VGA-11	shader_count	4096
+PS-VGA-11	boost_clock	Đến 3010 MHz mặc định, 3030 MHz chế độ OC
+PS-VGA-11	memory_speed	20 Gbps
+PS-VGA-11	pcie	PCIe 5.0
+PS-VGA-11	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1a
+PS-VGA-11	power_connector	3 × 8 pin
+PS-VGA-11	recommended_psu	750 W
+PS-VGA-11	dimensions	312 × 130 × 50 mm
+PS-VGA-11	slot_width	2,5 khe
+# PS-VGA-12 https://www.gigabyte.com/de/Graphics-Card/GV-R76GAMING-OC-8GD-rev-10-11/sp
+PS-VGA-12	model_number	GV-R76GAMING OC-8GD
+PS-VGA-12	chip	AMD Radeon RX 7600	Radeon RX 7600
+PS-VGA-12	vram	8 GB	8GB
+PS-VGA-12	memory_type	GDDR6
+PS-VGA-12	memory_bus	128 bit
+PS-VGA-12	gpu_architecture	AMD RDNA 3
+PS-VGA-12	shader_count	2048
+PS-VGA-12	boost_clock	Đến 2755 MHz
+PS-VGA-12	memory_speed	18 Gbps
+PS-VGA-12	pcie	PCIe 4.0
+PS-VGA-12	outputs	2 × HDMI 2.1a, 2 × DisplayPort 1.4a
+PS-VGA-12	power_connector	1 × 8 pin
+PS-VGA-12	recommended_psu	550 W
+PS-VGA-12	dimensions	282 × 115 × 50 mm
+# PS-VGA-13 https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rx6500xt-o4g/techspec/
+PS-VGA-13	model_number	DUAL-RX6500XT-O4G
+PS-VGA-13	chip	AMD Radeon RX 6500 XT	Radeon RX 6500 XT
+PS-VGA-13	vram	4 GB	4GB
+PS-VGA-13	memory_type	GDDR6
+PS-VGA-13	memory_bus	64 bit
+PS-VGA-13	gpu_architecture	AMD RDNA 2
+PS-VGA-13	shader_count	1024
+PS-VGA-13	boost_clock	Đến 2820 MHz chế độ OC
+PS-VGA-13	memory_speed	18 Gbps
+PS-VGA-13	pcie	PCIe 4.0
+PS-VGA-13	outputs	1 × HDMI 2.1, 1 × DisplayPort 1.4a
+PS-VGA-13	power_connector	1 × 6 pin
+PS-VGA-13	recommended_psu	500 W
+PS-VGA-13	dimensions	201 × 128 × 40 mm
+PS-VGA-13	slot_width	2 khe
+# PS-VGA-14 https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rx9060xt-16g/techspec/
+PS-VGA-14	model_number	DUAL-RX9060XT-16G
+PS-VGA-14	chip	AMD Radeon RX 9060 XT	Radeon RX 9060 XT
+PS-VGA-14	vram	16 GB	16GB
+PS-VGA-14	memory_type	GDDR6
+PS-VGA-14	memory_bus	128 bit
+PS-VGA-14	gpu_architecture	AMD RDNA 4
+PS-VGA-14	shader_count	2048
+PS-VGA-14	boost_clock	Đến 3230 MHz mặc định, 3250 MHz chế độ OC
+PS-VGA-14	memory_speed	20 Gbps
+PS-VGA-14	pcie	PCIe 5.0
+PS-VGA-14	outputs	1 × HDMI 2.1b, 2 × DisplayPort 2.1a
+PS-VGA-14	power_connector	1 × 8 pin
+PS-VGA-14	recommended_psu	550 W
+PS-VGA-14	dimensions	202 × 120 × 49 mm
+PS-VGA-14	slot_width	2,5 khe
+# PS-VGA-15 https://phongvu.vn/vga-asus-dual-rx6400-4g--s220805980 https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6400.html
+PS-VGA-15	model_number	DUAL-RX6400-4G
+PS-VGA-15	chip	AMD Radeon RX 6400	Radeon RX 6400
+PS-VGA-15	vram	4 GB	4GB
+PS-VGA-15	memory_type	GDDR6
+PS-VGA-15	memory_bus	64 bit
+PS-VGA-15	gpu_architecture	AMD RDNA 2
+PS-VGA-15	shader_count	768
+PS-VGA-15	memory_speed	16 Gbps
+PS-VGA-15	pcie	PCIe 4.0
+PS-VGA-15	outputs	1 × HDMI 2.1, 1 × DisplayPort 1.4a
+# PS-VGA-16 https://www.asus.com/motherboards-components/graphics-cards/prime/prime-rx9070-o16g/techspec/
+PS-VGA-16	model_number	PRIME-RX9070-O16G
+PS-VGA-16	chip	AMD Radeon RX 9070	Radeon RX 9070
+PS-VGA-16	vram	16 GB	16GB
+PS-VGA-16	memory_type	GDDR6
+PS-VGA-16	memory_bus	256 bit
+PS-VGA-16	gpu_architecture	AMD RDNA 4
+PS-VGA-16	shader_count	3584
+PS-VGA-16	boost_clock	Đến 2590 MHz mặc định, 2610 MHz chế độ OC
+PS-VGA-16	memory_speed	20 Gbps
+PS-VGA-16	pcie	PCIe 5.0
+PS-VGA-16	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1a
+PS-VGA-16	power_connector	2 × 8 pin
+PS-VGA-16	recommended_psu	650 W
+PS-VGA-16	dimensions	312 × 130 × 50 mm
+PS-VGA-16	slot_width	2,5 khe
+# PS-VGA-17 https://www.gigabyte.com/Graphics-Card/GV-R9700AI-TOP-32GD-rev-10/sp
+PS-VGA-17	model_number	GV-R9700AI TOP-32GD
+PS-VGA-17	chip	AMD Radeon AI PRO R9700	AMD Radeon™ AI PRO R9700
+PS-VGA-17	vram	32 GB	32GB GDDR6 ( 640 GB/s / 256-bit )
+PS-VGA-17	memory_type	GDDR6
+PS-VGA-17	memory_bus	256 bit
+PS-VGA-17	gpu_architecture	AMD RDNA 4
+PS-VGA-17	shader_count	4096
+PS-VGA-17	boost_clock	2920 MHz
+PS-VGA-17	memory_speed	20 Gbps
+PS-VGA-17	pcie	PCIe 5.0 x16
+PS-VGA-17	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1a
+PS-VGA-17	power_connector	1 × 16 pin
+PS-VGA-17	recommended_psu	750 W
+PS-VGA-17	dimensions	267 × 111 × 40 mm
+PS-VGA-17	slot_width	2 khe
+# PS-VGA-18 https://www.gigabyte.com/Graphics-Card/GV-N3060WF2OC-12GD-rev-10/sp
+PS-VGA-18	model_number	GV-N3060WF2OC-12GD
+PS-VGA-18	chip	NVIDIA GeForce RTX 3060	GeForce RTX 3060
+PS-VGA-18	vram	12 GB	12GB GDDR6 ( 15000 MHz / 192-bit )
+PS-VGA-18	memory_type	GDDR6
+PS-VGA-18	memory_bus	192 bit
+PS-VGA-18	gpu_architecture	NVIDIA Ampere
+PS-VGA-18	shader_count	3584
+PS-VGA-18	boost_clock	1792 MHz
+PS-VGA-18	memory_speed	15 Gbps
+PS-VGA-18	pcie	PCIe 4.0 x16
+PS-VGA-18	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-18	power_connector	1 × 8 pin
+PS-VGA-18	recommended_psu	550 W
+PS-VGA-18	dimensions	198 × 121 × 39 mm
+# PS-VGA-19 https://www.gigabyte.com/Graphics-Card/GV-N306TVISION-OC-8GD-rev-20/sp
+PS-VGA-19	model_number	GV-N306TVISION OC-8GD (rev. 2.0)
+PS-VGA-19	chip	NVIDIA GeForce RTX 3060 Ti	GeForce RTX 3060
+PS-VGA-19	vram	8 GB	8GB GDDR6 ( 14000 MHz / 256-bit )
+PS-VGA-19	memory_type	GDDR6
+PS-VGA-19	memory_bus	256 bit
+PS-VGA-19	gpu_architecture	NVIDIA Ampere
+PS-VGA-19	shader_count	4864
+PS-VGA-19	boost_clock	1755 MHz
+PS-VGA-19	memory_speed	14 Gbps
+PS-VGA-19	pcie	PCIe 4.0 x16
+PS-VGA-19	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-19	power_connector	1 × 8 pin và 1 × 6 pin
+PS-VGA-19	recommended_psu	650 W
+PS-VGA-19	dimensions	281 × 115 × 40 mm
+# PS-VGA-20 https://www.gigabyte.com/in/Graphics-Card/GV-N306TEAGLE-OC-8GD-rev-20/sp
+PS-VGA-20	model_number	GV-N306TEAGLE OC-8GD (rev. 2.0)
+PS-VGA-20	chip	NVIDIA GeForce RTX 3060 Ti	GeForce RTX 3060Ti
+PS-VGA-20	vram	8 GB	8GB GDDR6 ( 14000 MHz / 256-bit )
+PS-VGA-20	memory_type	GDDR6
+PS-VGA-20	memory_bus	256 bit
+PS-VGA-20	gpu_architecture	NVIDIA Ampere
+PS-VGA-20	shader_count	4864
+PS-VGA-20	boost_clock	1695 MHz
+PS-VGA-20	memory_speed	14 Gbps
+PS-VGA-20	pcie	PCIe 4.0 x16
+PS-VGA-20	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-20	power_connector	1 × 8 pin
+PS-VGA-20	recommended_psu	600 W
+PS-VGA-20	dimensions	242 × 124 × 41 mm
+# PS-VGA-21 https://www.gigabyte.com/Graphics-Card/GV-N166SOC-6GD/sp
+PS-VGA-21	model_number	GV-N166SOC-6GD
+PS-VGA-21	chip	NVIDIA GeForce GTX 1660 SUPER	GeForce GTX 1660 Super
+PS-VGA-21	vram	6 GB	6GB GDDR6 ( 14000 MHz / 192-bit )
+PS-VGA-21	memory_type	GDDR6
+PS-VGA-21	memory_bus	192 bit
+PS-VGA-21	gpu_architecture	NVIDIA Turing
+PS-VGA-21	shader_count	1408
+PS-VGA-21	boost_clock	1830 MHz
+PS-VGA-21	memory_speed	14 Gbps
+PS-VGA-21	pcie	PCIe 3.0 x16
+PS-VGA-21	outputs	1 × HDMI 2.0b, 3 × DisplayPort 1.4
+PS-VGA-21	power_connector	1 × 8 pin
+PS-VGA-21	recommended_psu	450 W
+PS-VGA-21	dimensions	225,65 × 122,02 × 40,5 mm
+# PS-VGA-22 https://www.gigabyte.com/Graphics-Card/GV-N3060GAMING-OC-12GD-rev-20/sp
+PS-VGA-22	model_number	GV-N3060GAMING OC-12GD (rev. 2.0)
+PS-VGA-22	chip	NVIDIA GeForce RTX 3060	GeForce RTX 3060
+PS-VGA-22	vram	12 GB	12GB GDDR6 ( 15000 MHz / 192-bit )
+PS-VGA-22	memory_type	GDDR6
+PS-VGA-22	memory_bus	192 bit
+PS-VGA-22	gpu_architecture	NVIDIA Ampere
+PS-VGA-22	shader_count	3584
+PS-VGA-22	boost_clock	1837 MHz
+PS-VGA-22	memory_speed	15 Gbps
+PS-VGA-22	pcie	PCIe 4.0 x16
+PS-VGA-22	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-22	power_connector	1 × 8 pin
+PS-VGA-22	recommended_psu	550 W
+PS-VGA-22	dimensions	282 × 117 × 41 mm
+# PS-VGA-23 https://www.gigabyte.com/Graphics-Card/GV-N3050EAGLE-OC-8GD/sp
+PS-VGA-23	model_number	GV-N3050EAGLE OC-8GD
+PS-VGA-23	chip	NVIDIA GeForce RTX 3050	GeForce RTX 3050
+PS-VGA-23	vram	8 GB	8GB GDDR6 ( 14000 MHz / 128-bit )
+PS-VGA-23	memory_type	GDDR6
+PS-VGA-23	memory_bus	128 bit
+PS-VGA-23	gpu_architecture	NVIDIA Ampere
+PS-VGA-23	shader_count	2560
+PS-VGA-23	boost_clock	1792 MHz
+PS-VGA-23	memory_speed	14 Gbps
+PS-VGA-23	pcie	PCIe 4.0
+PS-VGA-23	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-23	power_connector	1 × 8 pin
+PS-VGA-23	recommended_psu	450 W
+PS-VGA-23	dimensions	213 × 120 × 41 mm
+# PS-VGA-24 https://www.gigabyte.com/Graphics-Card/GV-N3060VISION-OC-12GD-rev-20/sp
+PS-VGA-24	model_number	GV-N3060VISION OC-12GD (rev. 2.0)
+PS-VGA-24	chip	NVIDIA GeForce RTX 3060	GeForce RTX 3060
+PS-VGA-24	vram	12 GB	12GB GDDR6 ( 15000 MHz / 192-bit )
+PS-VGA-24	memory_type	GDDR6
+PS-VGA-24	memory_bus	192 bit
+PS-VGA-24	gpu_architecture	NVIDIA Ampere
+PS-VGA-24	shader_count	3584
+PS-VGA-24	boost_clock	1837 MHz
+PS-VGA-24	memory_speed	15 Gbps
+PS-VGA-24	pcie	PCIe 4.0 x16
+PS-VGA-24	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-24	power_connector	1 × 8 pin
+PS-VGA-24	recommended_psu	550 W
+PS-VGA-24	dimensions	280 × 116 × 41 mm
+# PS-VGA-25 https://www.nvidia.com/en-gb/geforce/graphics-cards/rtx-2060
+PS-VGA-25	chip	NVIDIA GeForce RTX 2060	GeForce RTX 2060
+PS-VGA-25	vram	6 GB	6GB GDDR6 ( 14000 MHz / 192-bit )
+PS-VGA-25	memory_type	GDDR6
+PS-VGA-25	memory_bus	192 bit
+PS-VGA-25	gpu_architecture	NVIDIA Turing
+PS-VGA-25	shader_count	1920
+PS-VGA-25	memory_speed	14 Gbps
+# PS-VGA-26 https://www.gigabyte.com/Graphics-Card/GV-N3060EAGLE-OC-12GD-rev-20/sp
+PS-VGA-26	model_number	GV-N3060EAGLE OC-12GD (rev. 2.0)
+PS-VGA-26	chip	NVIDIA GeForce RTX 3060	GeForce RTX 3060
+PS-VGA-26	vram	12 GB	12GB GDDR6 ( 15000 MHz / 192-bit )
+PS-VGA-26	memory_type	GDDR6
+PS-VGA-26	memory_bus	192 bit
+PS-VGA-26	gpu_architecture	NVIDIA Ampere
+PS-VGA-26	shader_count	3584
+PS-VGA-26	boost_clock	1807 MHz
+PS-VGA-26	memory_speed	15 Gbps
+PS-VGA-26	pcie	PCIe 4.0 x16
+PS-VGA-26	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-26	power_connector	1 × 8 pin
+PS-VGA-26	recommended_psu	550 W
+PS-VGA-26	dimensions	242 × 124 × 41 mm
+# PS-VGA-27 https://www.gigabyte.com/Graphics-Card/GV-N506TWF2-16GD/sp
+PS-VGA-27	model_number	GV-N506TWF2-16GD
+PS-VGA-27	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-27	vram	16 GB	16GB GDDR7 ( 28 Gbps / 128-bit )
+PS-VGA-27	memory_type	GDDR7
+PS-VGA-27	memory_bus	128 bit
+PS-VGA-27	gpu_architecture	NVIDIA Blackwell
+PS-VGA-27	shader_count	4608
+PS-VGA-27	boost_clock	2572 MHz
+PS-VGA-27	memory_speed	28 Gbps
+PS-VGA-27	pcie	PCIe 5.0
+PS-VGA-27	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-27	power_connector	1 × 8 pin
+PS-VGA-27	recommended_psu	650 W
+PS-VGA-27	dimensions	208 × 120 × 40 mm
+# PS-VGA-28 https://www.gigabyte.com/Graphics-Card/GV-N506TGAMING-OC-16GD/sp
+PS-VGA-28	model_number	GV-N506TGAMING OC-16GD
+PS-VGA-28	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-28	vram	16 GB	16GB GDDR7 ( 28 Gbps / 128-bit )
+PS-VGA-28	memory_type	GDDR7
+PS-VGA-28	memory_bus	128 bit
+PS-VGA-28	gpu_architecture	NVIDIA Blackwell
+PS-VGA-28	shader_count	4608
+PS-VGA-28	boost_clock	2647 MHz
+PS-VGA-28	memory_speed	28 Gbps
+PS-VGA-28	pcie	PCIe 5.0
+PS-VGA-28	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-28	power_connector	1 × 8 pin
+PS-VGA-28	recommended_psu	650 W
+PS-VGA-28	dimensions	281 × 119 × 40 mm
+# PS-VGA-29 https://www.gigabyte.com/Graphics-Card/GV-N506TEAGLEOC-ICE-16GD/sp
+PS-VGA-29	model_number	GV-N506TEAGLEOC ICE-16GD
+PS-VGA-29	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-29	vram	16 GB	16GB GDDR7 ( 28 Gbps / 128-bit )
+PS-VGA-29	memory_type	GDDR7
+PS-VGA-29	memory_bus	128 bit
+PS-VGA-29	gpu_architecture	NVIDIA Blackwell
+PS-VGA-29	shader_count	4608
+PS-VGA-29	boost_clock	2617 MHz
+PS-VGA-29	memory_speed	28 Gbps
+PS-VGA-29	pcie	PCIe 5.0
+PS-VGA-29	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-29	power_connector	1 × 8 pin
+PS-VGA-29	recommended_psu	650 W
+PS-VGA-29	dimensions	215 × 122 × 40 mm
+# PS-VGA-30 https://www.gigabyte.com/Graphics-Card/GV-N506TEAGLE-OC-16GD/sp
+PS-VGA-30	model_number	GV-N506TEAGLE OC-16GD
+PS-VGA-30	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-30	vram	16 GB	16GB GDDR7 ( 28 Gbps / 128-bit )
+PS-VGA-30	memory_type	GDDR7
+PS-VGA-30	memory_bus	128 bit
+PS-VGA-30	gpu_architecture	NVIDIA Blackwell
+PS-VGA-30	shader_count	4608
+PS-VGA-30	boost_clock	2617 MHz
+PS-VGA-30	memory_speed	28 Gbps
+PS-VGA-30	pcie	PCIe 5.0
+PS-VGA-30	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-30	power_connector	1 × 8 pin
+PS-VGA-30	recommended_psu	650 W
+PS-VGA-30	dimensions	215 × 122 × 40 mm
+# PS-VGA-31 https://www.gigabyte.com/Graphics-Card/GV-R9070GAMING-OC-16GD/sp
+PS-VGA-31	model_number	GV-R9070GAMING OC-16GD
+PS-VGA-31	chip	AMD Radeon RX 9070	Radeon RX 9070
+PS-VGA-31	vram	16 GB	16GB GDDR6 ( 20Gbps / 256-bit )
+PS-VGA-31	memory_type	GDDR6
+PS-VGA-31	memory_bus	256 bit
+PS-VGA-31	gpu_architecture	AMD RDNA 4
+PS-VGA-31	shader_count	3584
+PS-VGA-31	boost_clock	2700 MHz
+PS-VGA-31	memory_speed	20 Gbps
+PS-VGA-31	pcie	PCIe 5.0
+PS-VGA-31	outputs	2 × HDMI 2.1b, 2 × DisplayPort 2.1a
+PS-VGA-31	power_connector	2 × 8 pin
+PS-VGA-31	recommended_psu	750 W
+PS-VGA-31	dimensions	288 × 132 × 50 mm
+# PS-VGA-32 https://www.gigabyte.com/Graphics-Card/GV-N5070AORUS-M-12GD/sp
+PS-VGA-32	model_number	GV-N5070AORUS M-12GD
+PS-VGA-32	chip	NVIDIA GeForce RTX 5070	GeForce RTX 5070
+PS-VGA-32	vram	12 GB	12GB GDDR7 ( 28Gbps / 192-bit )
+PS-VGA-32	memory_type	GDDR7
+PS-VGA-32	memory_bus	192 bit
+PS-VGA-32	gpu_architecture	NVIDIA Blackwell
+PS-VGA-32	shader_count	6144
+PS-VGA-32	boost_clock	2715 MHz
+PS-VGA-32	memory_speed	28 Gbps
+PS-VGA-32	pcie	PCIe 5.0
+PS-VGA-32	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-32	power_connector	1 × 16 pin
+PS-VGA-32	recommended_psu	750 W
+PS-VGA-32	dimensions	317 × 136 × 64 mm
+# PS-VGA-33 https://www.gigabyte.com/Graphics-Card/GV-N506TAERO-OC-16GD/sp
+PS-VGA-33	model_number	GV-N506TAERO OC-16GD
+PS-VGA-33	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-33	vram	16 GB	16GB GDDR7 ( 2647 MHz (Reference card :2572 MHz) / 128-bit )
+PS-VGA-33	memory_type	GDDR7
+PS-VGA-33	memory_bus	128 bit
+PS-VGA-33	gpu_architecture	NVIDIA Blackwell
+PS-VGA-33	shader_count	4608
+PS-VGA-33	boost_clock	2647 MHz
+PS-VGA-33	memory_speed	28 Gbps
+PS-VGA-33	pcie	PCIe 5.0
+PS-VGA-33	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-33	power_connector	1 × 8 pin
+PS-VGA-33	recommended_psu	650 W
+PS-VGA-33	dimensions	281 × 117 × 40 mm
+# PS-VGA-34 https://www.gigabyte.com/us/Graphics-Card/GV-N5070GAMING-OC-12GD/sp
+PS-VGA-34	model_number	GV-N5070GAMING OC-12GD
+PS-VGA-34	chip	NVIDIA GeForce RTX 5070	GeForce RTX 5070
+PS-VGA-34	vram	12 GB	12GB GDDR7 ( 28Gbps / 192-bit )
+PS-VGA-34	memory_type	GDDR7
+PS-VGA-34	memory_bus	192 bit
+PS-VGA-34	gpu_architecture	NVIDIA Blackwell
+PS-VGA-34	shader_count	6144
+PS-VGA-34	boost_clock	2625 MHz
+PS-VGA-34	memory_speed	28 Gbps
+PS-VGA-34	pcie	PCIe 5.0
+PS-VGA-34	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-34	power_connector	1 × 16 pin
+PS-VGA-34	recommended_psu	750 W
+PS-VGA-34	dimensions	327 × 132 × 56 mm
+# PS-VGA-35 https://www.gigabyte.com/Graphics-Card/GV-N506TAORUS-E-16GD/sp
+PS-VGA-35	model_number	GV-N506TAORUS E-16GD
+PS-VGA-35	chip	NVIDIA GeForce RTX 5060 Ti	GeForce RTX 5060Ti
+PS-VGA-35	vram	16 GB	16GB GDDR7 ( 28 Gbps / 128-bit )
+PS-VGA-35	memory_type	GDDR7
+PS-VGA-35	memory_bus	128 bit
+PS-VGA-35	gpu_architecture	NVIDIA Blackwell
+PS-VGA-35	shader_count	4608
+PS-VGA-35	boost_clock	2722 MHz
+PS-VGA-35	memory_speed	28 Gbps
+PS-VGA-35	pcie	PCIe 5.0
+PS-VGA-35	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-35	power_connector	1 × 8 pin
+PS-VGA-35	recommended_psu	650 W
+PS-VGA-35	dimensions	329 × 128 × 41 mm
+# PS-VGA-36 https://www.gigabyte.com/vn/Professional-Graphics-Card/NVIDIA-RTX-A4000-rev-10 https://www.nvidia.com/en-us/products/workstations/rtx-a4000/
+PS-VGA-36	model_number	NVIDIA RTX A4000 (rev. 1.0)
+PS-VGA-36	chip	NVIDIA RTX A4000	Quadro RTX 4000
+PS-VGA-36	vram	16 GB	16GB GDDR6 ( 448 GB/s / 256-bit )
+PS-VGA-36	memory_type	GDDR6 ECC
+PS-VGA-36	memory_bus	256 bit
+PS-VGA-36	gpu_architecture	NVIDIA Ampere
+PS-VGA-36	shader_count	6144
+PS-VGA-36	pcie	PCIe 4.0 x16
+PS-VGA-36	outputs	4 × DisplayPort 1.4a
+PS-VGA-36	dimensions	241,3 × 111,8 mm
+PS-VGA-36	slot_width	1 khe
+PS-VGA-36	power	140 W tối đa
+# PS-VGA-37 https://www.gigabyte.com/us/Graphics-Card/GV-N5070EAGLE-OC-12GD/sp
+PS-VGA-37	model_number	GV-N5070EAGLE OC-12GD
+PS-VGA-37	chip	NVIDIA GeForce RTX 5070	GeForce RTX 5070
+PS-VGA-37	vram	12 GB	12GB GDDR7 ( 28Gbps / 192-bit )
+PS-VGA-37	memory_type	GDDR7
+PS-VGA-37	memory_bus	192 bit
+PS-VGA-37	gpu_architecture	NVIDIA Blackwell
+PS-VGA-37	shader_count	6144
+PS-VGA-37	boost_clock	2587 MHz
+PS-VGA-37	memory_speed	28 Gbps
+PS-VGA-37	pcie	PCIe 5.0
+PS-VGA-37	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-37	power_connector	1 × 16 pin
+PS-VGA-37	recommended_psu	750 W
+PS-VGA-37	dimensions	290 × 120 × 50 mm
+# PS-VGA-38 https://www.gigabyte.com/Graphics-Card/GV-R9070XTGAMING-OC-16GD/sp
+PS-VGA-38	model_number	GV-R9070XTGAMING OC-16GD
+PS-VGA-38	chip	AMD Radeon RX 9070 XT	Radeon RX 9070 XT
+PS-VGA-38	vram	16 GB	16GB GDDR6 ( 20Gbps / 256-bit )
+PS-VGA-38	memory_type	GDDR6
+PS-VGA-38	memory_bus	256 bit
+PS-VGA-38	gpu_architecture	AMD RDNA 4
+PS-VGA-38	shader_count	4096
+PS-VGA-38	boost_clock	3060 MHz
+PS-VGA-38	memory_speed	20 Gbps
+PS-VGA-38	pcie	PCIe 5.0
+PS-VGA-38	outputs	2 × HDMI 2.1b, 2 × DisplayPort 2.1a
+PS-VGA-38	power_connector	3 × 8 pin
+PS-VGA-38	recommended_psu	850 W
+PS-VGA-38	dimensions	288 × 132 × 56 mm
+# PS-VGA-39 https://www.gigabyte.com/Graphics-Card/GV-N3060AORUS-E-12GD-rev-20/sp
+PS-VGA-39	model_number	GV-N3060AORUS E-12GD (rev. 2.0)
+PS-VGA-39	chip	NVIDIA GeForce RTX 3060	GeForce RTX 3060
+PS-VGA-39	vram	12 GB	12GB GDDR6 ( 1867 MHz (Reference Card: 1777 MHz) / 192-bit )
+PS-VGA-39	memory_type	GDDR6
+PS-VGA-39	memory_bus	192 bit
+PS-VGA-39	gpu_architecture	NVIDIA Ampere
+PS-VGA-39	shader_count	3584
+PS-VGA-39	boost_clock	1867 MHz
+PS-VGA-39	memory_speed	15 Gbps
+PS-VGA-39	pcie	PCIe 4.0 x16
+PS-VGA-39	outputs	2 × HDMI 2.1, 2 × DisplayPort 1.4a
+PS-VGA-39	power_connector	1 × 8 pin và 1 × 6 pin
+PS-VGA-39	recommended_psu	650 W
+PS-VGA-39	dimensions	296 × 117 × 56 mm
+# PS-VGA-40 https://www.gigabyte.com/Graphics-Card/GV-N4070WF3OC-12GD-rev-10/sp
+PS-VGA-40	model_number	GV-N4070WF3OC-12GD
+PS-VGA-40	chip	NVIDIA GeForce RTX 4070	GeForce RTX 4070
+PS-VGA-40	vram	12 GB	12GB GDDR6X ( 21 Gbps / 192-bit )
+PS-VGA-40	memory_type	GDDR6X
+PS-VGA-40	memory_bus	192 bit
+PS-VGA-40	gpu_architecture	NVIDIA Ada Lovelace
+PS-VGA-40	shader_count	5888
+PS-VGA-40	boost_clock	2490 MHz
+PS-VGA-40	memory_speed	21 Gbps
+PS-VGA-40	pcie	PCIe 4.0
+PS-VGA-40	outputs	1 × HDMI 2.1a, 3 × DisplayPort 1.4a
+PS-VGA-40	power_connector	1 × 8 pin
+PS-VGA-40	recommended_psu	650 W
+PS-VGA-40	dimensions	261 × 126 × 50 mm
+# PS-VGA-41 https://www.gigabyte.com/vn/Professional-Graphics-Card/NVIDIA-RTX-A5000-rev-10 https://www.nvidia.com/en-us/products/workstations/rtx-a5000/
+PS-VGA-41	model_number	NVIDIA RTX A5000 (rev. 1.0)
+PS-VGA-41	chip	NVIDIA RTX A5000	Quadro RTX 5000
+PS-VGA-41	vram	24 GB	24GB GDDR6 ( 768 GB/s / 384-bit )
+PS-VGA-41	memory_type	GDDR6 ECC
+PS-VGA-41	memory_bus	384 bit
+PS-VGA-41	gpu_architecture	NVIDIA Ampere
+PS-VGA-41	shader_count	8192
+PS-VGA-41	pcie	PCIe 4.0 x16
+PS-VGA-41	outputs	4 × DisplayPort 1.4a
+PS-VGA-41	dimensions	266,7 × 111,8 mm
+PS-VGA-41	slot_width	2 khe
+PS-VGA-41	power	230 W tối đa
+# PS-VGA-42 https://www.gigabyte.com/Graphics-Card/GV-N5080AORUS-M-16GD/sp
+PS-VGA-42	model_number	GV-N5080AORUS M-16GD
+PS-VGA-42	chip	NVIDIA GeForce RTX 5080	GeForce RTX 5080
+PS-VGA-42	vram	16 GB	16GB GDDR7 ( 30 Gbps / 256-bit )
+PS-VGA-42	memory_type	GDDR7
+PS-VGA-42	memory_bus	256 bit
+PS-VGA-42	gpu_architecture	NVIDIA Blackwell
+PS-VGA-42	shader_count	10752
+PS-VGA-42	boost_clock	2805 MHz
+PS-VGA-42	memory_speed	30 Gbps
+PS-VGA-42	pcie	PCIe 5.0
+PS-VGA-42	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-42	power_connector	1 × 16 pin
+PS-VGA-42	recommended_psu	850 W
+PS-VGA-42	dimensions	360 × 150 × 75 mm
+# PS-VGA-43 https://www.gigabyte.com/Graphics-Card/GV-N5080GAMING-OC-16GD/sp
+PS-VGA-43	model_number	GV-N5080GAMING OC-16GD
+PS-VGA-43	chip	NVIDIA GeForce RTX 5080	GeForce RTX 5080
+PS-VGA-43	vram	16 GB	16GB GDDR7 ( 30 Gbps / 256-bit )
+PS-VGA-43	memory_type	GDDR7
+PS-VGA-43	memory_bus	256 bit
+PS-VGA-43	gpu_architecture	NVIDIA Blackwell
+PS-VGA-43	shader_count	10752
+PS-VGA-43	boost_clock	2730 MHz
+PS-VGA-43	memory_speed	30 Gbps
+PS-VGA-43	pcie	PCIe 5.0
+PS-VGA-43	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-43	power_connector	1 × 16 pin
+PS-VGA-43	recommended_psu	850 W
+PS-VGA-43	dimensions	340 × 140 × 70 mm
+# PS-VGA-44 https://www.gigabyte.com/Graphics-Card/GV-N5080AERO-OC-16GD/sp
+PS-VGA-44	model_number	GV-N5080AERO OC-16GD
+PS-VGA-44	chip	NVIDIA GeForce RTX 5080	GeForce RTX 5080
+PS-VGA-44	vram	16 GB	16GB GDDR7 ( 30 Gbps / 256-bit )
+PS-VGA-44	memory_type	GDDR7
+PS-VGA-44	memory_bus	256 bit
+PS-VGA-44	gpu_architecture	NVIDIA Blackwell
+PS-VGA-44	shader_count	10752
+PS-VGA-44	boost_clock	2730 MHz
+PS-VGA-44	memory_speed	30 Gbps
+PS-VGA-44	pcie	PCIe 5.0
+PS-VGA-44	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-44	power_connector	1 × 16 pin
+PS-VGA-44	recommended_psu	850 W
+PS-VGA-44	dimensions	304 × 126 × 50 mm
+# PS-VGA-45 https://www.gigabyte.com/us/Graphics-Card/GV-N5080AORUSM-ICE-16GD/sp
+PS-VGA-45	model_number	GV-N5080AORUSM ICE-16GD
+PS-VGA-45	chip	NVIDIA GeForce RTX 5080	GeForce RTX 5080
+PS-VGA-45	vram	16 GB	16GB GDDR7 ( 30 Gbps / 256-bit )
+PS-VGA-45	memory_type	GDDR7
+PS-VGA-45	memory_bus	256 bit
+PS-VGA-45	gpu_architecture	NVIDIA Blackwell
+PS-VGA-45	shader_count	10752
+PS-VGA-45	boost_clock	2805 MHz
+PS-VGA-45	memory_speed	30 Gbps
+PS-VGA-45	pcie	PCIe 5.0
+PS-VGA-45	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-45	power_connector	1 × 16 pin
+PS-VGA-45	recommended_psu	850 W
+PS-VGA-45	dimensions	360 × 150 × 75 mm
+# PS-VGA-46 https://www.gigabyte.com/Graphics-Card/GV-N5080WF3OC-16GD/sp
+PS-VGA-46	model_number	GV-N5080WF3OC-16GD
+PS-VGA-46	chip	NVIDIA GeForce RTX 5080	GeForce RTX 5080
+PS-VGA-46	vram	16 GB	16GB GDDR7 ( 30 Gbps / 256-bit )
+PS-VGA-46	memory_type	GDDR7
+PS-VGA-46	memory_bus	256 bit
+PS-VGA-46	gpu_architecture	NVIDIA Blackwell
+PS-VGA-46	shader_count	10752
+PS-VGA-46	boost_clock	2670 MHz
+PS-VGA-46	memory_speed	30 Gbps
+PS-VGA-46	pcie	PCIe 5.0
+PS-VGA-46	outputs	1 × HDMI 2.1b, 3 × DisplayPort 2.1b
+PS-VGA-46	power_connector	1 × 16 pin
+PS-VGA-46	recommended_psu	850 W
+PS-VGA-46	dimensions	304 × 126 × 50 mm
+# PS-VGA-47 https://www.gigabyte.com/Graphics-Card/GV-N5050WF2OC-8GD/sp
+PS-VGA-47	model_number	GV-N5050WF2OC-8GD
+PS-VGA-47	chip	NVIDIA GeForce RTX 5050	GeForce RTX 5050
+PS-VGA-47	vram	8 GB	8GB GDDR6 ( 20 Gbps / 128-bit )
+PS-VGA-47	memory_type	GDDR6
+PS-VGA-47	memory_bus	128 bit
+PS-VGA-47	gpu_architecture	NVIDIA Blackwell
+PS-VGA-47	shader_count	2560
+PS-VGA-47	boost_clock	2587 MHz
+PS-VGA-47	memory_speed	20 Gbps
+PS-VGA-47	pcie	PCIe 5.0
+PS-VGA-47	outputs	2 × HDMI 2.1b, 2 × DisplayPort 2.1b
+PS-VGA-47	power_connector	1 × 8 pin
+PS-VGA-47	recommended_psu	550 W
+PS-VGA-47	dimensions	199 × 116 × 40 mm
+# Công suất card tham chiếu NVIDIA https://www.nvidia.com/en-us/geforce/graphics-cards/compare/
+PS-VGA-01	power	70 W (TGP tham chiếu NVIDIA)
+PS-VGA-03	power	70 W (TGP tham chiếu NVIDIA)
+PS-VGA-04	power	70 W (TGP tham chiếu NVIDIA)
+PS-VGA-05	power	70 W (TGP tham chiếu NVIDIA)
+PS-VGA-21	power	125 W (TGP tham chiếu NVIDIA)	450W
+PS-VGA-23	power	130 W (TGP tham chiếu NVIDIA)	450W
+PS-VGA-47	power	130 W (TGP tham chiếu NVIDIA)	550W
+PS-VGA-25	power	160 W (TGP tham chiếu NVIDIA)	500W
+PS-VGA-18	power	170 W (TGP tham chiếu NVIDIA)	550W
+PS-VGA-22	power	170 W (TGP tham chiếu NVIDIA)	550W
+PS-VGA-24	power	170 W (TGP tham chiếu NVIDIA)	550W
+PS-VGA-26	power	170 W (TGP tham chiếu NVIDIA)	550W
+PS-VGA-39	power	170 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-06	power	180 W (TGP tham chiếu NVIDIA)
+PS-VGA-27	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-28	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-29	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-30	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-33	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-35	power	180 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-19	power	200 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-20	power	200 W (TGP tham chiếu NVIDIA)	600W
+PS-VGA-40	power	200 W (TGP tham chiếu NVIDIA)	650W
+PS-VGA-32	power	250 W (TGP tham chiếu NVIDIA)	700W
+PS-VGA-34	power	250 W (TGP tham chiếu NVIDIA)	700W
+PS-VGA-37	power	250 W (TGP tham chiếu NVIDIA)	700W
+PS-VGA-42	power	360 W (TGP tham chiếu NVIDIA)	850W
+PS-VGA-43	power	360 W (TGP tham chiếu NVIDIA)	850W
+PS-VGA-44	power	360 W (TGP tham chiếu NVIDIA)	850W
+PS-VGA-45	power	360 W (TGP tham chiếu NVIDIA)	850W
+PS-VGA-46	power	360 W (TGP tham chiếu NVIDIA)	850W
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9050.html
+PS-VGA-09	power	92 W (TBP tham chiếu AMD)
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html
+PS-VGA-10	power	113 W (TBP tham chiếu AMD)
+PS-VGA-13	power	113 W (TBP tham chiếu AMD)
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html
+PS-VGA-11	power	304 W (TBP tham chiếu AMD)
+PS-VGA-38	power	304 W (TBP tham chiếu AMD)	850W
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600.html
+PS-VGA-12	power	165 W (TBP tham chiếu AMD)
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html
+PS-VGA-14	power	160 W (TBP tham chiếu AMD)
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6400.html
+PS-VGA-15	power	53 W (TBP tham chiếu AMD)
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html
+PS-VGA-16	power	220 W (TBP tham chiếu AMD)
+PS-VGA-31	power	220 W (TBP tham chiếu AMD)	750W
+# Công suất card tham chiếu AMD https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html
+PS-VGA-17	power	300 W (TBP tham chiếu AMD)	750W
+# PS-MB-01 https://www.msi.com/Motherboard/PRO-B840M-P-WIFI6E/Specification
+PS-MB-01	model_number	PRO B840M-P WIFI6E
+PS-MB-01	socket	AM5
+PS-MB-01	chipset	AMD B840
+PS-MB-01	form_factor	Micro-ATX
+PS-MB-01	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-01	memory_type	DDR5
+PS-MB-01	ram_slots	4
+PS-MB-01	max_memory	256 GB
+PS-MB-01	memory_speed	Đến 8000+ MT/s (OC), AMD EXPO
+PS-MB-01	expansion_slots	1 × PCIe 4.0 x16 (tùy CPU), 1 × PCIe 3.0 x1
+PS-MB-01	m2_slots	2 × M.2 PCIe 4.0, tối đa x4 (tùy CPU)
+PS-MB-01	sata_ports	4 × SATA 6 Gb/s
+PS-MB-01	ethernet	Realtek 8125D 2,5 Gb/s
+PS-MB-01	wifi	Wi-Fi 6E, Bluetooth 5.3
+PS-MB-01	rear_io	HDMI 2.1, USB-C và USB-A 10 Gb/s, USB-A 5 Gb/s, USB 2.0, LAN, âm thanh, Flash BIOS, Clear CMOS
+PS-MB-01	audio	Realtek ALC897 7.1 kênh
+# PS-MB-02 https://www.msi.com/Motherboard/B650M-GAMING-PLUS-WIFI/Specification
+PS-MB-02	model_number	B650M GAMING PLUS WIFI
+PS-MB-02	socket	AM5
+PS-MB-02	chipset	AMD B650
+PS-MB-02	form_factor	Micro-ATX
+PS-MB-02	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-02	memory_type	DDR5
+PS-MB-02	ram_slots	4
+PS-MB-02	max_memory	256 GB
+PS-MB-02	memory_speed	Đến 7200+ MT/s (OC), AMD EXPO
+PS-MB-02	expansion_slots	1 × PCIe 4.0 x16 (tùy CPU), 2 × PCIe 3.0 x1
+PS-MB-02	m2_slots	2 × M.2 PCIe 4.0, tối đa x4 (tùy CPU)
+PS-MB-02	sata_ports	4 × SATA 6 Gb/s
+PS-MB-02	ethernet	Realtek RTL8125BG 2,5 Gb/s
+PS-MB-02	wifi	Wi-Fi 6E, Bluetooth 5.3
+PS-MB-02	rear_io	HDMI 2.1, DisplayPort 1.4, USB-C và USB-A 10 Gb/s, USB-A 5 Gb/s, LAN, âm thanh, Flash BIOS
+PS-MB-02	audio	Realtek ALC897 7.1 kênh
+# PS-MB-03 https://www.msi.com/Motherboard/A520M-A-PRO/Specification
+PS-MB-03	model_number	A520M-A PRO
+PS-MB-03	socket	AM4
+PS-MB-03	chipset	AMD A520
+PS-MB-03	form_factor	Micro-ATX
+PS-MB-03	cpu_support	AMD Ryzen 5000, 5000G, 4000G, 3000 và 3000G
+PS-MB-03	memory_type	DDR4
+PS-MB-03	ram_slots	2
+PS-MB-03	max_memory	64 GB
+PS-MB-03	memory_speed	Đến 3200 MT/s (JEDEC), 4600 MT/s (XMP/OC)
+PS-MB-03	expansion_slots	1 × PCIe 3.0 x16 (tùy CPU), 1 × PCIe 3.0 x1
+PS-MB-03	m2_slots	1 × M.2 PCIe 3.0 x4 hoặc SATA (tùy CPU)
+PS-MB-03	sata_ports	4 × SATA 6 Gb/s
+PS-MB-03	ethernet	Realtek RTL8111H 1 Gb/s
+PS-MB-03	wifi	Không tích hợp
+PS-MB-03	rear_io	HDMI 2.1, DVI-D, 4 × USB-A 5 Gb/s, 2 × USB 2.0, LAN, âm thanh
+PS-MB-03	audio	Realtek ALC892/ALC897 7.1 kênh
+# PS-MB-04 https://www.msi.com/Motherboard/PRO-H610M-E-DDR4/Specification
+PS-MB-04	model_number	PRO H610M-E DDR4
+PS-MB-04	socket	LGA1700	1700
+PS-MB-04	chipset	Intel H610
+PS-MB-04	form_factor	Micro-ATX
+PS-MB-04	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-04	memory_type	DDR4
+PS-MB-04	ram_slots	2
+PS-MB-04	max_memory	64 GB
+PS-MB-04	memory_speed	Đến 3200 MT/s (JEDEC)
+PS-MB-04	expansion_slots	1 × PCIe 4.0 x16, 1 × PCIe 3.0 x1
+PS-MB-04	m2_slots	1 × M.2 PCIe 3.0 x4 hoặc SATA
+PS-MB-04	sata_ports	4 × SATA 6 Gb/s
+PS-MB-04	ethernet	Realtek RTL8111H 1 Gb/s
+PS-MB-04	wifi	Không tích hợp
+PS-MB-04	rear_io	HDMI 1.4, VGA, 2 × USB-A 5 Gb/s, 4 × USB 2.0, LAN, âm thanh
+PS-MB-04	audio	Realtek ALC897 7.1 kênh
+# PS-MB-05 https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification
+PS-MB-05	model_number	PRO B760M-P DDR4
+PS-MB-05	socket	LGA1700	1700
+PS-MB-05	chipset	Intel B760
+PS-MB-05	form_factor	Micro-ATX
+PS-MB-05	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-05	memory_type	DDR4
+PS-MB-05	ram_slots	4
+PS-MB-05	max_memory	128 GB
+PS-MB-05	memory_speed	Đến 3200 MT/s (JEDEC), 4800+ MT/s (XMP/OC)
+PS-MB-05	expansion_slots	1 × PCIe 4.0 x16, 2 × PCIe 4.0 x1
+PS-MB-05	m2_slots	2 × M.2 PCIe 4.0 x4 (khe thứ hai hỗ trợ SATA)
+PS-MB-05	sata_ports	4 × SATA 6 Gb/s (1 cổng chia sẻ với M.2 SATA)
+PS-MB-05	ethernet	Realtek RTL8111H 1 Gb/s
+PS-MB-05	wifi	Không tích hợp
+PS-MB-05	rear_io	HDMI 1.4, DisplayPort 1.4, VGA, USB-C 10 Gb/s, USB-A 5 Gb/s, USB 2.0, PS/2, LAN, âm thanh
+PS-MB-05	audio	Realtek ALC897 7.1 kênh
+# PS-MB-06 https://www.msi.com/Motherboard/B760M-GAMING-WIFI/Specification
+PS-MB-06	model_number	B760M GAMING WIFI
+PS-MB-06	socket	LGA1700	1700
+PS-MB-06	chipset	Intel B760
+PS-MB-06	form_factor	Micro-ATX
+PS-MB-06	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-06	memory_type	DDR5
+PS-MB-06	ram_slots	2
+PS-MB-06	max_memory	128 GB
+PS-MB-06	memory_speed	Đến 8000+ MT/s (OC), Intel XMP 3.0
+PS-MB-06	expansion_slots	1 × PCIe x16 và 1 × PCIe x1, chuẩn PCIe 4.0
+PS-MB-06	m2_slots	2 × M.2 PCIe 4.0 x4 (khe thứ hai hỗ trợ SATA)
+PS-MB-06	sata_ports	4 × SATA 6 Gb/s (1 cổng chia sẻ với M.2 SATA)
+PS-MB-06	ethernet	Realtek RTL8125B 2,5 Gb/s
+PS-MB-06	wifi	Intel Wi-Fi 6E, Bluetooth 5.3
+PS-MB-06	rear_io	HDMI 2.1, DisplayPort 1.4, VGA, USB-A 5 Gb/s, USB 2.0, PS/2, LAN, âm thanh
+PS-MB-06	audio	Realtek ALC897 7.1 kênh
+# PS-MB-07 https://www.msi.com/Motherboard/Z790-GAMING-PLUS-WIFI/Specification
+PS-MB-07	model_number	Z790 GAMING PLUS WIFI
+PS-MB-07	socket	LGA1700	1700
+PS-MB-07	chipset	Intel Z790
+PS-MB-07	form_factor	ATX
+PS-MB-07	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-07	memory_type	DDR5
+PS-MB-07	ram_slots	4
+PS-MB-07	max_memory	256 GB
+PS-MB-07	memory_speed	Đến 7200+ MT/s (OC), Intel XMP 3.0
+PS-MB-07	expansion_slots	1 × PCIe 5.0 x16, các khe phụ tối đa PCIe 4.0 x4 hoặc PCIe 3.0 x1
+PS-MB-07	m2_slots	4 × M.2 PCIe 4.0 x4 (2 khe hỗ trợ SATA)
+PS-MB-07	sata_ports	6 × SATA 6 Gb/s
+PS-MB-07	ethernet	Intel 2,5 Gb/s
+PS-MB-07	wifi	Intel Wi-Fi 6E, Bluetooth 5.3
+PS-MB-07	rear_io	HDMI 2.1, DisplayPort 1.4, USB-C 20 Gb/s, USB-A 10 và 5 Gb/s, USB 2.0, LAN, âm thanh, Flash BIOS
+PS-MB-07	audio	Realtek ALC897 7.1 kênh
+# PS-MB-08 https://www.msi.com/Motherboard/MAG-Z890-TOMAHAWK-WIFI/Specification
+PS-MB-08	model_number	MAG Z890 TOMAHAWK WIFI
+PS-MB-08	socket	LGA1851	1851
+PS-MB-08	chipset	Intel Z890
+PS-MB-08	form_factor	ATX
+PS-MB-08	cpu_support	Intel Core Ultra Series 2
+PS-MB-08	memory_type	DDR5
+PS-MB-08	ram_slots	4
+PS-MB-08	max_memory	256 GB
+PS-MB-08	memory_speed	Đến 9200+ MT/s (OC), Intel XMP 3.0
+PS-MB-08	expansion_slots	1 × PCIe 5.0 x16, 2 × PCIe 4.0 x16 (chạy x4)
+PS-MB-08	m2_slots	4 × M.2 (1 × PCIe 5.0 x4, 3 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-08	sata_ports	4 × SATA 6 Gb/s
+PS-MB-08	ethernet	Intel Killer E5000B 5 Gb/s
+PS-MB-08	wifi	Intel Killer BE1750x Wi-Fi 7, Bluetooth 5.4
+PS-MB-08	rear_io	2 × Thunderbolt 4, HDMI 2.1, USB-C và USB-A 10 Gb/s, USB-A 5 Gb/s, LAN, âm thanh
+PS-MB-08	audio	Realtek ALC1220P 7.1 kênh
+# PS-MB-09 https://www.asus.com/us/motherboards-components/motherboards/prime/prime-b760m-a-d4-csm/techspec/
+PS-MB-09	model_number	PRIME B760M-A D4-CSM
+PS-MB-09	socket	LGA1700	1700
+PS-MB-09	chipset	Intel B760
+PS-MB-09	form_factor	Micro-ATX
+PS-MB-09	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-09	memory_type	DDR4
+PS-MB-09	ram_slots	4
+PS-MB-09	max_memory	128 GB
+PS-MB-09	memory_speed	Đến 5333 MT/s (OC), Intel XMP
+PS-MB-09	expansion_slots	3 × PCIe 4.0 x16 (chạy x16, x4 và x1)
+PS-MB-09	m2_slots	2 × M.2 PCIe 4.0 x4
+PS-MB-09	sata_ports	4 × SATA 6 Gb/s
+PS-MB-09	ethernet	Realtek 2,5 Gb/s
+PS-MB-09	wifi	Không tích hợp
+PS-MB-09	rear_io	2 × HDMI 2.1, DisplayPort 1.4, 2 × USB-A 10 Gb/s, 4 × USB 2.0, PS/2, LAN, âm thanh
+PS-MB-09	audio	Realtek 7.1 kênh
+# PS-MB-10 https://www.asus.com/motherboards-components/motherboards/csm/prime-b550m-a-wifi-ii-csm/techspec/ https://phongvu.vn/bo-mach-chu-mainboard-asus-prime-b550m-a-wifi-ii-csm-ddr4-am4--s260305630
+PS-MB-10	model_number	PRIME B550M-A WIFI II-CSM
+PS-MB-10	socket	AM4
+PS-MB-10	chipset	AMD B550
+PS-MB-10	form_factor	Micro-ATX
+PS-MB-10	cpu_support	AMD Ryzen 5000, 5000G, 4000G và 3000
+PS-MB-10	memory_type	DDR4
+PS-MB-10	ram_slots	4
+PS-MB-10	max_memory	128 GB
+PS-MB-10	memory_speed	Đến 4866 MT/s (OC)
+PS-MB-10	expansion_slots	1 × PCIe x16 (đến 4.0 tùy CPU), 2 × PCIe 3.0 x1
+PS-MB-10	m2_slots	2 × M.2 (PCIe 4.0 x4/3.0 x4 tùy CPU, hỗ trợ SATA)
+PS-MB-10	sata_ports	4 × SATA 6 Gb/s
+PS-MB-10	ethernet	Realtek 1 Gb/s
+PS-MB-10	wifi	Wi-Fi 6 (2 × 2)
+PS-MB-10	rear_io	HDMI 2.1, DVI-D, VGA, USB-A 10 và 5 Gb/s, LAN, âm thanh
+PS-MB-10	audio	Realtek 7.1 kênh
+# PS-MB-11 https://www.asus.com/motherboards-components/motherboards/others/b760m-ayw-wifi/techspec/
+PS-MB-11	model_number	B760M-AYW WIFI
+PS-MB-11	socket	LGA1700	1700
+PS-MB-11	chipset	Intel B760
+PS-MB-11	form_factor	Micro-ATX
+PS-MB-11	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-11	memory_type	DDR5
+PS-MB-11	ram_slots	2
+PS-MB-11	max_memory	96 GB
+PS-MB-11	memory_speed	Đến 8000 MT/s (OC), Intel XMP
+PS-MB-11	expansion_slots	1 × PCIe 4.0 x16, 2 × PCIe 4.0 x1
+PS-MB-11	m2_slots	2 × M.2 PCIe 4.0 x4
+PS-MB-11	sata_ports	4 × SATA 6 Gb/s
+PS-MB-11	ethernet	Realtek 2,5 Gb/s
+PS-MB-11	wifi	Wi-Fi 6
+PS-MB-11	rear_io	HDMI 2.1, USB-A 5 Gb/s, USB 2.0, LAN, âm thanh
+PS-MB-11	audio	Realtek 7.1 kênh
+# PS-MB-12 https://www.asus.com/motherboards-components/motherboards/others/b840m-max-gaming-ax/techspec/ https://phongvu.vn/bo-mach-chu-mainboard-asus-b840m-max-gaming-ax-csm-ddr5--s250809210
+PS-MB-12	model_number	B840M MAX GAMING AX-CSM
+PS-MB-12	socket	AM5
+PS-MB-12	chipset	AMD B840
+PS-MB-12	form_factor	Micro-ATX
+PS-MB-12	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-12	memory_type	DDR5
+PS-MB-12	ram_slots	4
+PS-MB-12	max_memory	256 GB
+PS-MB-12	memory_speed	Đến 7600+ MT/s (OC), AMD EXPO
+PS-MB-12	expansion_slots	1 × PCIe 4.0 x16 (tùy CPU), 3 × PCIe 3.0 x16 (chạy x1)
+PS-MB-12	m2_slots	3 × M.2 (2 × PCIe 4.0 tùy CPU, 1 × PCIe 3.0 x2)
+PS-MB-12	ethernet	Realtek 2,5 Gb/s
+PS-MB-12	wifi	Wi-Fi 6, Bluetooth 5.3
+PS-MB-12	rear_io	DisplayPort, USB-C 5 Gb/s, USB-A 10 Gb/s, USB 2.0, LAN, âm thanh, BIOS FlashBack
+PS-MB-12	audio	Realtek 7.1 kênh
+# PS-MB-13 https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b760m-plus-wifi-ii/techspec/
+PS-MB-13	model_number	TUF GAMING B760M-PLUS WIFI II
+PS-MB-13	socket	LGA1700	1700
+PS-MB-13	chipset	Intel B760
+PS-MB-13	form_factor	Micro-ATX
+PS-MB-13	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-13	memory_type	DDR5
+PS-MB-13	ram_slots	4
+PS-MB-13	max_memory	192 GB
+PS-MB-13	memory_speed	Đến 7800+ MT/s (OC), Intel XMP
+PS-MB-13	expansion_slots	1 × PCIe 5.0 x16, 1 × PCIe 4.0 x4, 1 × PCIe 3.0 x1
+PS-MB-13	m2_slots	3 × M.2 (2 × PCIe 4.0 x4, 1 × PCIe 4.0 x2)
+PS-MB-13	sata_ports	4 × SATA 6 Gb/s
+PS-MB-13	ethernet	Realtek 2,5 Gb/s
+PS-MB-13	wifi	Wi-Fi 6E
+PS-MB-13	rear_io	HDMI 2.1, DisplayPort 1.4, USB-C, USB-A, LAN, âm thanh, S/PDIF quang
+PS-MB-13	audio	Realtek 7.1 kênh
+# PS-MB-14 https://www.asus.com/se/motherboards-components/motherboards/prime/prime-z790-p-wifi-csm/techspec/
+PS-MB-14	model_number	PRIME Z790-P WIFI-CSM
+PS-MB-14	socket	LGA1700	1700
+PS-MB-14	chipset	Intel Z790
+PS-MB-14	form_factor	ATX
+PS-MB-14	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-14	memory_type	DDR5
+PS-MB-14	ram_slots	4
+PS-MB-14	max_memory	192 GB
+PS-MB-14	memory_speed	Đến 7200+ MT/s (OC), Intel XMP
+PS-MB-14	expansion_slots	1 × PCIe 5.0 x16, 3 × PCIe 4.0 x16 (chạy x4), 1 × PCIe 3.0 x1
+PS-MB-14	m2_slots	3 × M.2 PCIe 4.0 x4 (khe thứ ba hỗ trợ SATA)
+PS-MB-14	sata_ports	4 × SATA 6 Gb/s
+PS-MB-14	ethernet	Realtek 2,5 Gb/s
+PS-MB-14	wifi	Wi-Fi 6 (2 × 2)
+PS-MB-14	rear_io	HDMI, DisplayPort, USB-C 20 Gb/s, USB-A 10 và 5 Gb/s, USB 2.0, LAN, âm thanh
+PS-MB-14	audio	Realtek 7.1 kênh
+# PS-MB-15 https://www.asus.com/motherboards-components/motherboards/csm/prime-z890-p-wifi-csm/techspec/
+PS-MB-15	model_number	PRIME Z890-P WIFI-CSM
+PS-MB-15	socket	LGA1851	1851
+PS-MB-15	chipset	Intel Z890
+PS-MB-15	form_factor	ATX
+PS-MB-15	cpu_support	Intel Core Ultra Series 2
+PS-MB-15	memory_type	DDR5
+PS-MB-15	ram_slots	4
+PS-MB-15	max_memory	256 GB
+PS-MB-15	memory_speed	Đến 8666+ MT/s (OC), Intel XMP
+PS-MB-15	expansion_slots	1 × PCIe 5.0 x16, 3 × PCIe 4.0 x16 (hai khe chạy x4, một khe chạy x1)
+PS-MB-15	m2_slots	4 × M.2 (1 × PCIe 5.0 x4, 3 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-15	sata_ports	4 × SATA 6 Gb/s
+PS-MB-15	ethernet	Realtek 2,5 Gb/s
+PS-MB-15	wifi	Wi-Fi 7, Bluetooth 5.4
+PS-MB-15	rear_io	Thunderbolt 4, HDMI 2.1, DisplayPort, USB-A 10 và 5 Gb/s, USB 2.0, LAN, âm thanh
+PS-MB-15	audio	Realtek 7.1 kênh
+# PS-MB-16 https://rog.asus.com/motherboards/rog-crosshair/rog-crosshair-x870e-hero/spec/
+PS-MB-16	model_number	ROG CROSSHAIR X870E HERO
+PS-MB-16	socket	AM5
+PS-MB-16	chipset	AMD X870E
+PS-MB-16	form_factor	ATX
+PS-MB-16	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-16	memory_type	DDR5
+PS-MB-16	ram_slots	4
+PS-MB-16	max_memory	256 GB
+PS-MB-16	memory_speed	Đến 8600+ MT/s (OC, tùy CPU), AMD EXPO
+PS-MB-16	expansion_slots	2 × PCIe x16, tối đa PCIe 5.0 x16 hoặc x8/x8 (tùy CPU và khe M.2)
+PS-MB-16	m2_slots	5 × M.2 (tối đa 3 × PCIe 5.0 x4 và 2 × PCIe 4.0 x4, tùy CPU)
+PS-MB-16	sata_ports	4 × SATA 6 Gb/s
+PS-MB-16	ethernet	Intel 2,5 Gb/s và Realtek 5 Gb/s
+PS-MB-16	wifi	Wi-Fi 7
+PS-MB-16	rear_io	2 × USB4 40 Gb/s, HDMI 2.1, USB-C và USB-A 10 Gb/s, LAN 2,5/5 Gb/s, âm thanh
+PS-MB-16	audio	ROG SupremeFX ALC4082 7.1 kênh
+# PS-MB-17 https://www.gigabyte.com/Motherboard/B760M-DS3H-DDR4-rev-1x/sp
+PS-MB-17	model_number	B760M DS3H DDR4
+PS-MB-17	socket	LGA1700	1700
+PS-MB-17	chipset	Intel B760
+PS-MB-17	form_factor	Micro-ATX
+PS-MB-17	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-17	memory_type	DDR4
+PS-MB-17	ram_slots	4
+PS-MB-17	max_memory	128 GB
+PS-MB-17	memory_speed	Đến 5333 MT/s (OC)
+PS-MB-17	expansion_slots	PCIe 4.0 x16 và các khe phụ
+PS-MB-17	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-17	sata_ports	4 × SATA 6 Gb/s
+PS-MB-17	ethernet	Realtek 2,5 Gb/s
+PS-MB-17	wifi	Không tích hợp
+PS-MB-17	rear_io	2 × USB 2.0, 1 × PS/2, 1 × VGA, 1 × HDMI, 2 × DisplayPort, 3 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, 1 × LAN, 3 × jack âm thanh
+PS-MB-17	audio	Realtek HD Audio
+# PS-MB-18 https://www.gigabyte.com/Motherboard/A520M-K-V2-rev-10/sp
+PS-MB-18	model_number	A520M K V2
+PS-MB-18	socket	AM4
+PS-MB-18	chipset	AMD A520
+PS-MB-18	form_factor	Micro-ATX
+PS-MB-18	cpu_support	AMD Ryzen 3000, 3000G, 4000G, 5000 và 5000G
+PS-MB-18	memory_type	DDR4
+PS-MB-18	ram_slots	2
+PS-MB-18	max_memory	64 GB
+PS-MB-18	memory_speed	Đến 5100 MT/s (OC)
+PS-MB-18	expansion_slots	PCIe 3.0 x16 và khe phụ
+PS-MB-18	m2_slots	1 × M.2 PCIe 3.0 x4/x2 hoặc SATA
+PS-MB-18	sata_ports	4 × SATA 6 Gb/s
+PS-MB-18	ethernet	Realtek 1 Gb/s
+PS-MB-18	wifi	Không tích hợp
+PS-MB-18	rear_io	HDMI, VGA, 4 × USB-A 5 Gb/s, 2 × USB 2.0, PS/2, LAN, 3 jack âm thanh
+PS-MB-18	audio	Realtek HD Audio
+# PS-MB-19 https://www.gigabyte.com/Motherboard/H610M-H-V3-DDR4-rev-10/sp
+PS-MB-19	model_number	H610M H V3 DDR4
+PS-MB-19	socket	LGA1700	1700
+PS-MB-19	chipset	Intel H610
+PS-MB-19	form_factor	Micro-ATX
+PS-MB-19	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-19	memory_type	DDR4
+PS-MB-19	ram_slots	2
+PS-MB-19	max_memory	64 GB
+PS-MB-19	memory_speed	Đến 3200 MT/s
+PS-MB-19	expansion_slots	PCIe 4.0 x16 và khe phụ
+PS-MB-19	m2_slots	1 × M.2 PCIe 3.0 x4/x2
+PS-MB-19	sata_ports	4 × SATA 6 Gb/s
+PS-MB-19	ethernet	Realtek 1 Gb/s
+PS-MB-19	wifi	Không tích hợp
+PS-MB-19	rear_io	HDMI, VGA, 2 × USB-A 5 Gb/s, 4 × USB 2.0, LAN, âm thanh
+PS-MB-19	audio	Realtek HD Audio
+# PS-MB-20 https://www.gigabyte.com/Motherboard/B760M-GAMING-PLUS-WIFI-DDR4-rev-10/sp
+PS-MB-20	model_number	B760M GAMING PLUS WIFI DDR4
+PS-MB-20	socket	LGA1700	1700
+PS-MB-20	chipset	Intel B760
+PS-MB-20	form_factor	Micro-ATX
+PS-MB-20	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-20	memory_type	DDR4
+PS-MB-20	ram_slots	4
+PS-MB-20	max_memory	128 GB
+PS-MB-20	memory_speed	Đến 5333 MT/s (OC)
+PS-MB-20	expansion_slots	PCIe 4.0 x16 và khe phụ
+PS-MB-20	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-20	sata_ports	4 × SATA 6 Gb/s
+PS-MB-20	ethernet	Realtek 1 Gb/s
+PS-MB-20	wifi	Realtek RTL8851BE Wi-Fi 6
+PS-MB-20	rear_io	2 × USB 2.0, 1 × PS/2, 2 × cổng anten, 1 × DisplayPort, 1 × HDMI, 3 × USB-A 5 Gb/s, 1 × LAN, 3 × jack âm thanh
+PS-MB-20	audio	Realtek HD Audio
+# PS-MB-21 https://www.gigabyte.com/Motherboard/Z890M-AORUS-ELITE-WIFI7-rev-1x/sp
+PS-MB-21	model_number	Z890M AORUS ELITE WIFI7
+PS-MB-21	socket	LGA1851	1851
+PS-MB-21	chipset	Intel Z890
+PS-MB-21	form_factor	Micro-ATX
+PS-MB-21	cpu_support	Intel Core Ultra Series 2
+PS-MB-21	memory_type	DDR5
+PS-MB-21	ram_slots	4
+PS-MB-21	max_memory	256 GB
+PS-MB-21	memory_speed	Đến 9200 MT/s (OC)
+PS-MB-21	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4
+PS-MB-21	m2_slots	3 × M.2 (1 × PCIe 5.0 x4, 2 × PCIe 4.0 x4)
+PS-MB-21	sata_ports	4 × SATA 6 Gb/s
+PS-MB-21	ethernet	Realtek 2,5 Gb/s
+PS-MB-21	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-21	rear_io	1 × USB4 (USB-C), 1 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-21	audio	Realtek HD Audio
+# PS-MB-22 https://www.gigabyte.com/Motherboard/B760M-AORUS-ELITE-WIFI6E-DDR4-GEN5/sp https://phongvu.vn/bo-mach-chinh-mainboard-gigabyte-b760m-aorus-elite-wifi6e-ddr4-gen5--s260902606
+PS-MB-22	model_number	B760M AORUS ELITE WIFI6E DDR4 GEN5
+PS-MB-22	socket	LGA1700	1700
+PS-MB-22	chipset	Intel B760
+PS-MB-22	form_factor	Micro-ATX
+PS-MB-22	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-22	memory_type	DDR4
+PS-MB-22	ram_slots	4
+PS-MB-22	max_memory	128 GB
+PS-MB-22	memory_speed	Đến 5333 MT/s (OC)
+PS-MB-22	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4
+PS-MB-22	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-22	sata_ports	4 × SATA 6 Gb/s
+PS-MB-22	ethernet	Realtek 2,5 Gb/s
+PS-MB-22	wifi	Intel AX210 Wi-Fi 6E
+PS-MB-22	rear_io	2 × cổng anten, 1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × HDMI, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-22	audio	Realtek ALC1220
+# PS-MB-23 https://www.gigabyte.com/Motherboard/X870-EAGLE-WIFI7-rev-1x/sp
+PS-MB-23	model_number	X870 EAGLE WIFI7
+PS-MB-23	socket	AM5
+PS-MB-23	chipset	AMD X870
+PS-MB-23	form_factor	ATX
+PS-MB-23	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-23	memory_type	DDR5
+PS-MB-23	ram_slots	4
+PS-MB-23	max_memory	256 GB
+PS-MB-23	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-23	expansion_slots	PCIe 5.0 x16 (tùy CPU), 2 × PCIe 3.0 x1
+PS-MB-23	m2_slots	3 × M.2 (1 khe tối đa PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4, 1 × PCIe 4.0 x2)
+PS-MB-23	sata_ports	4 × SATA 6 Gb/s
+PS-MB-23	ethernet	Realtek 2,5 Gb/s
+PS-MB-23	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-23	rear_io	1 × Q-Flash Plus button, 2 × cổng anten, 1 × HDMI, 2 × USB4 (USB-C), 1 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 3 × jack âm thanh
+PS-MB-23	audio	Realtek HD Audio
+# PS-MB-24 https://www.gigabyte.com/Motherboard/X870-AORUS-ELITE-WIFI7-rev-10-11/sp
+PS-MB-24	model_number	X870 AORUS ELITE WIFI7
+PS-MB-24	socket	AM5
+PS-MB-24	chipset	AMD X870
+PS-MB-24	form_factor	ATX
+PS-MB-24	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-24	memory_type	DDR5
+PS-MB-24	ram_slots	4
+PS-MB-24	max_memory	256 GB
+PS-MB-24	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-24	expansion_slots	PCIe 5.0 x16 (tùy CPU), PCIe 4.0 x4, PCIe 3.0 x2
+PS-MB-24	m2_slots	4 × M.2 (tối đa 3 × PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4)
+PS-MB-24	sata_ports	4 × SATA 6 Gb/s
+PS-MB-24	ethernet	Realtek 2,5 Gb/s
+PS-MB-24	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-24	rear_io	1 × Q-Flash Plus button, 1 × HDMI, 2 × cổng anten, 2 × USB4 (USB-C), 2 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-24	audio	Realtek ALC1220
+# PS-MB-25 https://www.gigabyte.com/Motherboard/B760M-AORUS-ELITE-AX-DDR4-rev-1x/sp
+PS-MB-25	model_number	B760M AORUS ELITE AX DDR4
+PS-MB-25	socket	LGA1700	1700
+PS-MB-25	chipset	Intel B760
+PS-MB-25	form_factor	Micro-ATX
+PS-MB-25	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-25	memory_type	DDR4
+PS-MB-25	ram_slots	4
+PS-MB-25	max_memory	128 GB
+PS-MB-25	memory_speed	Đến 5333 MT/s (OC)
+PS-MB-25	expansion_slots	PCIe 4.0 x16, PCIe 4.0 x4
+PS-MB-25	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-25	sata_ports	4 × SATA 6 Gb/s
+PS-MB-25	ethernet	Realtek 2,5 Gb/s
+PS-MB-25	wifi	Wi-Fi 6E (Intel AX211 hoặc Realtek RTL8852CE tùy phiên bản)
+PS-MB-25	rear_io	2 × cổng anten, 1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × HDMI, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-25	audio	Realtek HD Audio
+# PS-MB-26 https://www.gigabyte.com/Motherboard/Z790-AORUS-ELITE-AX-rev-10/sp
+PS-MB-26	model_number	Z790 AORUS ELITE AX
+PS-MB-26	socket	LGA1700	1700
+PS-MB-26	chipset	Intel Z790
+PS-MB-26	form_factor	ATX
+PS-MB-26	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-26	memory_type	DDR5
+PS-MB-26	ram_slots	4
+PS-MB-26	max_memory	256 GB
+PS-MB-26	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-26	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4
+PS-MB-26	m2_slots	4 × M.2 PCIe 4.0 x4 (1 khe hỗ trợ SATA)
+PS-MB-26	sata_ports	6 × SATA 6 Gb/s
+PS-MB-26	ethernet	Realtek 2,5 Gb/s
+PS-MB-26	wifi	Intel AX211 Wi-Fi 6E (rev. 1.0)
+PS-MB-26	rear_io	1 × USB-C 20 Gb/s, 2 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × HDMI, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-26	audio	Realtek HD Audio
+# PS-MB-27 https://www.gigabyte.com/Motherboard/Z790M-AORUS-ELITE-AX-rev-10/sp
+PS-MB-27	model_number	Z790M AORUS ELITE AX
+PS-MB-27	socket	LGA1700	1700
+PS-MB-27	chipset	Intel Z790
+PS-MB-27	form_factor	Micro-ATX
+PS-MB-27	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-27	memory_type	DDR5
+PS-MB-27	ram_slots	4
+PS-MB-27	max_memory	256 GB
+PS-MB-27	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-27	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4
+PS-MB-27	m2_slots	3 × M.2 PCIe 4.0 x4
+PS-MB-27	sata_ports	6 × SATA 6 Gb/s
+PS-MB-27	ethernet	Realtek 2,5 Gb/s
+PS-MB-27	wifi	Intel AX211 Wi-Fi 6E (rev. 1.0)
+PS-MB-27	rear_io	1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × HDMI 2.0, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-27	audio	Realtek ALC1200
+# PS-MB-28 https://www.gigabyte.com/Motherboard/Z790-UD-AX/sp
+PS-MB-28	model_number	Z790 UD AX
+PS-MB-28	socket	LGA1700	1700
+PS-MB-28	chipset	Intel Z790
+PS-MB-28	form_factor	ATX
+PS-MB-28	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-28	memory_type	DDR5
+PS-MB-28	ram_slots	4
+PS-MB-28	max_memory	256 GB
+PS-MB-28	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-28	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4, PCIe 3.0 x1
+PS-MB-28	m2_slots	3 × M.2 PCIe 4.0 x4
+PS-MB-28	sata_ports	6 × SATA 6 Gb/s
+PS-MB-28	ethernet	Realtek 2,5 Gb/s
+PS-MB-28	wifi	Wi-Fi 6E (Intel AX210/AX211 tùy phiên bản)
+PS-MB-28	rear_io	1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × HDMI 2.0, 1 × DisplayPort, 1 × LAN, 3 × jack âm thanh
+PS-MB-28	audio	Realtek HD Audio
+# PS-MB-29 https://www.gigabyte.com/Motherboard/B760M-D-DDR4-rev-10/sp
+PS-MB-29	model_number	B760M D DDR4
+PS-MB-29	socket	LGA1700	1700
+PS-MB-29	chipset	Intel B760
+PS-MB-29	form_factor	Micro-ATX
+PS-MB-29	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-29	memory_type	DDR4
+PS-MB-29	ram_slots	2
+PS-MB-29	max_memory	64 GB
+PS-MB-29	memory_speed	Đến 3200 MT/s
+PS-MB-29	expansion_slots	PCIe 4.0 x16, PCIe 3.0 x1
+PS-MB-29	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-29	sata_ports	4 × SATA 6 Gb/s
+PS-MB-29	ethernet	Realtek 1 Gb/s
+PS-MB-29	wifi	Không tích hợp
+PS-MB-29	rear_io	HDMI, DisplayPort, 4 × USB-A 5 Gb/s, 2 × USB 2.0, LAN, âm thanh
+PS-MB-29	audio	Realtek HD Audio
+# PS-MB-30 https://www.gigabyte.com/Motherboard/Z790-UD-rev-10/sp
+PS-MB-30	model_number	Z790 UD
+PS-MB-30	socket	LGA1700	1700
+PS-MB-30	chipset	Intel Z790
+PS-MB-30	form_factor	ATX
+PS-MB-30	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-30	memory_type	DDR5
+PS-MB-30	ram_slots	4
+PS-MB-30	max_memory	256 GB
+PS-MB-30	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-30	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4 và các khe PCIe 3.0 x1
+PS-MB-30	m2_slots	3 × M.2 PCIe 4.0 x4
+PS-MB-30	sata_ports	6 × SATA 6 Gb/s
+PS-MB-30	ethernet	Realtek 2,5 Gb/s
+PS-MB-30	wifi	Không tích hợp
+PS-MB-30	rear_io	1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × HDMI 2.0, 1 × DisplayPort, 1 × LAN, 3 × jack âm thanh
+PS-MB-30	audio	Realtek HD Audio
+# PS-MB-31 https://www.gigabyte.com/Motherboard/Z790-AORUS-PRO-X/sp
+PS-MB-31	model_number	Z790 AORUS PRO X
+PS-MB-31	socket	LGA1700	1700
+PS-MB-31	chipset	Intel Z790
+PS-MB-31	form_factor	ATX
+PS-MB-31	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-31	memory_type	DDR5
+PS-MB-31	ram_slots	4
+PS-MB-31	max_memory	256 GB
+PS-MB-31	memory_speed	Đến 8266 MT/s (OC)
+PS-MB-31	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4 (một khe cần thiết lập BIOS)
+PS-MB-31	m2_slots	5 × M.2 (1 × PCIe 5.0 x4, 4 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-31	sata_ports	4 × SATA 6 Gb/s
+PS-MB-31	ethernet	Realtek 5 Gb/s
+PS-MB-31	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-31	rear_io	2 × USB 2.0, 2 × cổng anten, 4 × USB-A 5 Gb/s, 1 × DisplayPort In port, 1 × HDMI, 2 × USB-A 10 Gb/s, 1 × USB-C 20 Gb/s, 1 × USB-C 10 Gb/s (DP Alt Mode), 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-31	audio	Realtek ALC1220-VB
+# PS-MB-32 https://www.gigabyte.com/Motherboard/B760M-AORUS-ELITE-AX-rev-1x/sp
+PS-MB-32	model_number	B760M AORUS ELITE AX
+PS-MB-32	socket	LGA1700	1700
+PS-MB-32	chipset	Intel B760
+PS-MB-32	form_factor	Micro-ATX
+PS-MB-32	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-32	memory_type	DDR5
+PS-MB-32	ram_slots	4
+PS-MB-32	max_memory	256 GB
+PS-MB-32	memory_speed	Đến 7800 MT/s (OC)
+PS-MB-32	expansion_slots	PCIe 4.0 x16, PCIe 4.0 x4
+PS-MB-32	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-32	sata_ports	4 × SATA 6 Gb/s
+PS-MB-32	ethernet	Realtek 2,5 Gb/s
+PS-MB-32	wifi	Wi-Fi 6E (Intel AX211 hoặc Realtek RTL8852CE tùy phiên bản)
+PS-MB-32	rear_io	2 × cổng anten, 1 × USB-C 20 Gb/s, 1 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × HDMI, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-32	audio	Realtek HD Audio
+# PS-MB-33 https://www.gigabyte.com/Motherboard/B850-AORUS-ELITE-WIFI7-rev-1x/sp
+PS-MB-33	model_number	B850 AORUS ELITE WIFI7
+PS-MB-33	socket	AM5
+PS-MB-33	chipset	AMD B850
+PS-MB-33	form_factor	ATX
+PS-MB-33	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-33	memory_type	DDR5
+PS-MB-33	ram_slots	4
+PS-MB-33	max_memory	256 GB
+PS-MB-33	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-33	expansion_slots	PCIe 5.0 x16 (tùy CPU), 2 × PCIe 3.0 x1
+PS-MB-33	m2_slots	3 × M.2 PCIe (khe chính tối đa PCIe 5.0 x4 tùy CPU)
+PS-MB-33	sata_ports	4 × SATA 6 Gb/s
+PS-MB-33	ethernet	Realtek 2,5 Gb/s
+PS-MB-33	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-33	rear_io	1 × DisplayPort, 1 × Q-Flash Plus button, 4 × USB 2.0, 1 × USB-C 10 Gb/s, 5 × USB-A 5 Gb/s, 1 × LAN, 2 × USB-A 10 Gb/s, 2 × cổng anten, 2 × jack âm thanh, 1 × S/PDIF quang
+PS-MB-33	audio	Realtek HD Audio
+# PS-MB-34 https://www.gigabyte.com/Motherboard/Z890-UD-WIFI6E-rev-10/sp
+PS-MB-34	model_number	Z890 UD WIFI6E
+PS-MB-34	socket	LGA1851	1851
+PS-MB-34	chipset	Intel Z890
+PS-MB-34	form_factor	ATX
+PS-MB-34	cpu_support	Intel Core Ultra Series 2
+PS-MB-34	memory_type	DDR5
+PS-MB-34	ram_slots	4
+PS-MB-34	max_memory	256 GB
+PS-MB-34	memory_speed	Đến 9200 MT/s (OC)
+PS-MB-34	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4, PCIe 4.0 x1
+PS-MB-34	m2_slots	3 × M.2 (1 × PCIe 5.0 x4, 2 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-34	sata_ports	4 × SATA 6 Gb/s
+PS-MB-34	ethernet	Realtek 2,5 Gb/s
+PS-MB-34	wifi	Wi-Fi 6E (tùy phiên bản bo mạch)
+PS-MB-34	rear_io	4 × USB 2.0, 1 × PS/2, 1 × DisplayPort, 4 × USB-A 5 Gb/s, 1 × USB4 (USB-C), 1 × USB-A 10 Gb/s, 1 × LAN, 2 × cổng anten, 3 × jack âm thanh
+PS-MB-34	audio	Realtek HD Audio
+# PS-MB-35 https://www.gigabyte.com/Motherboard/Z890-AORUS-ELITE-WIFI7/sp
+PS-MB-35	model_number	Z890 AORUS ELITE WIFI7
+PS-MB-35	socket	LGA1851	1851
+PS-MB-35	chipset	Intel Z890
+PS-MB-35	form_factor	ATX
+PS-MB-35	cpu_support	Intel Core Ultra Series 2
+PS-MB-35	memory_type	DDR5
+PS-MB-35	ram_slots	4
+PS-MB-35	max_memory	256 GB
+PS-MB-35	memory_speed	Đến 9200 MT/s (OC)
+PS-MB-35	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4
+PS-MB-35	m2_slots	4 × M.2 (1 × PCIe 5.0 x4, 3 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-35	sata_ports	4 × SATA 6 Gb/s
+PS-MB-35	ethernet	Realtek 2,5 Gb/s
+PS-MB-35	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-35	rear_io	1 × Thunderbolt 4 (USB-C), 2 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-35	audio	Realtek ALC1220
+# PS-MB-36 https://www.gigabyte.com/Motherboard/B760M-GAMING-WIFI-PLUS-rev-11/sp https://phongvu.vn/bo-mach-chinh-mainboard-gigabyte-b760m-gaming-wifi-plus--s250635562
+PS-MB-36	model_number	B760M GAMING WIFI PLUS
+PS-MB-36	socket	LGA1700	1700
+PS-MB-36	chipset	Intel B760
+PS-MB-36	form_factor	Micro-ATX
+PS-MB-36	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-36	memory_type	DDR5
+PS-MB-36	ram_slots	2
+PS-MB-36	max_memory	128 GB
+PS-MB-36	memory_speed	Đến 8000 MT/s (OC)
+PS-MB-36	expansion_slots	PCIe 4.0 x16
+PS-MB-36	m2_slots	2 × M.2 PCIe
+PS-MB-36	sata_ports	4 × SATA 6 Gb/s
+PS-MB-36	ethernet	Realtek 2,5 Gb/s
+PS-MB-36	wifi	Wi-Fi 5 (802.11ac)
+PS-MB-36	rear_io	HDMI, DisplayPort, VGA, USB-C và USB-A 5 Gb/s, USB 2.0, LAN, âm thanh
+PS-MB-36	audio	Realtek HD Audio
+# PS-MB-37 https://www.gigabyte.com/Motherboard/H510M-H-V2-rev-10/sp
+PS-MB-37	model_number	H510M H V2
+PS-MB-37	socket	LGA1200	1200
+PS-MB-37	chipset	Intel H510
+PS-MB-37	form_factor	Micro-ATX
+PS-MB-37	cpu_support	Intel Core thế hệ 10/11
+PS-MB-37	memory_type	DDR4
+PS-MB-37	ram_slots	2
+PS-MB-37	max_memory	64 GB
+PS-MB-37	memory_speed	Đến 3200 MT/s (tùy CPU)
+PS-MB-37	expansion_slots	PCIe 3.0 x16 và khe phụ
+PS-MB-37	m2_slots	1 × M.2 PCIe 3.0 x4/x2 hoặc SATA
+PS-MB-37	sata_ports	4 × SATA 6 Gb/s
+PS-MB-37	ethernet	Realtek 1 Gb/s
+PS-MB-37	wifi	Không tích hợp
+PS-MB-37	rear_io	1 × PS/2, 1 × VGA, 1 × HDMI, 2 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 3 × jack âm thanh
+PS-MB-37	audio	Realtek HD Audio
+# PS-MB-38 https://www.gigabyte.com/Motherboard/Z890-AORUS-MASTER/sp
+PS-MB-38	model_number	Z890 AORUS MASTER
+PS-MB-38	socket	LGA1851	1851
+PS-MB-38	chipset	Intel Z890
+PS-MB-38	form_factor	ATX
+PS-MB-38	cpu_support	Intel Core Ultra Series 2
+PS-MB-38	memory_type	DDR5
+PS-MB-38	ram_slots	4
+PS-MB-38	max_memory	256 GB
+PS-MB-38	memory_speed	Đến 9500 MT/s (OC)
+PS-MB-38	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4, PCIe 4.0 x1
+PS-MB-38	m2_slots	5 × M.2 (2 × PCIe 5.0 x4, 3 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-38	sata_ports	4 × SATA 6 Gb/s
+PS-MB-38	ethernet	Marvell AQtion AQC113C 10 Gb/s
+PS-MB-38	wifi	Intel BE200NGW Wi-Fi 7
+PS-MB-38	rear_io	1 × Q-Flash Plus button, 1 × Clear CMOS button, 2 × Thunderbolt 4 (USB-C), 6 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 2 × USB 2.0, 1 × LAN, 2 × cổng anten, 2 × jack âm thanh, 1 × S/PDIF quang
+PS-MB-38	audio	Realtek ALC1220
+# PS-MB-39 https://www.gigabyte.com/Motherboard/B860I-AORUS-PRO-ICE/sp
+PS-MB-39	model_number	B860I AORUS PRO ICE
+PS-MB-39	socket	LGA1851	1851
+PS-MB-39	chipset	Intel B860
+PS-MB-39	form_factor	Mini-ITX
+PS-MB-39	cpu_support	Intel Core Ultra Series 2
+PS-MB-39	memory_type	DDR5
+PS-MB-39	ram_slots	2
+PS-MB-39	max_memory	128 GB
+PS-MB-39	memory_speed	Đến 9200 MT/s (OC)
+PS-MB-39	expansion_slots	PCIe 5.0 x16
+PS-MB-39	m2_slots	2 × M.2 (1 × PCIe 5.0 x4, 1 × PCIe 4.0 x4 ở mặt sau)
+PS-MB-39	sata_ports	2 × SATA 6 Gb/s
+PS-MB-39	ethernet	Realtek 2,5 Gb/s
+PS-MB-39	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-39	rear_io	1 × DisplayPort, 1 × HDMI, 1 × Thunderbolt 4 (USB-C), 3 × USB-A 10 Gb/s, 2 × USB-A 5 Gb/s, 1 × Q-Flash Plus button, 1 × LAN, 2 × cổng anten, 2 × jack âm thanh, 1 × S/PDIF quang
+PS-MB-39	audio	Realtek HD Audio
+# PS-MB-40 https://www.gigabyte.com/Motherboard/B860M-DS3H-rev-10/sp
+PS-MB-40	model_number	B860M DS3H
+PS-MB-40	socket	LGA1851	1851
+PS-MB-40	chipset	Intel B860
+PS-MB-40	form_factor	Micro-ATX
+PS-MB-40	cpu_support	Intel Core Ultra Series 2
+PS-MB-40	memory_type	DDR5
+PS-MB-40	ram_slots	4
+PS-MB-40	max_memory	256 GB
+PS-MB-40	memory_speed	Đến 9066 MT/s (OC, rev. 1.0)
+PS-MB-40	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x1
+PS-MB-40	m2_slots	2 × M.2 (1 × PCIe 5.0 x4, 1 × PCIe 4.0 x4)
+PS-MB-40	sata_ports	4 × SATA 6 Gb/s
+PS-MB-40	ethernet	Realtek 2,5 Gb/s
+PS-MB-40	wifi	Không tích hợp
+PS-MB-40	rear_io	1 × PS/2, 1 × HDMI, 2 × DisplayPort, 1 × USB-A 10 Gb/s, 2 × USB-A 5 Gb/s, 3 × USB 2.0, 1 × LAN, 3 × jack âm thanh
+PS-MB-40	audio	Realtek HD Audio
+# PS-MB-41 https://www.gigabyte.com/Motherboard/B850M-GAMING-X-WIFI6E-rev-10/sp
+PS-MB-41	model_number	B850M GAMING X WIFI6E
+PS-MB-41	socket	AM5
+PS-MB-41	chipset	AMD B850
+PS-MB-41	form_factor	Micro-ATX
+PS-MB-41	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-41	memory_type	DDR5
+PS-MB-41	ram_slots	4
+PS-MB-41	max_memory	256 GB
+PS-MB-41	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-41	expansion_slots	PCIe 5.0 x16 (tùy CPU), PCIe 3.0 x4
+PS-MB-41	m2_slots	2 × M.2 (khe chính tối đa PCIe 5.0 x4 tùy CPU)
+PS-MB-41	sata_ports	4 × SATA 6 Gb/s
+PS-MB-41	ethernet	Realtek 2,5 Gb/s
+PS-MB-41	wifi	Realtek RTL8852CE Wi-Fi 6E
+PS-MB-41	rear_io	1 × HDMI, 2 × DisplayPort, 1 × Q-Flash Plus button, 1 × PS/2, 1 × USB-A 10 Gb/s, 1 × USB-C 10 Gb/s, 2 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 2 × cổng anten, 3 × jack âm thanh
+PS-MB-41	audio	Realtek HD Audio
+# PS-MB-42 https://www.gigabyte.com/Motherboard/Z790-AERO-G-rev-10/sp
+PS-MB-42	model_number	Z790 AERO G
+PS-MB-42	socket	LGA1700	1700
+PS-MB-42	chipset	Intel Z790
+PS-MB-42	form_factor	ATX
+PS-MB-42	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-42	memory_type	DDR5
+PS-MB-42	ram_slots	4
+PS-MB-42	max_memory	256 GB
+PS-MB-42	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-42	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4 (một khe cần thiết lập BIOS)
+PS-MB-42	m2_slots	5 × M.2 (1 × PCIe 5.0 x4, 4 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-42	sata_ports	4 × SATA 6 Gb/s
+PS-MB-42	ethernet	Intel 2,5 Gb/s
+PS-MB-42	wifi	Intel AX211 Wi-Fi 6E
+PS-MB-42	rear_io	2 × USB 2.0, 2 × cổng anten, 4 × USB-A 5 Gb/s, 1 × DisplayPort In port, 1 × HDMI, 2 × USB-A 10 Gb/s, 1 × USB-C 20 Gb/s, 1 × USB-C 10 Gb/s (DP Alt Mode), 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-42	audio	Realtek ALC1220-VB
+# PS-MB-43 https://www.gigabyte.com/Motherboard/B850I-AORUS-PRO-rev-10/sp
+PS-MB-43	model_number	B850I AORUS PRO
+PS-MB-43	socket	AM5
+PS-MB-43	chipset	AMD B850
+PS-MB-43	form_factor	Mini-ITX
+PS-MB-43	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-43	memory_type	DDR5
+PS-MB-43	ram_slots	2
+PS-MB-43	max_memory	128 GB
+PS-MB-43	memory_speed	Đến 8400 MT/s (OC)
+PS-MB-43	expansion_slots	PCIe 5.0 x16 (tùy CPU)
+PS-MB-43	m2_slots	2 × M.2 (khe chính tối đa PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4 ở mặt sau)
+PS-MB-43	sata_ports	2 × SATA 6 Gb/s
+PS-MB-43	ethernet	Realtek 2,5 Gb/s
+PS-MB-43	wifi	Realtek RTL8922AE Wi-Fi 7
+PS-MB-43	rear_io	1 × Q-Flash Plus button, 1 × HDMI, 2 × cổng anten, 1 × USB-C 10 Gb/s, 2 × USB-A 10 Gb/s, 2 × USB-A 5 Gb/s, 2 × USB 2.0, 1 × LAN, 2 × jack âm thanh
+PS-MB-43	audio	Realtek ALC4080
+# PS-MB-44 https://www.gigabyte.com/Motherboard/Z790-AORUS-ELITE-AX-ICE/sp
+PS-MB-44	model_number	Z790 AORUS ELITE AX ICE
+PS-MB-44	socket	LGA1700	1700
+PS-MB-44	chipset	Intel Z790
+PS-MB-44	form_factor	ATX
+PS-MB-44	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-44	memory_type	DDR5
+PS-MB-44	ram_slots	4
+PS-MB-44	max_memory	192 GB
+PS-MB-44	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-44	expansion_slots	PCIe 5.0 x16, PCIe 4.0 x4, PCIe 3.0 x4
+PS-MB-44	m2_slots	4 × M.2 PCIe 4.0 x4 (1 khe hỗ trợ SATA)
+PS-MB-44	sata_ports	6 × SATA 6 Gb/s
+PS-MB-44	ethernet	Realtek 2,5 Gb/s
+PS-MB-44	wifi	Wi-Fi 6E (tùy phiên bản bo mạch)
+PS-MB-44	rear_io	1 × USB-C 20 Gb/s, 2 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 2 × cổng anten, 1 × HDMI, 1 × DisplayPort, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-44	audio	Realtek HD Audio
+# PS-MB-45 https://www.gigabyte.com/Motherboard/B760M-DS3H-GEN5/sp
+PS-MB-45	model_number	B760M DS3H GEN5
+PS-MB-45	socket	LGA1700	1700
+PS-MB-45	chipset	Intel B760
+PS-MB-45	form_factor	Micro-ATX
+PS-MB-45	cpu_support	Intel Core thế hệ 12/13/14, Pentium Gold và Celeron
+PS-MB-45	memory_type	DDR5
+PS-MB-45	ram_slots	4
+PS-MB-45	max_memory	256 GB
+PS-MB-45	memory_speed	Đến 7600 MT/s (OC)
+PS-MB-45	expansion_slots	PCIe 5.0 x16 và khe phụ
+PS-MB-45	m2_slots	2 × M.2 PCIe 4.0 x4/x2
+PS-MB-45	sata_ports	4 × SATA 6 Gb/s
+PS-MB-45	ethernet	Realtek 2,5 Gb/s
+PS-MB-45	wifi	Không tích hợp
+PS-MB-45	rear_io	2 × USB 2.0, 1 × PS/2, 1 × VGA, 1 × HDMI, 2 × DisplayPort, 3 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, 1 × LAN, 3 × jack âm thanh
+PS-MB-45	audio	Realtek HD Audio
+# PS-MB-46 https://www.gigabyte.com/Motherboard/X870-GAMING-X-WIFI7-rev-1x/sp
+PS-MB-46	model_number	X870 GAMING X WIFI7
+PS-MB-46	socket	AM5
+PS-MB-46	chipset	AMD X870
+PS-MB-46	form_factor	ATX
+PS-MB-46	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-46	memory_type	DDR5
+PS-MB-46	ram_slots	4
+PS-MB-46	max_memory	256 GB
+PS-MB-46	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-46	expansion_slots	PCIe 5.0 x16 (tùy CPU), 2 × PCIe 3.0 x1
+PS-MB-46	m2_slots	3 × M.2 (1 khe tối đa PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4, 1 × PCIe 4.0 x2)
+PS-MB-46	sata_ports	4 × SATA 6 Gb/s
+PS-MB-46	ethernet	Realtek 2,5 Gb/s
+PS-MB-46	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-46	rear_io	1 × Q-Flash Plus button, 2 × cổng anten, 1 × HDMI, 2 × USB4 (USB-C), 1 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 3 × jack âm thanh
+PS-MB-46	audio	Realtek HD Audio
+# PS-MB-47 https://www.gigabyte.com/Motherboard/X870-AORUS-ELITE-WIFI7-ICE-rev-10-11/sp
+PS-MB-47	model_number	X870 AORUS ELITE WIFI7 ICE
+PS-MB-47	socket	AM5
+PS-MB-47	chipset	AMD X870
+PS-MB-47	form_factor	ATX
+PS-MB-47	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-47	memory_type	DDR5
+PS-MB-47	ram_slots	4
+PS-MB-47	max_memory	256 GB
+PS-MB-47	memory_speed	Đến 8200 MT/s (OC)
+PS-MB-47	expansion_slots	PCIe 5.0 x16 (tùy CPU), PCIe 4.0 x4, PCIe 3.0 x2
+PS-MB-47	m2_slots	4 × M.2 (tối đa 3 × PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4)
+PS-MB-47	sata_ports	4 × SATA 6 Gb/s
+PS-MB-47	ethernet	Realtek 2,5 Gb/s
+PS-MB-47	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-47	rear_io	1 × Q-Flash Plus button, 1 × HDMI, 2 × cổng anten, 2 × USB4 (USB-C), 2 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × LAN, 1 × S/PDIF quang, 2 × jack âm thanh
+PS-MB-47	audio	Realtek ALC1220
+# PS-MB-48 https://www.gigabyte.com/Motherboard/X870E-AORUS-MASTER/sp
+PS-MB-48	model_number	X870E AORUS MASTER
+PS-MB-48	socket	AM5
+PS-MB-48	chipset	AMD X870E
+PS-MB-48	form_factor	ATX
+PS-MB-48	cpu_support	AMD Ryzen 7000, 8000 và 9000
+PS-MB-48	memory_type	DDR5
+PS-MB-48	ram_slots	4
+PS-MB-48	max_memory	256 GB
+PS-MB-48	memory_speed	Đến 8600 MT/s (OC)
+PS-MB-48	expansion_slots	PCIe 5.0 x16 (tùy CPU), PCIe 4.0 x4, PCIe 3.0 x4
+PS-MB-48	m2_slots	4 × M.2 (tối đa 3 × PCIe 5.0 x4 tùy CPU, 1 × PCIe 4.0 x4)
+PS-MB-48	sata_ports	4 × SATA 6 Gb/s
+PS-MB-48	ethernet	Realtek 5 Gb/s
+PS-MB-48	wifi	Qualcomm QCNCM865 Wi-Fi 7
+PS-MB-48	rear_io	1 × Q-Flash Plus button, 1 × Clear CMOS button, 1 × HDMI, 2 × USB4 (USB-C), 4 × USB-A 10 Gb/s, 4 × USB-A 5 Gb/s, 2 × USB 2.0, 1 × LAN, 2 × cổng anten, 2 × jack âm thanh, 1 × S/PDIF quang
+PS-MB-48	audio	Realtek ALC1220
+# PS-MB-49 https://www.gigabyte.com/Motherboard/Z890-EAGLE-WIFI7/sp
+PS-MB-49	model_number	Z890 EAGLE WIFI7
+PS-MB-49	socket	LGA1851	1851
+PS-MB-49	chipset	Intel Z890
+PS-MB-49	form_factor	ATX
+PS-MB-49	cpu_support	Intel Core Ultra Series 2
+PS-MB-49	memory_type	DDR5
+PS-MB-49	ram_slots	4
+PS-MB-49	max_memory	256 GB
+PS-MB-49	memory_speed	Đến 9200 MT/s (OC)
+PS-MB-49	expansion_slots	PCIe 5.0 x16, 2 × PCIe 4.0 x4
+PS-MB-49	m2_slots	4 × M.2 (1 × PCIe 5.0 x4, 3 × PCIe 4.0 x4, 1 khe hỗ trợ SATA)
+PS-MB-49	sata_ports	4 × SATA 6 Gb/s
+PS-MB-49	ethernet	Realtek 2,5 Gb/s
+PS-MB-49	wifi	Wi-Fi 7 (tùy phiên bản bo mạch)
+PS-MB-49	rear_io	1 × USB4 (USB-C), 2 × USB-A 10 Gb/s, 3 × USB-A 5 Gb/s, 4 × USB 2.0, 1 × DisplayPort, 2 × cổng anten, 1 × LAN, 3 × jack âm thanh
+PS-MB-49	audio	Realtek HD Audio
+# PS-MON-01 https://www.samsung.com/vn/monitors/gaming/odyssey-g4-g40h-25-inch-300hz-fhd-ls25hg400eexxv/
+PS-MON-01	model_number	LS25HG400EEXXV
+PS-MON-01	size	25 inch
+PS-MON-01	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-01	panel	IPS
+PS-MON-01	refresh_rate	300 Hz qua DisplayPort, 240 Hz qua HDMI	300Hz
+PS-MON-01	response_time	1 ms (GtG)	1 ms
+PS-MON-01	brightness	300 cd/m²
+PS-MON-01	contrast	1000:1
+PS-MON-01	color_gamut	99% sRGB
+PS-MON-01	ports	1 × DisplayPort 1.2, 1 × HDMI 2.0, 1 × jack tai nghe
+PS-MON-01	adaptive_sync	FreeSync Premium, G-SYNC Compatible
+PS-MON-01	vesa	100 × 100 mm
+PS-MON-01	stand	Nâng hạ 105 mm, nghiêng −3° đến +25°, xoay ngang ±45°, xoay dọc ±92°
+# PS-MON-02 https://psref.lenovo.com/syspool/Sys/PDF/Lenovo_Monitors/LOQ_24_10_Monitor/LOQ_24_10_Monitor_Spec.pdf
+PS-MON-02	model_number	LOQ 24-10
+PS-MON-02	size	23,8 inch	23.8 inch
+PS-MON-02	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-02	panel	IPS
+PS-MON-02	refresh_rate	200 Hz	200Hz
+PS-MON-02	response_time	0,5 ms (MPRT), 1 ms (GtG nhanh nhất)	0.5 ms
+PS-MON-02	brightness	300 cd/m²
+PS-MON-02	contrast	1000:1
+PS-MON-02	color_gamut	99% sRGB (độ bao phủ)
+PS-MON-02	ports	2 × HDMI 2.1 TMDS, 1 × DisplayPort 1.4
+PS-MON-02	adaptive_sync	FreeSync Premium, VESA Adaptive-Sync
+PS-MON-02	vesa	100 × 100 mm
+PS-MON-02	stand	Nghiêng −5° đến +20°
+# PS-MON-03 https://saas.aoc.com/index/product/?id=1480&preview=1
+PS-MON-03	model_number	24B36X
+PS-MON-03	size	23,8 inch	23.8 inch
+PS-MON-03	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-03	panel	IPS
+PS-MON-03	refresh_rate	144 Hz	144Hz
+PS-MON-03	response_time	4 ms (GtG), 0,5 ms (MPRT)	0.5 ms
+PS-MON-03	brightness	300 cd/m²
+PS-MON-03	color_gamut	123% sRGB (diện tích gamut, CIE 1931)
+PS-MON-03	ports	1 × HDMI 1.4, 1 × DisplayPort 1.4, jack tai nghe
+PS-MON-03	adaptive_sync	Adaptive-Sync
+PS-MON-03	vesa	100 × 100 mm
+PS-MON-03	stand	Nghiêng −5° đến +23°
+# PS-MON-04 https://www.lg.com/cac/monitors/lg-24u411a-b
+PS-MON-04	model_number	24U411A-B
+PS-MON-04	size	23,8 inch	23.8 inch
+PS-MON-04	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-04	panel	IPS
+PS-MON-04	refresh_rate	120 Hz	120Hz
+PS-MON-04	response_time	5 ms (GtG, chế độ Faster)	5 ms
+PS-MON-04	brightness	250 cd/m²
+PS-MON-04	contrast	1500:1
+PS-MON-04	color_gamut	99% sRGB (điển hình)
+PS-MON-04	ports	1 × HDMI, 1 × VGA, 1 × jack tai nghe
+PS-MON-04	adaptive_sync	VRR
+PS-MON-04	vesa	100 × 100 mm
+PS-MON-04	stand	Điều chỉnh độ nghiêng
+# PS-MON-05 https://phongvu.vn/man-hinh-acer-ek271-p6--s250911690 https://gearvn.com/products/man-hinh-acer-ek271-p6-27-ips-144hz https://www.acer.com/gb-en/monitors/essential/ek1/pdp/UM.HE1EE.602
+PS-MON-05	model_number	EK271 P6 (UM.HE1SV.601)
+PS-MON-05	size	27 inch
+PS-MON-05	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-05	panel	IPS
+PS-MON-05	refresh_rate	144 Hz	144Hz
+PS-MON-05	response_time	1 ms
+PS-MON-05	brightness	250 cd/m²
+PS-MON-05	contrast	1500:1
+PS-MON-05	color_gamut	99% sRGB
+PS-MON-05	adaptive_sync	AMD FreeSync
+PS-MON-05	vesa	100 × 100 mm
+# PS-MON-06 https://www.asus.com/displays-desktops/monitors/tuf-gaming/tuf-gaming-vg259qm5a/techspec/
+PS-MON-06	model_number	VG259QM5A
+PS-MON-06	size	24,5 inch	24.5 inch
+PS-MON-06	resolution	1920 × 1080 (Full HD)	Full HD
+PS-MON-06	panel	Fast IPS
+PS-MON-06	refresh_rate	240 Hz	240Hz
+PS-MON-06	response_time	1 ms (GtG), tối thiểu 0,3 ms	0.3 ms
+PS-MON-06	brightness	300 cd/m²
+PS-MON-06	contrast	1000:1
+PS-MON-06	color_gamut	99% sRGB
+PS-MON-06	ports	1 × DisplayPort 1.4 (HBR2), 2 × HDMI 2.0, jack tai nghe
+PS-MON-06	adaptive_sync	Adaptive-Sync, FreeSync Premium, G-SYNC Compatible
+PS-MON-06	vesa	100 × 100 mm
+PS-MON-06	stand	Nghiêng −5° đến +23°
+# PS-MON-07 https://www.asus.com/displays-desktops/monitors/tuf-gaming/tuf-gaming-vg27aq3a/techspec/
+PS-MON-07	model_number	VG27AQ3A
+PS-MON-07	size	27 inch
+PS-MON-07	resolution	2560 × 1440 (QHD)	2K
+PS-MON-07	panel	Fast IPS
+PS-MON-07	refresh_rate	180 Hz qua DisplayPort, 144 Hz qua HDMI	180Hz
+PS-MON-07	response_time	1 ms (GtG)	1 ms
+PS-MON-07	brightness	250 cd/m²
+PS-MON-07	contrast	1000:1
+PS-MON-07	color_gamut	130% sRGB (diện tích gamut)
+PS-MON-07	ports	1 × DisplayPort 1.4 (HBR2), 2 × HDMI 2.0, jack tai nghe
+PS-MON-07	adaptive_sync	Adaptive-Sync, ELMB Sync
+PS-MON-07	vesa	100 × 100 mm
+PS-MON-07	stand	Nghiêng −5° đến +20°, xoay ngang ±20°
+# PS-MON-08 https://www.asus.com/us/displays-desktops/monitors/proart/proart-display-pa329crv/techspec/
+PS-MON-08	model_number	PA329CRV
+PS-MON-08	size	31,5 inch	31.5 inch
+PS-MON-08	resolution	3840 × 2160 (4K UHD)	4K UHD
+PS-MON-08	panel	IPS
+PS-MON-08	refresh_rate	60 Hz	60Hz
+PS-MON-08	response_time	5 ms (GtG)	5 ms
+PS-MON-08	brightness	350 cd/m² điển hình, 400 cd/m² đỉnh HDR
+PS-MON-08	contrast	1000:1 điển hình
+PS-MON-08	color_gamut	98% DCI-P3, 100% sRGB
+PS-MON-08	ports	USB-C (DP Alt Mode, PD 96 W), 2 × DisplayPort 1.4 (nối chuỗi), 2 × HDMI 2.1 TMDS
+PS-MON-08	adaptive_sync	Adaptive-Sync, VESA MediaSync Display
+PS-MON-08	vesa	100 × 100 mm
+PS-MON-08	stand	Nâng hạ, nghiêng −5° đến +23°, xoay ngang ±30°, xoay dọc ±90°

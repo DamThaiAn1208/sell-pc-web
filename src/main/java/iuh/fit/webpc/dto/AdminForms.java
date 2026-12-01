@@ -25,6 +25,9 @@ public final class AdminForms {
         public String description;
         public BigDecimal price;
         public String imageUrl = "/images/product-pc.svg";
+        public String manufacturerUrl;
+        public Map<String, String> componentProductCodes = new LinkedHashMap<>();
+        public Map<String, String> componentManufacturerUrls = new LinkedHashMap<>();
         public String additionalImages;
         public boolean active = true;
         public int lowStockThreshold = 5;
@@ -37,6 +40,13 @@ public final class AdminForms {
             f.configSummary = p.getConfigSummary();
             p.getAttributes().forEach((attribute, value) -> f.attributes.put(attribute.getId(), value));
             f.description = p.getDescription(); f.price = p.getPrice(); f.imageUrl = p.getImageUrl();
+            f.manufacturerUrl = p.getManufacturerUrl();
+            if (p.getCategory() != null && p.getCategory().isPcBuild()) {
+                p.getComponentReferences().forEach((key, reference) -> {
+                    if (reference.getProduct() != null) f.componentProductCodes.put(key, reference.getProduct().getCode());
+                    f.componentManufacturerUrls.put(key, reference.getManufacturerUrl());
+                });
+            }
             f.additionalImages = String.join("\n", p.getImages());
             f.active = p.isActive(); f.lowStockThreshold = p.getLowStockThreshold();
             return f;
@@ -51,6 +61,9 @@ public final class AdminForms {
         public String getDescription() { return description; }
         public BigDecimal getPrice() { return price; }
         public String getImageUrl() { return imageUrl; }
+        public String getManufacturerUrl() { return manufacturerUrl; }
+        public Map<String, String> getComponentProductCodes() { return componentProductCodes; }
+        public Map<String, String> getComponentManufacturerUrls() { return componentManufacturerUrls; }
         public String getAdditionalImages() { return additionalImages; }
         public boolean isActive() { return active; }
         public int getLowStockThreshold() { return lowStockThreshold; }

@@ -15,22 +15,19 @@
                     <section class="metric-grid">
                         <article class="card metric metric-revenue">
                             <span class="metric-icon" aria-hidden="true">
-                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
-                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3V19H19M7 15V10M11 15V6M15 15V8"/></svg></span>
+                                <i th:replace="~{fragments/layout :: icon('chart')}"></i></span>
                             <span class="metric-label">Doanh thu tháng này</span>
                             <p class="metric-value" th:text="${@money.format(stats.revenue)}"></p>
                         </article>
                         <article class="card metric metric-pending">
                             <span class="metric-icon" aria-hidden="true">
-                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
-                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6V11L14 13M20 11A9 9 0 1 1 2 11A9 9 0 0 1 20 11Z"/></svg></span>
+                                <i th:replace="~{fragments/layout :: icon('clock')}"></i></span>
                             <span class="metric-label">Đơn chờ duyệt</span>
                             <p class="metric-value" th:text="${stats.pendingCount}"></p>
                         </article>
                         <article class="card metric metric-low">
                             <span class="metric-icon" aria-hidden="true">
-                                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
-                                    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8.5V13M11 16V16.1M11 3L20 19H2L11 3Z"/></svg></span>
+                                <i th:replace="~{fragments/layout :: icon('alert')}"></i></span>
                             <span class="metric-label">Sản phẩm sắp hết</span>
                             <p class="metric-value" th:text="${stats.lowStockCount}"></p>
                         </article>
@@ -58,7 +55,7 @@
                 <section class="stack-sm">
                     <div class="section-heading">
                         <h3>Đơn hàng gần đây</h3>
-                        <a th:href="@{/admin/orders}">Xem tất cả →</a>
+                        <a th:href="@{/admin/orders}">Xem tất cả <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                     </div>
                     <div class="table-wrap">
                         <table>

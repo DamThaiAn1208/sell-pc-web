@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('Đặt lại mật khẩu')}"></head>
-    <body>
-        <header th:replace="~{fragments/layout :: authHeader}"></header>
-        <main id="main" class="auth-layout">
-            <aside th:replace="~{fragments/layout :: authStory}"></aside>
+    <body class="auth-page">
+        <main id="main" class="auth-shell">
+            <div class="auth-card">
+            <aside th:replace="~{fragments/layout :: authSide}"></aside>
             <section class="auth-form">
                 <div>
                     <h1>Đặt lại mật khẩu</h1>
@@ -19,7 +19,7 @@
                         <div class="password-wrap">
                             <input id="password" name="password" type="password" autocomplete="new-password"
                                 minlength="8" maxlength="72" placeholder="Tối thiểu 8 ký tự" required><button class="password-toggle" type="button" data-password-toggle="password"
-                                aria-pressed="false">Hiện</button>
+                                aria-pressed="false" aria-label="Hiện mật khẩu"><i th:replace="~{fragments/layout :: icon('eye')}"></i></button>
                         </div>
                         <span th:replace="~{fragments/layout :: fieldError('password')}"></span>
                     </div>
@@ -31,9 +31,10 @@
                     </div>
                     <button class="btn btn-block" type="submit">Đặt lại mật khẩu</button>
                 </form>
-                <a th:href="@{/forgot-password}">Yêu cầu liên kết mới</a>
-                <a th:href="@{/login}">← Quay lại đăng nhập</a>
+                <p class="auth-switch"><a th:href="@{/forgot-password}">Yêu cầu liên kết mới</a></p>
             </section>
+            </div>
+            <a class="auth-back" th:href="@{/login}"><i th:replace="~{fragments/layout :: icon('arrow-left')}"></i>Quay lại đăng nhập</a>
         </main>
     </body>
 </html>

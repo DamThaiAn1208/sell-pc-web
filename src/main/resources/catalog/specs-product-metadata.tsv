@@ -1,0 +1,30 @@
+code	attribute	value	previous
+# Nguồn cho từng SKU nằm trong các tệp thông số tương ứng. Cột cuối ghi giá trị seed cũ.
+PS-CPU-18	@name	CPU AMD Ryzen 5 8500G (3.5–5.0 GHz / 6 nhân 12 luồng / AM5)	CPU AMD Ryzen 5 8500G (3.7 GHz - 5.0 GHz / 6 nhân 12 luồng / 22MB / AM5)
+PS-CPU-20	@name	CPU AMD Ryzen 5 5600GT (3.6–4.6 GHz / 6 nhân 12 luồng / AM4)	CPU AMD Ryzen 5 5600GT (4.4 GHz - 5.2 GHz / 6 nhân 12 luồng / 19MB / AM4)
+PS-RAM-09	@name	RAM Corsair Vengeance RGB RS 8 GB DDR4-3600 (CMG8GX4M1D3600C18)	RAM PC Corsair Vengeance RGB 8GB DDR4 3600MHz
+PS-RAM-14	@name	RAM Corsair Vengeance 32 GB (2 × 16 GB) DDR5-5200 (CMK32GX5M2B5200C40)	RAM PC Corsair Vengeance LPX 32GB DDR5 5200MHz
+PS-RAM-18	@name	RAM Corsair Vengeance RGB 16 GB DDR5-6000 (CMH16GX5M1E6000Z36)	RAM PC Corsair Vengeance 16GB DDR5 6000MHz
+PS-RAM-37	@name	RAM G.Skill Trident Z5 Neo RGB 32 GB (2 × 16 GB) DDR5-6000 (F5-6000J3636F16GX2-TZ5NR)	RAM PC G.skill Trident Z5 Neo RGB 16GB (2 x 16GB) DDR5 6000MHz
+PS-MB-10	@name	Mainboard ASUS PRIME B550M-A WIFI II-CSM (DDR4)	Mainboard ASUS PRIME B550M-A II-CSM WiFi 6 DDR4
+PS-VGA-36	@name	Card màn hình NVIDIA RTX A4000 16 GB GDDR6	Card màn hình Gigabyte QUADRO RTXA4000 16GB GDDR6
+PS-VGA-41	@name	Card màn hình NVIDIA RTX A5000 24 GB GDDR6	Card màn hình Gigabyte Quadro RTX A5000 24GB GDDR6
+PS-COOL-05	@name	Tản nhiệt nước Corsair iCUE LINK TITAN 240 RX RGB (Đen)	Tản nhiệt khí Corsair iCUE LINK TITAN 240 RX RGB (Đen)
+PS-COOL-24	@name	Tản nhiệt nước Thermaltake TH280 V2 Ultra ARGB Sync Snow	Tản nhiệt CPU THERMALTAKE TH280 V2 Ultra snow (LCD)
+PS-PSU-26	@name	Nguồn ASUS ROG Thor 1200W Platinum II (Full Modular, Đen)	Nguồn máy tính Asus ROG-THOR-1200P2-GAMING 1200W PLATINUM 1200W 80 Plus Titanium Full Modular (Đen)
+PS-PSU-32	@name	Nguồn ASUS ROG Thor 1000W Platinum II (Full Modular, Đen)	Nguồn máy tính Asus ROG-THOR-1000P2-GAMING 1000W PLATINUM 1000W 80 Plus Titanium Full Modular (Đen)
+PS-HDD-18	@name	Ổ cứng HDD WD Purple 8 TB 3,5 inch SATA 6 Gb/s, 5640 RPM (WD85PURZ)	Ổ cứng gắn trong WD HDD Purple 8TB 3.5inch SATA 3, 256MB Cache, 5400RPM (Màu tím) (WD85PURZ)
+PS-CPU-01	@summary	LGA 1851 · 24 nhân · 24 luồng · L3 36 MB · tối đa 5.5 GHz	CPU · 1851 · 24 · 24 · 40MB · 3.7 GHz · 5.5 GHz
+PS-CPU-04	@summary	LGA 1700 · 20 nhân · 28 luồng · L3 33 MB · tối đa 5.4 GHz	CPU · 1700 · 20 · 28 · 30MB · 2.1 GHz · 5.4 GHz
+PS-CPU-18	@summary	AM5 · 6 nhân · 12 luồng · 3.5–5.0 GHz · L3 16 MB · DDR5	CPU · AM5 · 3.7 GHz - 5.0 GHz · 22MB · 45-65W · - DDR5 up to 5200 MT/s
+PS-CPU-20	@summary	AM4 · 6 nhân · 12 luồng · 3.6–4.6 GHz · L3 16 MB · DDR4	CPU · AM4 · 4.4 GHz - 5.2 GHz · 19MB · 65W · - DDR4 up to 3200 MT/s
+PS-RAM-28	@summary	DDR5 · 1 × 32 GB · 6000 MT/s · CL36	RAM · 6000MHz · 40
+PS-RAM-37	@summary	DDR5 · 2 × 16 GB · 6000 MT/s · CL36	RAM · 6000MHz · 36
+PS-VGA-19	@summary	GeForce RTX 3060 Ti · 8 GB GDDR6 · bus 256-bit · nguồn khuyến nghị 650 W	VGA · GeForce RTX 3060 · 8GB GDDR6 ( 14000 MHz / 256-bit ) · 650W
+PS-VGA-36	@summary	NVIDIA RTX A4000 · 16 GB GDDR6 ECC · bus 256-bit	VGA · Quadro RTX 4000 · 16GB GDDR6 ( 448 GB/s / 256-bit )
+PS-VGA-41	@summary	NVIDIA RTX A5000 · 24 GB GDDR6 ECC · bus 384-bit	VGA · Quadro RTX 5000 · 24GB GDDR6 ( 768 GB/s / 384-bit )
+PS-COOL-05	@summary	Tản nhiệt nước AIO 240 mm · 2 × 120 mm RGB	Tản nhiệt · Tản nhiệt khí · 10 - 36 dB(A)
+PS-COOL-24	@summary	Tản nhiệt nước AIO 280 mm · 2 × 140 mm ARGB · màn hình LCD	Tản nhiệt · Tản nhiệt khí · 34,7dB-A
+PS-PSU-26	@summary	1200 W · 80 PLUS Platinum · Full Modular	Nguồn máy tính · Full Modular
+PS-PSU-32	@summary	1000 W · 80 PLUS Platinum · Full Modular	Nguồn máy tính · Full Modular
+PS-CARD-06	@name	Thẻ nhớ SDXC SanDisk FIFA World Cup 2026 128 GB UHS-II V90 (SDSDXDM-128G-GN4IH)	Thẻ nhớ SDXC SanDisk UHS-II 128GB, 300MB/s, IP68 (SDSDXDM-128G-GN4IH)

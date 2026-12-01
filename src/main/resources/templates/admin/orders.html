@@ -66,7 +66,7 @@
                                         th:text="${order.status.label}"></span>
                                 </td>
                                 <td>
-                                    <a class="nowrap" th:href="@{/admin/orders/{id}(id=${order.id})}">Chi tiết →</a>
+                                    <a class="nowrap" th:href="@{/admin/orders/{id}(id=${order.id})}">Chi tiết <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                                 </td>
                             </tr>
                             <tr th:if="${orders.empty}">

@@ -1,0 +1,1224 @@
+code	attribute	value	previous
+# Nguồn cho từng mã sản phẩm được ghi trước các dòng thông số.
+# CPU-AMD-R5-7600X https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600x.html
+CPU-AMD-R5-7600X	model_number	100-100000593WOF
+CPU-AMD-R5-7600X	architecture	Zen 4
+CPU-AMD-R5-7600X	socket	AM5
+CPU-AMD-R5-7600X	cores	6
+CPU-AMD-R5-7600X	threads	12
+CPU-AMD-R5-7600X	base_clock	4.7 GHz
+CPU-AMD-R5-7600X	boost_clock	Tối đa 5.3 GHz
+CPU-AMD-R5-7600X	cache	L2 6 MB / L3 32 MB	L3 32MB
+CPU-AMD-R5-7600X	tdp	105 W	105W
+CPU-AMD-R5-7600X	memory_support	DDR5-5200 MT/s (2 DIMM)	DDR5
+CPU-AMD-R5-7600X	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+CPU-AMD-R5-7600X	pcie	PCIe 5.0 · 24 lane khả dụng
+CPU-AMD-R5-7600X	boxed_cooler	Không kèm
+CPU-AMD-R5-7600X	max_temperature	95 °C
+# CPU-AMD-R7-7800X3D https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html
+CPU-AMD-R7-7800X3D	model_number	100-100000910WOF
+CPU-AMD-R7-7800X3D	architecture	Zen 4
+CPU-AMD-R7-7800X3D	socket	AM5
+CPU-AMD-R7-7800X3D	cores	8
+CPU-AMD-R7-7800X3D	threads	16
+CPU-AMD-R7-7800X3D	base_clock	4.2 GHz
+CPU-AMD-R7-7800X3D	boost_clock	Tối đa 5 GHz
+CPU-AMD-R7-7800X3D	cache	L2 8 MB / L3 96 MB	L3 96MB
+CPU-AMD-R7-7800X3D	tdp	120 W	120W
+CPU-AMD-R7-7800X3D	memory_support	DDR5-5200 MT/s (2 DIMM)	DDR5
+CPU-AMD-R7-7800X3D	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+CPU-AMD-R7-7800X3D	pcie	PCIe 5.0 · 24 lane khả dụng
+CPU-AMD-R7-7800X3D	boxed_cooler	Không kèm
+CPU-AMD-R7-7800X3D	max_temperature	89 °C
+# CPU-AMD-R7-9700X https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html
+CPU-AMD-R7-9700X	model_number	100-100001404WOF
+CPU-AMD-R7-9700X	architecture	Zen 5
+CPU-AMD-R7-9700X	socket	AM5
+CPU-AMD-R7-9700X	cores	8
+CPU-AMD-R7-9700X	threads	16
+CPU-AMD-R7-9700X	base_clock	3.8 GHz
+CPU-AMD-R7-9700X	boost_clock	Tối đa 5.5 GHz
+CPU-AMD-R7-9700X	cache	L2 8 MB / L3 32 MB	L3 32MB
+CPU-AMD-R7-9700X	tdp	65 W	65W
+CPU-AMD-R7-9700X	memory_support	DDR5-5600 MT/s (2 DIMM)	DDR5
+CPU-AMD-R7-9700X	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+CPU-AMD-R7-9700X	pcie	PCIe 5.0 · 24 lane khả dụng
+CPU-AMD-R7-9700X	boxed_cooler	Không kèm
+CPU-AMD-R7-9700X	max_temperature	95 °C
+# PS-CPU-01 https://www.intel.com/content/www/us/en/products/sku/245692/intel-core-ultra-7-processor-270k-plus-36m-cache-up-to-5-50-ghz/specifications.html
+PS-CPU-01	model_number	270K Plus
+PS-CPU-01	architecture	Arrow Lake
+PS-CPU-01	socket	LGA 1851	1851
+PS-CPU-01	cores	24
+PS-CPU-01	threads	24
+PS-CPU-01	base_clock	3.7 GHz (P-core) / 3.2 GHz (E-core)	3.7 GHz
+PS-CPU-01	boost_clock	Tối đa 5.5 GHz	5.5 GHz
+PS-CPU-01	cache	L2 40 MB / L3 36 MB	40MB
+PS-CPU-01	tdp	125 W
+PS-CPU-01	max_power	250 W
+PS-CPU-01	memory_support	DDR5 7200 MT/s · tối đa 256 GB
+PS-CPU-01	integrated_graphics	Intel Graphics (tối đa 2 GHz)
+PS-CPU-01	pcie	PCIe 5.0 / 4.0 · 24 lane
+PS-CPU-01	max_temperature	105 °C
+PS-CPU-01	boxed_cooler	Không kèm (bản boxed dòng K)
+# PS-CPU-02 https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html
+PS-CPU-02	model_number	285K
+PS-CPU-02	architecture	Arrow Lake
+PS-CPU-02	socket	LGA 1851	1851
+PS-CPU-02	cores	24
+PS-CPU-02	threads	24
+PS-CPU-02	base_clock	3.7 GHz (P-core) / 3.2 GHz (E-core)	3.7 GHz
+PS-CPU-02	boost_clock	Tối đa 5.7 GHz	5.7 GHz
+PS-CPU-02	cache	L2 40 MB / L3 36 MB	36MB
+PS-CPU-02	tdp	125 W
+PS-CPU-02	max_power	250 W
+PS-CPU-02	memory_support	DDR5 6400 MT/s · tối đa 256 GB
+PS-CPU-02	integrated_graphics	Intel Graphics (tối đa 2 GHz)
+PS-CPU-02	pcie	PCIe 5.0 / 4.0 · 24 lane
+PS-CPU-02	max_temperature	105 °C
+PS-CPU-02	boxed_cooler	Không kèm (bản boxed dòng K)
+# PS-CPU-03 https://www.intel.com/content/www/us/en/products/sku/241070/intel-core-ultra-5-processor-225-20m-cache-up-to-4-90-ghz/specifications.html
+PS-CPU-03	model_number	225
+PS-CPU-03	architecture	Arrow Lake
+PS-CPU-03	socket	LGA 1851	1851
+PS-CPU-03	cores	10
+PS-CPU-03	threads	10
+PS-CPU-03	base_clock	3.3 GHz (P-core) / 2.7 GHz (E-core)	3.3 GHz
+PS-CPU-03	boost_clock	Tối đa 4.9 GHz	4.9 GHz
+PS-CPU-03	cache	L2 22 MB / L3 20 MB	20MB
+PS-CPU-03	tdp	65 W
+PS-CPU-03	max_power	121 W
+PS-CPU-03	memory_support	DDR5 6400 MT/s · tối đa 256 GB
+PS-CPU-03	integrated_graphics	Intel Graphics (tối đa 1.8 GHz)
+PS-CPU-03	pcie	PCIe 5.0 / 4.0 · 24 lane
+PS-CPU-03	max_temperature	105 °C
+# PS-CPU-04 https://www.intel.com/content/www/us/en/products/sku/236781/intel-core-i7-processor-14700-33m-cache-up-to-5-40-ghz/specifications.html
+PS-CPU-04	model_number	i7-14700
+PS-CPU-04	architecture	Raptor Lake
+PS-CPU-04	socket	LGA 1700	1700
+PS-CPU-04	cores	20
+PS-CPU-04	threads	28
+PS-CPU-04	base_clock	2.1 GHz (P-core) / 1.5 GHz (E-core)	2.1 GHz
+PS-CPU-04	boost_clock	Tối đa 5.4 GHz	5.4 GHz
+PS-CPU-04	cache	L2 28 MB / L3 33 MB	30MB
+PS-CPU-04	tdp	65 W
+PS-CPU-04	max_power	219 W
+PS-CPU-04	memory_support	DDR5 5600 MT/s / DDR4 3200 MT/s · tối đa 192 GB
+PS-CPU-04	integrated_graphics	Intel UHD Graphics 770 (tối đa 1.6 GHz)
+PS-CPU-04	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-04	max_temperature	100 °C
+# PS-CPU-05 https://www.intel.com/content/www/us/en/products/sku/236777/intel-core-i5-processor-14400f-20m-cache-up-to-4-70-ghz/specifications.html
+PS-CPU-05	model_number	i5-14400F
+PS-CPU-05	architecture	Raptor Lake
+PS-CPU-05	socket	LGA 1700	1700
+PS-CPU-05	cores	10
+PS-CPU-05	threads	16
+PS-CPU-05	base_clock	2.5 GHz (P-core) / 1.8 GHz (E-core)
+PS-CPU-05	boost_clock	Tối đa 4.7 GHz	4.7 GHz
+PS-CPU-05	cache	L2 9.5 MB / L3 20 MB	20MB
+PS-CPU-05	tdp	65 W
+PS-CPU-05	max_power	148 W
+PS-CPU-05	memory_support	DDR5 4800 MT/s / DDR4 3200 MT/s · tối đa 192 GB
+PS-CPU-05	integrated_graphics	Không có, cần card rời
+PS-CPU-05	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-05	max_temperature	100 °C
+# PS-CPU-06 https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html
+PS-CPU-06	model_number	100-100001084WOF
+PS-CPU-06	architecture	Zen 5
+PS-CPU-06	socket	AM5
+PS-CPU-06	cores	8
+PS-CPU-06	threads	16
+PS-CPU-06	base_clock	4.7 GHz
+PS-CPU-06	boost_clock	Tối đa 5.2 GHz	5.2 GHz
+PS-CPU-06	cache	L2 8 MB / L3 96 MB	104MB
+PS-CPU-06	tdp	120 W
+PS-CPU-06	memory_support	DDR5-5600 MT/s (2 DIMM)
+PS-CPU-06	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+PS-CPU-06	pcie	PCIe 5.0 · 24 lane khả dụng
+PS-CPU-06	boxed_cooler	Không kèm
+PS-CPU-06	max_temperature	95 °C
+# PS-CPU-07 https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7500f.html
+PS-CPU-07	model_number	100-000000597
+PS-CPU-07	architecture	Zen 4
+PS-CPU-07	socket	AM5
+PS-CPU-07	cores	6
+PS-CPU-07	threads	12
+PS-CPU-07	base_clock	3.7 GHz
+PS-CPU-07	boost_clock	Tối đa 5 GHz	5.0 GHz
+PS-CPU-07	cache	L2 6 MB / L3 32 MB	32MB
+PS-CPU-07	tdp	65 W
+PS-CPU-07	memory_support	DDR5-5200 MT/s (2 DIMM)
+PS-CPU-07	integrated_graphics	Không có, cần card rời
+PS-CPU-07	pcie	PCIe 5.0 · 24 lane khả dụng
+PS-CPU-07	boxed_cooler	Không kèm (bản tray)
+PS-CPU-07	max_temperature	95 °C
+# PS-CPU-08 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-7-5700x.html
+PS-CPU-08	model_number	100-000000926
+PS-CPU-08	architecture	Zen 3
+PS-CPU-08	socket	AM4
+PS-CPU-08	cores	8
+PS-CPU-08	threads	16
+PS-CPU-08	base_clock	3.4 GHz
+PS-CPU-08	boost_clock	Tối đa 4.6 GHz	4.6 GHz
+PS-CPU-08	cache	L2 4 MB / L3 32 MB	32MB
+PS-CPU-08	tdp	65 W
+PS-CPU-08	memory_support	DDR4-3200 MT/s (2 DIMM)
+PS-CPU-08	integrated_graphics	Không có, cần card rời
+PS-CPU-08	pcie	PCIe 4.0 · 20 lane khả dụng
+PS-CPU-08	boxed_cooler	Không kèm (bản tray)
+PS-CPU-08	max_temperature	90 °C
+# PS-CPU-09 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500gt.html
+PS-CPU-09	model_number	100-100001489BOX
+PS-CPU-09	architecture	Zen 3
+PS-CPU-09	socket	AM4
+PS-CPU-09	cores	6
+PS-CPU-09	threads	12
+PS-CPU-09	base_clock	3.6 GHz
+PS-CPU-09	boost_clock	Tối đa 4.4 GHz	4.4 GHz
+PS-CPU-09	cache	L2 3 MB / L3 16 MB	16MB
+PS-CPU-09	tdp	65 W
+PS-CPU-09	memory_support	DDR4-3200 MT/s (2 DIMM)
+PS-CPU-09	integrated_graphics	Radeon Graphics (1900 MHz)
+PS-CPU-09	pcie	PCIe 3.0
+PS-CPU-09	boxed_cooler	AMD Wraith Stealth
+PS-CPU-09	max_temperature	95 °C
+# PS-CPU-10 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3400g.html
+PS-CPU-10	model_number	YD3400C5FHSBX
+PS-CPU-10	architecture	Zen+
+PS-CPU-10	socket	AM4
+PS-CPU-10	cores	4
+PS-CPU-10	threads	8
+PS-CPU-10	base_clock	3.7 GHz
+PS-CPU-10	boost_clock	Tối đa 4.2 GHz	4.2 GHz
+PS-CPU-10	cache	L2 2 MB / L3 4 MB	4MB
+PS-CPU-10	tdp	65 W
+PS-CPU-10	memory_support	DDR4-2933 MT/s (2 × 1R) / DDR4-2667 MT/s (2 × 2R)
+PS-CPU-10	integrated_graphics	Radeon RX Vega 11 Graphics (1400 MHz)
+PS-CPU-10	pcie	PCIe 3.0 · 16 lane khả dụng
+PS-CPU-10	max_temperature	95 °C
+# PS-CPU-11 https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html
+PS-CPU-11	model_number	100-000000910
+PS-CPU-11	architecture	Zen 4
+PS-CPU-11	socket	AM5
+PS-CPU-11	cores	8
+PS-CPU-11	threads	16
+PS-CPU-11	base_clock	4.2 GHz	4.2 GHz - 5.0 GHz
+PS-CPU-11	boost_clock	Tối đa 5 GHz
+PS-CPU-11	cache	L2 8 MB / L3 96 MB	96MB
+PS-CPU-11	tdp	120 W	120W
+PS-CPU-11	memory_support	DDR5-5200 MT/s (2 DIMM)	- DDR5 up to 5200 MT/s
+PS-CPU-11	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+PS-CPU-11	pcie	PCIe 5.0 · 24 lane khả dụng
+PS-CPU-11	boxed_cooler	Không kèm (bản tray)
+PS-CPU-11	max_temperature	89 °C
+# PS-CPU-12 https://www.intel.com/content/www/us/en/products/sku/134591/intel-core-i712700-processor-25m-cache-up-to-4-90-ghz/specifications.html
+PS-CPU-12	model_number	i7-12700
+PS-CPU-12	architecture	Alder Lake
+PS-CPU-12	socket	LGA 1700	1700
+PS-CPU-12	cores	12
+PS-CPU-12	threads	20
+PS-CPU-12	base_clock	2.10 GHz (P-core) / 1.60 GHz (E-core)	2.1 GHz - 4.9 GHz
+PS-CPU-12	boost_clock	Tối đa 4.90 GHz
+PS-CPU-12	cache	L2 12 MB / L3 25 MB	25MB
+PS-CPU-12	tdp	65 W	65W (Base), 180 W(Turbo)
+PS-CPU-12	max_power	180 W
+PS-CPU-12	memory_support	DDR5 4800 MT/s / DDR4 3200 MT/s · tối đa 128 GB	- DDR5 up to 4800 MT/s - DDR4 up to 3200 MT/s
+PS-CPU-12	integrated_graphics	Intel UHD Graphics 770 (tối đa 1.50 GHz)
+PS-CPU-12	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-12	max_temperature	100 °C
+# PS-CPU-13 https://www.intel.com/content/www/us/en/products/sku/134586/intel-core-i512400-processor-18m-cache-up-to-4-40-ghz/specifications.html
+PS-CPU-13	model_number	i5-12400
+PS-CPU-13	architecture	Alder Lake
+PS-CPU-13	socket	LGA 1700	1700
+PS-CPU-13	cores	6
+PS-CPU-13	threads	12
+PS-CPU-13	base_clock	2.50 GHz	2.5 GHz - 4.4 GHz
+PS-CPU-13	boost_clock	Tối đa 4.40 GHz
+PS-CPU-13	cache	L2 7.5 MB / L3 18 MB	18MB
+PS-CPU-13	tdp	65 W	65W
+PS-CPU-13	max_power	117 W
+PS-CPU-13	memory_support	DDR5 4800 MT/s / DDR4 3200 MT/s · tối đa 128 GB	- Hỗ trợ tối đa: 128 GB -DDR5 up to 4800 MT/s - DDR4 up to 3200 MT/s
+PS-CPU-13	integrated_graphics	Intel UHD Graphics 730 (tối đa 1.45 GHz)
+PS-CPU-13	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-13	max_temperature	100 °C
+# PS-CPU-14 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-3-3200g.html
+PS-CPU-14	model_number	YD3200C5FHBOX
+PS-CPU-14	architecture	Zen+
+PS-CPU-14	socket	AM4
+PS-CPU-14	cores	4
+PS-CPU-14	threads	4
+PS-CPU-14	base_clock	3.6 GHz	3.6 GHz - 4.0 GHz
+PS-CPU-14	boost_clock	Tối đa 4 GHz
+PS-CPU-14	cache	L2 2 MB / L3 4 MB	4MB
+PS-CPU-14	tdp	65 W	65W
+PS-CPU-14	memory_support	DDR4-2933 MT/s	DDR4
+PS-CPU-14	integrated_graphics	Radeon Vega 8 Graphics (1250 MHz)
+PS-CPU-14	pcie	PCIe 3.0 x8
+PS-CPU-14	boxed_cooler	AMD Wraith Stealth
+PS-CPU-14	max_temperature	95 °C
+# PS-CPU-15 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html
+PS-CPU-15	model_number	100-100000457BOX
+PS-CPU-15	architecture	Zen 3
+PS-CPU-15	socket	AM4
+PS-CPU-15	cores	6
+PS-CPU-15	threads	12
+PS-CPU-15	base_clock	3.6 GHz	3.6 GHz - 4.2 GHz
+PS-CPU-15	boost_clock	Tối đa 4.2 GHz
+PS-CPU-15	cache	L2 3 MB / L3 16 MB	16MB
+PS-CPU-15	tdp	65 W	65W
+PS-CPU-15	memory_support	DDR4-3200 MT/s (2 DIMM)	- DDR4 up to 3200 MT/s
+PS-CPU-15	integrated_graphics	Không có, cần card rời
+PS-CPU-15	pcie	PCIe 3.0 · 20 lane khả dụng
+PS-CPU-15	boxed_cooler	AMD Wraith Stealth
+PS-CPU-15	max_temperature	90 °C
+# PS-CPU-16 https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html
+PS-CPU-16	model_number	i5-12400F
+PS-CPU-16	architecture	Alder Lake
+PS-CPU-16	socket	LGA 1700	1700
+PS-CPU-16	cores	6
+PS-CPU-16	threads	12
+PS-CPU-16	base_clock	2.50 GHz	2.5 GHz - 4.4 GHz
+PS-CPU-16	boost_clock	Tối đa 4.40 GHz
+PS-CPU-16	cache	L2 7.5 MB / L3 18 MB	18MB
+PS-CPU-16	tdp	65 W	65W
+PS-CPU-16	max_power	117 W
+PS-CPU-16	memory_support	DDR5 4800 MT/s / DDR4 3200 MT/s · tối đa 128 GB	- Hỗ trợ tối đa: 128 GB -DDR5 up to 4800 MT/s - DDR4 up to 3200 MT/s
+PS-CPU-16	integrated_graphics	Không có, cần card rời
+PS-CPU-16	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-16	max_temperature	100 °C
+# PS-CPU-17 https://www.intel.com/content/www/us/en/products/sku/132223/intel-core-i312100f-processor-12m-cache-up-to-4-30-ghz/specifications.html
+PS-CPU-17	model_number	i3-12100F
+PS-CPU-17	architecture	Alder Lake
+PS-CPU-17	socket	LGA 1700	1700
+PS-CPU-17	cores	4
+PS-CPU-17	threads	8
+PS-CPU-17	base_clock	3.30 GHz	3.3 GHz - 4.3 GHz
+PS-CPU-17	boost_clock	Tối đa 4.30 GHz
+PS-CPU-17	cache	L2 5 MB / L3 12 MB	12MB
+PS-CPU-17	tdp	58 W	58W
+PS-CPU-17	max_power	89 W
+PS-CPU-17	memory_support	DDR5 4800 MT/s / DDR4 3200 MT/s · tối đa 128 GB	- Hỗ trợ tối đa: 128 GB -DDR5 up to 4800 MT/s - DDR4 up to 3200 MT/s
+PS-CPU-17	integrated_graphics	Không có, cần card rời
+PS-CPU-17	pcie	PCIe 5.0 / 4.0 · 20 lane
+PS-CPU-17	max_temperature	100 °C
+# PS-CPU-18 https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html
+# PS-CPU-18 https://www.amd.com/en/products/processors/ecosystem/cpu-cooler-solutions.html
+PS-CPU-18	model_number	100-100000931BOX
+PS-CPU-18	architecture	2 × Zen 4 + 4 × Zen 4c
+PS-CPU-18	socket	AM5
+PS-CPU-18	cores	6
+PS-CPU-18	threads	12
+PS-CPU-18	base_clock	3.5 GHz	3.7 GHz - 5.0 GHz
+PS-CPU-18	boost_clock	Tối đa 5 GHz
+PS-CPU-18	cache	L2 6 MB / L3 16 MB	22MB
+PS-CPU-18	tdp	65 W	45-65W
+PS-CPU-18	memory_support	DDR5-5200 MT/s (2 DIMM)	- DDR5 up to 5200 MT/s
+PS-CPU-18	integrated_graphics	AMD Radeon 740M (2800 MHz)
+PS-CPU-18	pcie	PCIe 4.0 · 10 lane khả dụng
+PS-CPU-18	boxed_cooler	AMD Wraith Stealth
+PS-CPU-18	max_temperature	95 °C
+# PS-CPU-19 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600x3d.html
+PS-CPU-19	model_number	100-100001176WOF
+PS-CPU-19	architecture	Zen 3
+PS-CPU-19	socket	AM4
+PS-CPU-19	cores	6
+PS-CPU-19	threads	12
+PS-CPU-19	base_clock	3.3 GHz	3.3 GHz - 4.4 GHz
+PS-CPU-19	boost_clock	Tối đa 4.4 GHz
+PS-CPU-19	cache	L2 3 MB / L3 96 MB	96MB
+PS-CPU-19	tdp	105 W	105W
+PS-CPU-19	memory_support	DDR4-3200 MT/s (2 DIMM)	- DDR4 up to 3200 MT/s
+PS-CPU-19	integrated_graphics	Không có, cần card rời
+PS-CPU-19	pcie	PCIe 4.0 · 20 lane khả dụng
+PS-CPU-19	boxed_cooler	Không kèm
+PS-CPU-19	max_temperature	90 °C
+# PS-CPU-20 https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600gt.html
+PS-CPU-20	model_number	100-100001488BOX
+PS-CPU-20	architecture	Zen 3
+PS-CPU-20	socket	AM4
+PS-CPU-20	cores	6
+PS-CPU-20	threads	12
+PS-CPU-20	base_clock	3.6 GHz	4.4 GHz - 5.2 GHz
+PS-CPU-20	boost_clock	Tối đa 4.6 GHz
+PS-CPU-20	cache	L2 3 MB / L3 16 MB	19MB
+PS-CPU-20	tdp	65 W	65W
+PS-CPU-20	memory_support	DDR4-3200 MT/s (2 DIMM)	- DDR4 up to 3200 MT/s
+PS-CPU-20	integrated_graphics	Radeon Graphics (1900 MHz)
+PS-CPU-20	pcie	PCIe 3.0
+PS-CPU-20	boxed_cooler	AMD Wraith Stealth
+PS-CPU-20	max_temperature	95 °C
+# PS-CPU-21 https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d2-dual-edition.html
+PS-CPU-21	model_number	100-100001978WOF
+PS-CPU-21	architecture	Zen 5
+PS-CPU-21	socket	AM5
+PS-CPU-21	cores	16
+PS-CPU-21	threads	32
+PS-CPU-21	base_clock	4.3 GHz	4.3 GHz - 5.6 GHz
+PS-CPU-21	boost_clock	Tối đa 5.6 GHz
+PS-CPU-21	cache	L2 16 MB / L3 192 MB	192 MB
+PS-CPU-21	tdp	200 W	200W
+PS-CPU-21	memory_support	DDR5-5600 MT/s (2 DIMM)	- DDR5 up to 5600 MT/s
+PS-CPU-21	integrated_graphics	AMD Radeon Graphics (2200 MHz)
+PS-CPU-21	pcie	PCIe 5.0 · 24 lane khả dụng
+PS-CPU-21	boxed_cooler	Không kèm
+PS-CPU-21	max_temperature	95 °C
+# PS-RAM-01 https://www.patriotmemory.com/products/signature-line-premium-ddr4
+PS-RAM-01	memory_type	DDR4
+PS-RAM-01	capacity	16 GB	16GB
+PS-RAM-01	kit	1 × 16 GB	1 x 16GB
+PS-RAM-01	bus	3200 MT/s	3200 MHz
+PS-RAM-01	latency	CL22
+PS-RAM-01	form_factor	UDIMM 288 chân
+PS-RAM-01	voltage	1.2 V
+PS-RAM-01	profile	JEDEC
+PS-RAM-01	rgb	Không
+PS-RAM-01	ecc	Non-ECC
+# PS-RAM-02 https://www.teamgroupinc.com/en/product-detail/memory/TEAMGROUP/elite-plus-u-dimm-ddr4-black/elite-plus-u-dimm-ddr4-black-TPD416G3200HC2201/
+PS-RAM-02	model_number	TPD416G3200HC2201
+PS-RAM-02	memory_type	DDR4
+PS-RAM-02	capacity	16 GB	16GB
+PS-RAM-02	kit	1 × 16 GB	1 x 16GB
+PS-RAM-02	bus	3200 MT/s	3200 MHz
+PS-RAM-02	latency	CL22
+PS-RAM-02	form_factor	UDIMM 288 chân
+PS-RAM-02	timings	22-22-22-52
+PS-RAM-02	voltage	1.2 V
+PS-RAM-02	profile	JEDEC
+PS-RAM-02	rgb	Không
+PS-RAM-02	ecc	Non-ECC
+# PS-RAM-03 https://webapi3.adata.com/storage/downloadfile/datasheet_xpg_spectrix_d50_ddr4_rgb_memory.pdf
+PS-RAM-03	model_number	AX4U320016G16A-ST50
+PS-RAM-03	memory_type	DDR4
+PS-RAM-03	capacity	16 GB	16GB
+PS-RAM-03	kit	1 × 16 GB	1 x 16GB
+PS-RAM-03	bus	3200 MT/s	3200 MHz
+PS-RAM-03	latency	CL16
+PS-RAM-03	form_factor	UDIMM 288 chân
+PS-RAM-03	timings	16-20-20
+PS-RAM-03	voltage	1.35 V
+PS-RAM-03	profile	Intel XMP 2.0
+PS-RAM-03	rgb	Có
+# PS-RAM-04 https://www.kingston.com/datasheets/KF432C16BB_16.pdf
+PS-RAM-04	model_number	KF432C16BB/16
+PS-RAM-04	memory_type	DDR4
+PS-RAM-04	capacity	16 GB	16GB
+PS-RAM-04	kit	1 × 16 GB	1 x 16GB
+PS-RAM-04	bus	3200 MT/s	3200 MHz
+PS-RAM-04	latency	CL16
+PS-RAM-04	form_factor	UDIMM 288 chân
+PS-RAM-04	timings	16-20-20
+PS-RAM-04	voltage	1.35 V
+PS-RAM-04	profile	Intel XMP 2.0
+PS-RAM-04	rgb	Không
+PS-RAM-04	ecc	Non-ECC
+# PS-RAM-05 https://www.xpg.com/index.php/bd/xpg/dram-modules-lancer-blade-rgb-ddr5?tab=spec
+PS-RAM-05	memory_type	DDR5
+PS-RAM-05	capacity	16 GB	16GB
+PS-RAM-05	kit	1 × 16 GB	1 x 16GB
+PS-RAM-05	bus	6000 MT/s	6000 MHz
+PS-RAM-05	form_factor	UDIMM 288 chân
+PS-RAM-05	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-05	rgb	Có
+# PS-RAM-06 https://www.patriotmemory.com/en/products/elite5-ddr5-performance-ram
+PS-RAM-06	memory_type	DDR5
+PS-RAM-06	capacity	16 GB	16GB
+PS-RAM-06	kit	1 × 16 GB	1 x 16GB
+PS-RAM-06	bus	6000 MT/s	6000 MHz
+PS-RAM-06	form_factor	UDIMM 288 chân
+PS-RAM-06	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-06	rgb	Có
+# PS-RAM-07 https://phongvu.vn/bo-nho-trong-ram-silicon-power-ddr4-3200-c16-rgb-udimm-8gb-hs-sp008gxlzu320bshk0-trang--s250800190
+PS-RAM-07	model_number	SP008GXLZU320BSH
+PS-RAM-07	memory_type	DDR4
+PS-RAM-07	capacity	8 GB	8GB
+PS-RAM-07	kit	1 × 8 GB	1 x 8GB
+PS-RAM-07	bus	3200 MT/s	3200 MHz
+PS-RAM-07	latency	CL16
+PS-RAM-07	form_factor	UDIMM 288 chân
+PS-RAM-07	timings	16-18-18-38
+PS-RAM-07	voltage	1.35 V
+PS-RAM-07	profile	Intel XMP 2.0
+PS-RAM-07	rgb	Có
+# PS-RAM-08 https://images.teamgroupinc.com/products/memory/u-dimm/ddr4/delta-rgb/edm/delta-rgb-en.pdf
+PS-RAM-08	memory_type	DDR4
+PS-RAM-08	capacity	8 GB	8GB
+PS-RAM-08	kit	1 × 8 GB	1 x 8GB
+PS-RAM-08	bus	3200 MT/s	3200 MHz
+PS-RAM-08	latency	CL16
+PS-RAM-08	form_factor	UDIMM 288 chân
+PS-RAM-08	timings	16-18-18-38
+PS-RAM-08	voltage	1.35 V
+PS-RAM-08	profile	Intel XMP 2.0
+PS-RAM-08	rgb	Có
+# PS-RAM-09 https://phongvu.vn/ram-pc-corsair-vengeance-rgb-8gb-black-ddr4-3600mhz-cmg8gx4m1d3600c18--s240703548
+PS-RAM-09	model_number	CMG8GX4M1D3600C18
+PS-RAM-09	memory_type	DDR4
+PS-RAM-09	capacity	8 GB	8GB
+PS-RAM-09	kit	1 × 8 GB	1 x 8GB
+PS-RAM-09	bus	3600 MT/s	3600 MHz
+PS-RAM-09	latency	CL18
+PS-RAM-09	form_factor	UDIMM 288 chân
+PS-RAM-09	voltage	1.35 V
+PS-RAM-09	profile	Intel XMP 2.0
+PS-RAM-09	rgb	Có
+# PS-RAM-10 https://www.corsair.com/us/en/p/memory/cmk16gx4m1e3200c16/vengeancea-lpx-16gb-1-x-16gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmk16gx4m1e3200c16
+PS-RAM-10	model_number	CMK16GX4M1E3200C16
+PS-RAM-10	memory_type	DDR4
+PS-RAM-10	capacity	16 GB	16GB
+PS-RAM-10	kit	1 × 16 GB	1 x 16GB
+PS-RAM-10	bus	3200 MT/s	3200 MHz
+PS-RAM-10	latency	CL16
+PS-RAM-10	form_factor	UDIMM 288 chân
+PS-RAM-10	voltage	1.35 V
+PS-RAM-10	profile	Intel XMP 2.0
+PS-RAM-10	rgb	Không
+# PS-RAM-11 https://phongvu.vn/ram-pc-corsair-vengeance-lpx-8gb-black-ddr4-3200mhz-cmk8gx4m1e3200c16--s220303972
+PS-RAM-11	model_number	CMK8GX4M1E3200C16
+PS-RAM-11	memory_type	DDR4
+PS-RAM-11	capacity	8 GB	8GB
+PS-RAM-11	kit	1 × 8 GB	1 x 8GB
+PS-RAM-11	bus	3200 MT/s	3200 MHz
+PS-RAM-11	latency	CL16
+PS-RAM-11	form_factor	UDIMM 288 chân
+PS-RAM-11	voltage	1.35 V
+PS-RAM-11	profile	Intel XMP 2.0
+PS-RAM-11	rgb	Không
+# PS-RAM-12 https://www.corsair.com/us/en/p/memory/cmg8gx4m1e3200c16/vengeancea-rgb-rs-8gb-1-x-8gb-ddr4-dram-3200mhz-c16-memory-kit-cmg8gx4m1e3200c16
+PS-RAM-12	model_number	CMG8GX4M1E3200C16
+PS-RAM-12	memory_type	DDR4
+PS-RAM-12	capacity	8 GB	8GB
+PS-RAM-12	kit	1 × 8 GB	1 x 8GB
+PS-RAM-12	bus	3200 MT/s	3200 MHz
+PS-RAM-12	latency	CL16
+PS-RAM-12	form_factor	UDIMM 288 chân
+PS-RAM-12	voltage	1.35 V
+PS-RAM-12	profile	Intel XMP 2.0
+PS-RAM-12	rgb	Có
+# PS-RAM-13 https://phongvu.vn/c/ram-64gb
+PS-RAM-13	memory_type	DDR5
+PS-RAM-13	capacity	64 GB	64GB
+PS-RAM-13	kit	2 × 32 GB	2 x 32GB
+PS-RAM-13	bus	6000 MT/s	6000 MHz
+PS-RAM-13	form_factor	UDIMM 288 chân
+PS-RAM-13	rgb	Có
+# PS-RAM-14 https://www.corsair.com/ww/en/p/memory/cmk32gx5m2b5200c40/vengeancea-32gb-2x16gb-ddr5-dram-5200mhz-c40-memory-kit-a-black-cmk32gx5m2b5200c40
+PS-RAM-14	model_number	CMK32GX5M2B5200C40
+PS-RAM-14	memory_type	DDR5
+PS-RAM-14	capacity	32 GB	32GB
+PS-RAM-14	kit	2 × 16 GB	2 x 16GB
+PS-RAM-14	bus	5200 MT/s	5200 MHz
+PS-RAM-14	latency	CL40
+PS-RAM-14	form_factor	UDIMM 288 chân
+PS-RAM-14	voltage	1.25 V
+PS-RAM-14	profile	Intel XMP 3.0
+PS-RAM-14	rgb	Không
+# PS-RAM-15 https://www.corsair.com/us/en/p/memory/cmt64gx5m2b5200c40/dominatora-platinum-rgb-64gb-2x32gb-ddr5-dram-5200mhz-c40-memory-kit-a-black-cmt64gx5m2b5200c40
+PS-RAM-15	memory_type	DDR5
+PS-RAM-15	capacity	64 GB	64GB
+PS-RAM-15	kit	2 × 32 GB	2 x 32GB
+PS-RAM-15	bus	5200 MT/s	5200 MHz
+PS-RAM-15	latency	CL40
+PS-RAM-15	form_factor	UDIMM 288 chân
+PS-RAM-15	voltage	1.25 V
+PS-RAM-15	profile	Intel XMP 3.0
+PS-RAM-15	rgb	Có
+# PS-RAM-16 https://www.corsair.com/ww/en/p/memory/cmt64gx5m2b5600c40/dominator-platinum-rgb-64gb-2x32gb-ddr5-dram-5600mhz-c40-memory-kit-black-cmt64gx5m2b5600c40
+PS-RAM-16	memory_type	DDR5
+PS-RAM-16	capacity	64 GB	64GB
+PS-RAM-16	kit	2 × 32 GB	2 x 32GB
+PS-RAM-16	bus	5600 MT/s	5600 MHz
+PS-RAM-16	latency	CL40
+PS-RAM-16	form_factor	UDIMM 288 chân
+PS-RAM-16	voltage	1.25 V
+PS-RAM-16	profile	Intel XMP 3.0
+PS-RAM-16	rgb	Có
+# PS-RAM-17 https://phongvu.vn/ram-pc-corsair-dominator-platinum-rgb-16gb-2x8gb-black-ddr4-3200mhz-cmt16gx4m2e3200c16--s210801011
+PS-RAM-17	model_number	CMT16GX4M2E3200C16
+PS-RAM-17	memory_type	DDR4
+PS-RAM-17	capacity	16 GB	16GB
+PS-RAM-17	kit	2 × 8 GB	2 x 8GB
+PS-RAM-17	bus	3200 MT/s	3200 MHz
+PS-RAM-17	latency	CL16
+PS-RAM-17	form_factor	UDIMM 288 chân
+PS-RAM-17	voltage	1.35 V
+PS-RAM-17	profile	Intel XMP 2.0
+PS-RAM-17	rgb	Có
+# PS-RAM-18 https://www.corsair.com/ww/en/p/memory/cmh16gx5m1e6000z36/vengeance-rgb-16gb-1x16gb-ddr5-dram-6000mts-cl36-amd-expo-%26-intel-xmp-memory-kit-cmh16gx5m1e6000z36
+PS-RAM-18	model_number	CMH16GX5M1E6000Z36
+PS-RAM-18	memory_type	DDR5
+PS-RAM-18	capacity	16 GB	16GB
+PS-RAM-18	kit	1 × 16 GB	1 x 16GB
+PS-RAM-18	bus	6000 MT/s	6000 MHz
+PS-RAM-18	latency	CL36
+PS-RAM-18	form_factor	UDIMM 288 chân
+PS-RAM-18	voltage	1.35 V
+PS-RAM-18	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-18	rgb	Có
+# PS-RAM-19 https://www.kingston.com/datasheets/KF432C16BB_8.pdf
+PS-RAM-19	model_number	KF432C16BB/8
+PS-RAM-19	memory_type	DDR4
+PS-RAM-19	capacity	8 GB
+PS-RAM-19	kit	1 × 8 GB
+PS-RAM-19	bus	3200 MT/s	3200MHz
+PS-RAM-19	latency	CL16	16
+PS-RAM-19	form_factor	UDIMM 288 chân
+PS-RAM-19	timings	16-18-18
+PS-RAM-19	voltage	1.35 V
+PS-RAM-19	profile	Intel XMP 2.0
+PS-RAM-19	rgb	Không
+PS-RAM-19	ecc	Non-ECC
+# PS-RAM-20 https://www.kingston.com/datasheets/KF560C36BBE2-16.pdf
+PS-RAM-20	model_number	KF560C36BBE2-16
+PS-RAM-20	memory_type	DDR5
+PS-RAM-20	capacity	16 GB
+PS-RAM-20	kit	1 × 16 GB
+PS-RAM-20	bus	6000 MT/s	6000MHz
+PS-RAM-20	latency	CL36	36
+PS-RAM-20	form_factor	UDIMM 288 chân
+PS-RAM-20	timings	36-44-44
+PS-RAM-20	voltage	1.35 V
+PS-RAM-20	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-20	rgb	Không
+PS-RAM-20	ecc	Non-ECC, có on-die ECC
+# PS-RAM-21 https://www.kingston.com/datasheets/KF560C36BBE2A-16.pdf
+PS-RAM-21	model_number	KF560C36BBE2A-16
+PS-RAM-21	memory_type	DDR5
+PS-RAM-21	capacity	16 GB
+PS-RAM-21	kit	1 × 16 GB
+PS-RAM-21	bus	6000 MT/s	6000MHz
+PS-RAM-21	latency	CL36	36
+PS-RAM-21	form_factor	UDIMM 288 chân
+PS-RAM-21	timings	36-44-44
+PS-RAM-21	voltage	1.35 V
+PS-RAM-21	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-21	rgb	Có
+PS-RAM-21	ecc	Non-ECC, có on-die ECC
+# PS-RAM-22 https://www.kingston.com/datasheets/KF560C40BBK2-32.pdf
+PS-RAM-22	model_number	KF560C40BBK2-32
+PS-RAM-22	memory_type	DDR5
+PS-RAM-22	capacity	32 GB
+PS-RAM-22	kit	2 × 16 GB
+PS-RAM-22	bus	6000 MT/s	6000MHz
+PS-RAM-22	latency	CL40	40
+PS-RAM-22	form_factor	UDIMM 288 chân
+PS-RAM-22	timings	40-40-40
+PS-RAM-22	voltage	1.35 V
+PS-RAM-22	profile	Intel XMP 3.0
+PS-RAM-22	rgb	Không
+PS-RAM-22	ecc	Non-ECC, có on-die ECC
+# PS-RAM-23 https://www.kingston.com/datasheets/KF552C40BBAK2-16.pdf
+PS-RAM-23	model_number	KF552C40BBAK2-16
+PS-RAM-23	memory_type	DDR5
+PS-RAM-23	capacity	16 GB
+PS-RAM-23	kit	2 × 8 GB
+PS-RAM-23	bus	5200 MT/s	5200MHz
+PS-RAM-23	latency	CL40	40
+PS-RAM-23	form_factor	UDIMM 288 chân
+PS-RAM-23	timings	40-40-40
+PS-RAM-23	voltage	1.25 V
+PS-RAM-23	profile	Intel XMP 3.0
+PS-RAM-23	rgb	Có
+PS-RAM-23	ecc	Non-ECC, có on-die ECC
+# PS-RAM-24 https://www.kingston.com/datasheets/KVR48U40BS8-16.pdf
+PS-RAM-24	memory_type	DDR5
+PS-RAM-24	capacity	16 GB
+PS-RAM-24	kit	1 × 16 GB
+PS-RAM-24	bus	4800 MT/s	4800MHz
+PS-RAM-24	latency	CL40	40
+PS-RAM-24	form_factor	UDIMM 288 chân
+PS-RAM-24	timings	40-39-39
+PS-RAM-24	voltage	1.1 V
+PS-RAM-24	profile	JEDEC
+PS-RAM-24	rgb	Không
+PS-RAM-24	ecc	Non-ECC, có on-die ECC
+# PS-RAM-25 https://www.kingston.com/datasheets/KF552C40BB-16.pdf
+PS-RAM-25	model_number	KF552C40BB-16
+PS-RAM-25	memory_type	DDR5
+PS-RAM-25	capacity	16 GB
+PS-RAM-25	kit	1 × 16 GB
+PS-RAM-25	bus	5200 MT/s	5200MHz
+PS-RAM-25	latency	CL40	40
+PS-RAM-25	form_factor	UDIMM 288 chân
+PS-RAM-25	timings	40-40-40
+PS-RAM-25	voltage	1.25 V
+PS-RAM-25	profile	Intel XMP 3.0
+PS-RAM-25	rgb	Không
+PS-RAM-25	ecc	Non-ECC, có on-die ECC
+# PS-RAM-26 https://www.kingston.com/datasheets/KF556C40BBK2-32.pdf
+PS-RAM-26	model_number	KF556C40BBK2-32
+PS-RAM-26	memory_type	DDR5
+PS-RAM-26	capacity	32 GB
+PS-RAM-26	kit	2 × 16 GB
+PS-RAM-26	bus	5600 MT/s	5600MHz
+PS-RAM-26	latency	CL40	40
+PS-RAM-26	form_factor	UDIMM 288 chân
+PS-RAM-26	timings	40-40-40
+PS-RAM-26	voltage	1.25 V
+PS-RAM-26	profile	Intel XMP 3.0
+PS-RAM-26	rgb	Không
+PS-RAM-26	ecc	Non-ECC, có on-die ECC
+# PS-RAM-27 https://www.kingston.com/datasheets/KF552C40BBK2-32.pdf
+PS-RAM-27	model_number	KF552C40BBK2-32
+PS-RAM-27	memory_type	DDR5
+PS-RAM-27	capacity	32 GB
+PS-RAM-27	kit	2 × 16 GB
+PS-RAM-27	bus	5200 MT/s	5200MHz
+PS-RAM-27	latency	CL40
+PS-RAM-27	form_factor	UDIMM 288 chân
+PS-RAM-27	timings	40-40-40
+PS-RAM-27	voltage	1.25 V
+PS-RAM-27	profile	Intel XMP 3.0
+PS-RAM-27	rgb	Không
+PS-RAM-27	ecc	Non-ECC, có on-die ECC
+# PS-RAM-28 https://www.kingston.com/datasheets/KF560C36BBEA-32.pdf
+PS-RAM-28	model_number	KF560C36BBEA-32
+PS-RAM-28	memory_type	DDR5
+PS-RAM-28	capacity	32 GB
+PS-RAM-28	kit	1 × 32 GB
+PS-RAM-28	bus	6000 MT/s	6000MHz
+PS-RAM-28	latency	CL36	40
+PS-RAM-28	form_factor	UDIMM 288 chân
+PS-RAM-28	timings	36-38-38
+PS-RAM-28	voltage	1.35 V
+PS-RAM-28	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-28	rgb	Có
+PS-RAM-28	ecc	Non-ECC, có on-die ECC
+# PS-RAM-29 https://www.kingston.com/datasheets/KF556C36BBEK2-64.pdf
+PS-RAM-29	memory_type	DDR5
+PS-RAM-29	capacity	64 GB
+PS-RAM-29	kit	2 × 32 GB
+PS-RAM-29	bus	5600 MT/s	5600MHz
+PS-RAM-29	latency	CL36	36
+PS-RAM-29	form_factor	UDIMM 288 chân
+PS-RAM-29	ecc	Non-ECC, có on-die ECC
+# PS-RAM-30 https://www.kingston.com/datasheets/KF556C40BB-16.pdf
+PS-RAM-30	model_number	KF556C40BB-16
+PS-RAM-30	memory_type	DDR5
+PS-RAM-30	capacity	16 GB
+PS-RAM-30	kit	1 × 16 GB
+PS-RAM-30	bus	5600 MT/s	5600MHz
+PS-RAM-30	latency	CL40	40
+PS-RAM-30	form_factor	UDIMM 288 chân
+PS-RAM-30	timings	40-40-40
+PS-RAM-30	voltage	1.25 V
+PS-RAM-30	profile	Intel XMP 3.0
+PS-RAM-30	rgb	Không
+PS-RAM-30	ecc	Non-ECC, có on-die ECC
+# PS-RAM-31 https://www.kingston.com/datasheets/KF556C40BBAK2-16.pdf
+PS-RAM-31	model_number	KF556C40BBAK2-16
+PS-RAM-31	memory_type	DDR5
+PS-RAM-31	capacity	16 GB
+PS-RAM-31	kit	2 × 8 GB
+PS-RAM-31	bus	5600 MT/s	5600MHz
+PS-RAM-31	latency	CL40	40
+PS-RAM-31	form_factor	UDIMM 288 chân
+PS-RAM-31	timings	40-40-40
+PS-RAM-31	voltage	1.25 V
+PS-RAM-31	profile	Intel XMP 3.0
+PS-RAM-31	rgb	Có
+PS-RAM-31	ecc	Non-ECC, có on-die ECC
+# PS-RAM-32 https://www.kingston.com/datasheets/KF560C36BBE2AK2-32.pdf
+PS-RAM-32	model_number	KF560C36BBE2AK2-32
+PS-RAM-32	memory_type	DDR5
+PS-RAM-32	capacity	32 GB
+PS-RAM-32	kit	2 × 16 GB
+PS-RAM-32	bus	6000 MT/s	6000MHz
+PS-RAM-32	latency	CL36	36
+PS-RAM-32	form_factor	UDIMM 288 chân
+PS-RAM-32	timings	36-44-44
+PS-RAM-32	voltage	1.35 V
+PS-RAM-32	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-32	rgb	Có
+PS-RAM-32	ecc	Non-ECC, có on-die ECC
+# PS-RAM-33 https://www.kingston.com/datasheets/KF560C36BBE2K2-32.pdf
+PS-RAM-33	model_number	KF560C36BBE2K2-32
+PS-RAM-33	memory_type	DDR5
+PS-RAM-33	capacity	32 GB
+PS-RAM-33	kit	2 × 16 GB
+PS-RAM-33	bus	6000 MT/s	6000MHz
+PS-RAM-33	latency	CL36	36
+PS-RAM-33	form_factor	UDIMM 288 chân
+PS-RAM-33	timings	36-44-44
+PS-RAM-33	voltage	1.35 V
+PS-RAM-33	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-33	rgb	Không
+PS-RAM-33	ecc	Non-ECC, có on-die ECC
+# PS-RAM-34 https://www.gskill.com/specification/165/374/1770278462/F5-6000J3636F16GX1-TZ5RK-Specification
+PS-RAM-34	model_number	F5-6000J3636F16GX1-TZ5RK
+PS-RAM-34	memory_type	DDR5
+PS-RAM-34	capacity	16 GB
+PS-RAM-34	kit	1 × 16 GB
+PS-RAM-34	bus	6000 MT/s	6000MHz
+PS-RAM-34	latency	CL36	36
+PS-RAM-34	form_factor	UDIMM 288 chân
+PS-RAM-34	timings	36-36-36-96
+PS-RAM-34	voltage	1.35 V
+PS-RAM-34	profile	Intel XMP 3.0
+PS-RAM-34	rgb	Có
+PS-RAM-34	ecc	Non-ECC, có on-die ECC
+# PS-RAM-35 https://phongvu.vn/bo-nho-trong-ram-desktop-g-skill-trident-z5-rgb-32gb-32gbx1-ddr5-6000mhz-f5-6000j3636f32gx1-tz5rk--s251204801
+PS-RAM-35	model_number	F5-6000J3636F32GX1-TZ5RK
+PS-RAM-35	memory_type	DDR5
+PS-RAM-35	capacity	32 GB
+PS-RAM-35	kit	1 × 32 GB
+PS-RAM-35	bus	6000 MT/s	6000MHz
+PS-RAM-35	latency	CL36	36
+PS-RAM-35	form_factor	UDIMM 288 chân
+PS-RAM-35	timings	36-36-36-96
+PS-RAM-35	voltage	1.35 V
+PS-RAM-35	profile	Intel XMP 3.0
+PS-RAM-35	rgb	Có
+# PS-RAM-36 https://www.gskill.com/specification/165/390/1730883449/F5-6000J3636F32GX2-TZ5NR-Specification
+PS-RAM-36	model_number	F5-6000J3636F32GX2-TZ5NR
+PS-RAM-36	memory_type	DDR5
+PS-RAM-36	capacity	64 GB
+PS-RAM-36	kit	2 × 32 GB
+PS-RAM-36	bus	6000 MT/s	6000MHz
+PS-RAM-36	latency	CL36	36
+PS-RAM-36	form_factor	UDIMM 288 chân
+PS-RAM-36	timings	36-36-36-96
+PS-RAM-36	voltage	1.35 V
+PS-RAM-36	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-36	rgb	Có
+# PS-RAM-37 https://www.gskill.com/_upload/files/F5-6000J3636F16GX2-TZ5NR.pdf
+# PS-RAM-37 https://www.gskill.com/product/165/390/1662621819/F5-6000J3636F16GX2-TZ5NR
+PS-RAM-37	model_number	F5-6000J3636F16GX2-TZ5NR
+PS-RAM-37	memory_type	DDR5
+PS-RAM-37	capacity	32 GB
+PS-RAM-37	kit	2 × 16 GB
+PS-RAM-37	bus	6000 MT/s	6000MHz
+PS-RAM-37	latency	CL36	36
+PS-RAM-37	form_factor	UDIMM 288 chân
+PS-RAM-37	timings	36-36-36-96
+PS-RAM-37	voltage	1.35 V
+PS-RAM-37	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-37	rgb	Có
+PS-RAM-37	ecc	Non-ECC, có on-die ECC
+# PS-RAM-38 https://www.gskill.com/specification/165/428/1730883335/F5-6000J3636F32GX2-RM5NRK-Specification
+PS-RAM-38	model_number	F5-6000J3636F32GX2-RM5NRK
+PS-RAM-38	memory_type	DDR5
+PS-RAM-38	capacity	64 GB
+PS-RAM-38	kit	2 × 32 GB
+PS-RAM-38	bus	6000 MT/s	6000MHz
+PS-RAM-38	latency	CL36	36
+PS-RAM-38	form_factor	UDIMM 288 chân
+PS-RAM-38	timings	36-36-36-96
+PS-RAM-38	voltage	1.35 V
+PS-RAM-38	profile	AMD EXPO / Intel XMP 3.0
+PS-RAM-38	rgb	Có
+# RAM-COR-VENG-D5-32G-5600 https://www.corsair.com/us/en/p/memory/cmk32gx5m2b5600c36/vengeancea-32gb-2x16gb-ddr5-dram-5600mhz-c36-memory-kit-a-black-cmk32gx5m2b5600c36
+RAM-COR-VENG-D5-32G-5600	model_number	CMK32GX5M2B5600C36
+RAM-COR-VENG-D5-32G-5600	memory_type	DDR5
+RAM-COR-VENG-D5-32G-5600	capacity	32 GB	32GB
+RAM-COR-VENG-D5-32G-5600	kit	2 × 16 GB	2 x 16GB
+RAM-COR-VENG-D5-32G-5600	bus	5600 MT/s
+RAM-COR-VENG-D5-32G-5600	latency	CL36
+RAM-COR-VENG-D5-32G-5600	form_factor	UDIMM 288 chân
+RAM-COR-VENG-D5-32G-5600	voltage	1.25 V
+RAM-COR-VENG-D5-32G-5600	profile	Intel XMP 3.0
+RAM-COR-VENG-D5-32G-5600	rgb	Không
+# PS-SSD-01 https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908982624.pdf
+PS-SSD-01	model_number	MZ-V9S1T0BW
+PS-SSD-01	capacity	1 TB	1TB
+PS-SSD-01	read_speed	Tối đa 7.150 MB/s
+PS-SSD-01	write_speed	Tối đa 6.300 MB/s
+PS-SSD-01	tbw	600 TBW
+PS-SSD-01	form_factor	M.2 2280
+PS-SSD-01	protocol	NVMe 2.0
+PS-SSD-01	nand	Samsung V-NAND TLC
+PS-SSD-01	controller	Samsung
+PS-SSD-01	warranty	5 năm hoặc giới hạn TBW
+PS-SSD-01	interface	PCIe 4.0 x4 / PCIe 5.0 x2	M.2 NVMe
+PS-SSD-01	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-01	heatsink	Nhãn tản nhiệt
+# PS-SSD-02 https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_9100_PRO_Datasheet_Rev.1.0_10149294091048.pdf
+PS-SSD-02	model_number	MZ-VAP1T0BW
+PS-SSD-02	capacity	1 TB	1TB
+PS-SSD-02	read_speed	Tối đa 14.700 MB/s
+PS-SSD-02	write_speed	Tối đa 13.300 MB/s
+PS-SSD-02	tbw	600 TBW
+PS-SSD-02	form_factor	M.2 2280
+PS-SSD-02	protocol	NVMe 2.0
+PS-SSD-02	nand	Samsung V-NAND TLC
+PS-SSD-02	controller	Samsung
+PS-SSD-02	warranty	5 năm hoặc giới hạn TBW
+PS-SSD-02	interface	PCIe 5.0 x4	M.2 NVMe
+PS-SSD-02	dram	1 GB LPDDR4X
+PS-SSD-02	heatsink	Không kèm khối tản
+# PS-SSD-03 https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908982624.pdf
+PS-SSD-03	model_number	MZ-V9S4T0BW
+PS-SSD-03	capacity	4 TB	4TB
+PS-SSD-03	read_speed	Tối đa 7.250 MB/s
+PS-SSD-03	write_speed	Tối đa 6.300 MB/s
+PS-SSD-03	tbw	2.400 TBW
+PS-SSD-03	form_factor	M.2 2280
+PS-SSD-03	protocol	NVMe 2.0
+PS-SSD-03	nand	Samsung V-NAND TLC
+PS-SSD-03	controller	Samsung
+PS-SSD-03	warranty	5 năm hoặc giới hạn TBW
+PS-SSD-03	interface	PCIe 4.0 x4 / PCIe 5.0 x2	M.2 NVMe
+PS-SSD-03	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-03	heatsink	Nhãn tản nhiệt
+# PS-SSD-04 https://download.semiconductor.samsung.com/resources/data-sheet/Samsung-NVMe-SSD-980-PRO-Data-Sheet_Rev.2.1_10129504060695.pdf
+PS-SSD-04	model_number	MZ-V8P500BW
+PS-SSD-04	capacity	500 GB	500GB
+PS-SSD-04	read_speed	Tối đa 6.900 MB/s
+PS-SSD-04	write_speed	Tối đa 5.000 MB/s
+PS-SSD-04	tbw	300 TBW
+PS-SSD-04	form_factor	M.2 2280
+PS-SSD-04	protocol	NVMe 1.3c
+PS-SSD-04	nand	Samsung V-NAND TLC
+PS-SSD-04	controller	Samsung
+PS-SSD-04	warranty	5 năm hoặc giới hạn TBW
+PS-SSD-04	interface	PCIe 4.0 x4	M.2 NVMe
+PS-SSD-04	dram	512 MB LPDDR4
+PS-SSD-04	heatsink	Nhãn tản nhiệt, không kèm khối tản
+# PS-SSD-05 https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_EVO_Plus_Data_Sheet_Rev.3.0_10129514051212.pdf
+PS-SSD-05	model_number	MZ-V7S500BW
+PS-SSD-05	capacity	500 GB	500GB
+PS-SSD-05	read_speed	Tối đa 3.500 MB/s
+PS-SSD-05	write_speed	Tối đa 3.200 MB/s
+PS-SSD-05	tbw	300 TBW
+PS-SSD-05	form_factor	M.2 2280
+PS-SSD-05	protocol	NVMe 1.3
+PS-SSD-05	nand	Samsung V-NAND TLC
+PS-SSD-05	controller	Samsung
+PS-SSD-05	warranty	5 năm hoặc giới hạn TBW
+PS-SSD-05	interface	PCIe 3.0 x4	M.2 NVMe
+PS-SSD-05	dram	512 MB LPDDR4
+# PS-SSD-06 https://www.samsung.com/vn/business/memory-storage/sata-ssd/870-evo-500gb-sata-3-2-5-ssd-mz-77e500bw/
+PS-SSD-06	model_number	MZ-77E500BW
+PS-SSD-06	capacity	500 GB	500GB
+PS-SSD-06	read_speed	Tối đa 560 MB/s
+PS-SSD-06	write_speed	Tối đa 530 MB/s
+PS-SSD-06	tbw	300 TBW
+PS-SSD-06	interface	SATA III (6 Gb/s)	SATA III
+PS-SSD-06	form_factor	2,5 inch	2.5 inch
+PS-SSD-06	nand	Samsung V-NAND TLC
+PS-SSD-06	controller	Samsung MKX
+PS-SSD-06	dram	512 MB LPDDR4
+PS-SSD-06	warranty	5 năm hoặc giới hạn TBW
+# PS-SSD-07 https://www.kingston.com/datasheets/snv3s_en.pdf
+PS-SSD-07	model_number	SNV3S/1000G
+PS-SSD-07	capacity	1 TB
+PS-SSD-07	read_speed	Tối đa 6.000 MB/s
+PS-SSD-07	write_speed	Tối đa 4.000 MB/s
+PS-SSD-07	tbw	320 TBW
+PS-SSD-07	form_factor	M.2 2280
+PS-SSD-07	protocol	NVMe
+PS-SSD-07	interface	PCIe 4.0 x4
+PS-SSD-07	warranty	5 năm giới hạn
+PS-SSD-07	nand	3D NAND
+# PS-SSD-08 https://www.kingston.com/datasheets/snv3s_en.pdf
+PS-SSD-08	model_number	SNV3S/500G
+PS-SSD-08	capacity	500 GB
+PS-SSD-08	read_speed	Tối đa 5.000 MB/s
+PS-SSD-08	write_speed	Tối đa 3.000 MB/s
+PS-SSD-08	tbw	160 TBW
+PS-SSD-08	form_factor	M.2 2280
+PS-SSD-08	protocol	NVMe
+PS-SSD-08	interface	PCIe 4.0 x4
+PS-SSD-08	warranty	5 năm giới hạn
+PS-SSD-08	nand	3D NAND
+# PS-SSD-09 https://www.kingston.com/datasheets/SA400S37_en.pdf
+PS-SSD-09	model_number	SA400S37/480G
+PS-SSD-09	capacity	480 GB
+PS-SSD-09	read_speed	Tối đa 500 MB/s
+PS-SSD-09	write_speed	Tối đa 450 MB/s
+PS-SSD-09	tbw	160 TBW
+PS-SSD-09	interface	SATA III (6 Gb/s)
+PS-SSD-09	form_factor	2,5 inch
+PS-SSD-09	nand	3D NAND
+PS-SSD-09	warranty	3 năm giới hạn
+# PS-SSD-10 https://www.kingston.com/datasheets/SA400S37_en.pdf
+PS-SSD-10	model_number	SA400S37/240G
+PS-SSD-10	capacity	240 GB
+PS-SSD-10	read_speed	Tối đa 500 MB/s
+PS-SSD-10	write_speed	Tối đa 350 MB/s
+PS-SSD-10	tbw	80 TBW
+PS-SSD-10	interface	SATA III (6 Gb/s)
+PS-SSD-10	form_factor	2,5 inch
+PS-SSD-10	nand	3D NAND
+PS-SSD-10	warranty	3 năm giới hạn
+# PS-SSD-11 https://www.kingston.com/datasheets/snv3s_en.pdf
+PS-SSD-11	model_number	SNV3S/2000G
+PS-SSD-11	capacity	2 TB
+PS-SSD-11	read_speed	Tối đa 6.000 MB/s
+PS-SSD-11	write_speed	Tối đa 5.000 MB/s
+PS-SSD-11	tbw	640 TBW
+PS-SSD-11	form_factor	M.2 2280
+PS-SSD-11	protocol	NVMe
+PS-SSD-11	interface	PCIe 4.0 x4
+PS-SSD-11	warranty	5 năm giới hạn
+PS-SSD-11	nand	3D NAND
+# PS-SSD-12 https://www.kingston.com/datasheets/SA400S37_en.pdf
+PS-SSD-12	model_number	SA400M8/120G
+PS-SSD-12	capacity	120 GB
+PS-SSD-12	read_speed	Tối đa 500 MB/s
+PS-SSD-12	write_speed	Tối đa 320 MB/s
+PS-SSD-12	tbw	40 TBW
+PS-SSD-12	interface	SATA III (6 Gb/s)
+PS-SSD-12	form_factor	M.2 2280
+PS-SSD-12	nand	3D NAND
+PS-SSD-12	warranty	3 năm giới hạn
+# PS-SSD-13 https://www.kingston.com/datasheets/SA400S37_en.pdf
+PS-SSD-13	model_number	SA400M8/240G
+PS-SSD-13	capacity	240 GB
+PS-SSD-13	read_speed	Tối đa 500 MB/s
+PS-SSD-13	write_speed	Tối đa 350 MB/s
+PS-SSD-13	tbw	80 TBW
+PS-SSD-13	interface	SATA III (6 Gb/s)
+PS-SSD-13	form_factor	M.2 2280
+PS-SSD-13	nand	3D NAND
+PS-SSD-13	warranty	3 năm giới hạn
+# PS-SSD-14 https://www.kingston.com/datasheets/SNVS_en.pdf
+PS-SSD-14	model_number	SNVS/1000G
+PS-SSD-14	capacity	1 TB
+PS-SSD-14	read_speed	Tối đa 2.100 MB/s
+PS-SSD-14	write_speed	Tối đa 1.700 MB/s
+PS-SSD-14	tbw	240 TBW
+PS-SSD-14	form_factor	M.2 2280
+PS-SSD-14	protocol	NVMe
+PS-SSD-14	interface	PCIe 3.0 x4
+PS-SSD-14	warranty	3 năm giới hạn
+# PS-SSD-15 https://www.kingston.com/datasheets/SNVS_en.pdf
+PS-SSD-15	model_number	SNVS/2000G
+PS-SSD-15	capacity	2 TB
+PS-SSD-15	read_speed	Tối đa 2.100 MB/s
+PS-SSD-15	write_speed	Tối đa 1.700 MB/s
+PS-SSD-15	tbw	480 TBW
+PS-SSD-15	form_factor	M.2 2280
+PS-SSD-15	protocol	NVMe
+PS-SSD-15	interface	PCIe 3.0 x4
+PS-SSD-15	warranty	3 năm giới hạn
+# PS-SSD-16 https://www.kingston.com/datasheets/KC3000_us.pdf
+PS-SSD-16	model_number	SKC3000S/512G
+PS-SSD-16	capacity	512 GB
+PS-SSD-16	read_speed	Tối đa 7.000 MB/s
+PS-SSD-16	write_speed	Tối đa 3.900 MB/s
+PS-SSD-16	tbw	400 TBW
+PS-SSD-16	form_factor	M.2 2280
+PS-SSD-16	protocol	NVMe
+PS-SSD-16	interface	PCIe 4.0 x4
+PS-SSD-16	warranty	5 năm giới hạn
+PS-SSD-16	nand	3D TLC NAND
+PS-SSD-16	controller	Phison E18
+PS-SSD-16	dram	Có DRAM
+PS-SSD-16	heatsink	Miếng tản nhiệt graphene nhôm
+# PS-SSD-17 https://www.kingston.com/datasheets/KC3000_us.pdf
+PS-SSD-17	model_number	SKC3000S/1024G
+PS-SSD-17	capacity	1.024 GB
+PS-SSD-17	read_speed	Tối đa 7.000 MB/s
+PS-SSD-17	write_speed	Tối đa 6.000 MB/s
+PS-SSD-17	tbw	800 TBW
+PS-SSD-17	form_factor	M.2 2280
+PS-SSD-17	protocol	NVMe
+PS-SSD-17	interface	PCIe 4.0 x4
+PS-SSD-17	warranty	5 năm giới hạn
+PS-SSD-17	nand	3D TLC NAND
+PS-SSD-17	controller	Phison E18
+PS-SSD-17	dram	Có DRAM
+PS-SSD-17	heatsink	Miếng tản nhiệt graphene nhôm
+# PS-SSD-18 https://www.kingston.com/datasheets/KC3000_us.pdf
+PS-SSD-18	model_number	SKC3000D/2048G
+PS-SSD-18	capacity	2.048 GB
+PS-SSD-18	read_speed	Tối đa 7.000 MB/s
+PS-SSD-18	write_speed	Tối đa 7.000 MB/s
+PS-SSD-18	tbw	1.600 TBW
+PS-SSD-18	form_factor	M.2 2280
+PS-SSD-18	protocol	NVMe
+PS-SSD-18	interface	PCIe 4.0 x4
+PS-SSD-18	warranty	5 năm giới hạn
+PS-SSD-18	nand	3D TLC NAND
+PS-SSD-18	controller	Phison E18
+PS-SSD-18	dram	Có DRAM
+PS-SSD-18	heatsink	Miếng tản nhiệt graphene nhôm
+# PS-SSD-19 https://www.kingston.com/datasheets/SFYR2S_en.pdf
+PS-SSD-19	model_number	SFYR2S/1T0
+PS-SSD-19	capacity	1.024 GB
+PS-SSD-19	read_speed	Tối đa 14.200 MB/s
+PS-SSD-19	write_speed	Tối đa 11.000 MB/s
+PS-SSD-19	tbw	1.000 TBW
+PS-SSD-19	form_factor	M.2 2280
+PS-SSD-19	protocol	NVMe
+PS-SSD-19	interface	PCIe 5.0 x4
+PS-SSD-19	warranty	5 năm giới hạn
+PS-SSD-19	nand	3D TLC NAND
+PS-SSD-19	controller	Silicon Motion SM2508
+PS-SSD-19	dram	DDR4
+PS-SSD-19	heatsink	Miếng tản nhiệt graphene nhôm
+# PS-SSD-20 https://www.kingston.com/datasheets/SFYR2S_en.pdf
+PS-SSD-20	model_number	SFYR2S/2T0
+PS-SSD-20	capacity	2.048 GB
+PS-SSD-20	read_speed	Tối đa 14.700 MB/s
+PS-SSD-20	write_speed	Tối đa 14.000 MB/s
+PS-SSD-20	tbw	2.000 TBW
+PS-SSD-20	form_factor	M.2 2280
+PS-SSD-20	protocol	NVMe
+PS-SSD-20	interface	PCIe 5.0 x4
+PS-SSD-20	warranty	5 năm giới hạn
+PS-SSD-20	nand	3D TLC NAND
+PS-SSD-20	controller	Silicon Motion SM2508
+PS-SSD-20	dram	DDR4
+PS-SSD-20	heatsink	Miếng tản nhiệt graphene nhôm
+# PS-SSD-21 https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/internal-drives/wd-green-ssd/data-sheet-wd-green-sn3000-nvme-ssd.pdf
+PS-SSD-21	capacity	1 TB
+PS-SSD-21	read_speed	Tối đa 5.000 MB/s
+PS-SSD-21	tbw	150 TBW
+PS-SSD-21	form_factor	M.2 2280
+PS-SSD-21	protocol	NVMe
+PS-SSD-21	interface	PCIe 4.0 x4
+PS-SSD-21	warranty	3 năm hoặc giới hạn TBW
+# PS-SSD-22 https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf
+PS-SSD-22	model_number	WDS500G4X0E-00CJA0
+PS-SSD-22	capacity	500 GB
+PS-SSD-22	read_speed	Tối đa 6.800 MB/s
+PS-SSD-22	write_speed	Tối đa 5.800 MB/s
+PS-SSD-22	tbw	300 TBW
+PS-SSD-22	form_factor	M.2 2280
+PS-SSD-22	protocol	NVMe
+PS-SSD-22	interface	PCIe 4.0 x4
+PS-SSD-22	nand	3D TLC NAND
+PS-SSD-22	dram	Không có DRAM riêng
+PS-SSD-22	warranty	5 năm hoặc giới hạn TBW
+# PS-SSD-23 https://documents-uat.sandisk.com/content/dam/asset-library/en_us/assets/public/western-digital/product/internal-drives/wd-black-ssd/data-sheet-wd-black-sn7100-nvme-ssd.pdf
+PS-SSD-23	model_number	WDS400T4X0E-00CJA0
+PS-SSD-23	capacity	4 TB
+PS-SSD-23	read_speed	Tối đa 7.000 MB/s
+PS-SSD-23	write_speed	Tối đa 6.700 MB/s
+PS-SSD-23	tbw	2.400 TBW
+PS-SSD-23	form_factor	M.2 2280
+PS-SSD-23	protocol	NVMe
+PS-SSD-23	interface	PCIe 4.0 x4
+PS-SSD-23	nand	3D TLC NAND
+PS-SSD-23	dram	Không có DRAM riêng
+PS-SSD-23	warranty	5 năm hoặc giới hạn TBW
+# PS-SSD-24 https://assets.adata.com/storage/downloadfile/datasheet_ultimate_su650_25_inch_sata_ssd_20240129.pdf
+PS-SSD-24	model_number	ASU650SS-1TT-R
+PS-SSD-24	capacity	1 TB
+PS-SSD-24	read_speed	Tối đa 520 MB/s
+PS-SSD-24	write_speed	Tối đa 450 MB/s
+PS-SSD-24	tbw	560 TBW
+PS-SSD-24	interface	SATA III (6 Gb/s)
+PS-SSD-24	form_factor	2,5 inch
+PS-SSD-24	nand	3D NAND
+PS-SSD-24	warranty	3 năm giới hạn
+# PS-SSD-25 https://www.adata.com/upload/downloadfile/datasheet_legend_710_pcie_gen3_x4_m2_2280_ssd.pdf
+PS-SSD-25	model_number	ALEG-710-512GCS
+PS-SSD-25	capacity	512 GB
+PS-SSD-25	read_speed	Tối đa 2.400 MB/s
+PS-SSD-25	write_speed	Tối đa 1.000 MB/s
+PS-SSD-25	tbw	130 TBW
+PS-SSD-25	form_factor	M.2 2280
+PS-SSD-25	protocol	NVMe 1.4
+PS-SSD-25	interface	PCIe 3.0 x4
+PS-SSD-25	controller	Realtek RTS5766DL
+PS-SSD-25	nand	3D NAND
+PS-SSD-25	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-25	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-25	warranty	3 năm giới hạn
+# PS-SSD-26 https://webapi3.adata.com/storage/downloadfile/datasheet_legend_860_pcie_gen4_x4_m2_2280_ssd_20241029.pdf
+PS-SSD-26	model_number	SLEG-860-2000GCS
+PS-SSD-26	capacity	2 TB
+PS-SSD-26	read_speed	Tối đa 6.000 MB/s
+PS-SSD-26	write_speed	Tối đa 5.000 MB/s
+PS-SSD-26	tbw	640 TBW
+PS-SSD-26	form_factor	M.2 2280
+PS-SSD-26	protocol	NVMe 2.0
+PS-SSD-26	interface	PCIe 4.0 x4
+PS-SSD-26	nand	3D NAND
+PS-SSD-26	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-26	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-26	warranty	5 năm giới hạn
+# PS-SSD-27 https://webapi3.adata.com/storage/downloadfile/datasheet_legend_860_pcie_gen4_x4_m2_2280_ssd_20241029.pdf
+PS-SSD-27	model_number	SLEG-860-500GCS
+PS-SSD-27	capacity	500 GB
+PS-SSD-27	read_speed	Tối đa 5.000 MB/s
+PS-SSD-27	write_speed	Tối đa 3.000 MB/s
+PS-SSD-27	tbw	160 TBW
+PS-SSD-27	form_factor	M.2 2280
+PS-SSD-27	protocol	NVMe 2.0
+PS-SSD-27	interface	PCIe 4.0 x4
+PS-SSD-27	nand	3D NAND
+PS-SSD-27	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-27	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-27	warranty	5 năm giới hạn
+# PS-SSD-28 https://webapi3.adata.com/storage/downloadfile/datasheet_legend_860_pcie_gen4_x4_m2_2280_ssd_20241029.pdf
+PS-SSD-28	model_number	SLEG-860-1000GCS
+PS-SSD-28	capacity	1 TB
+PS-SSD-28	read_speed	Tối đa 6.000 MB/s
+PS-SSD-28	write_speed	Tối đa 4.000 MB/s
+PS-SSD-28	tbw	320 TBW
+PS-SSD-28	form_factor	M.2 2280
+PS-SSD-28	protocol	NVMe 2.0
+PS-SSD-28	interface	PCIe 4.0 x4
+PS-SSD-28	nand	3D NAND
+PS-SSD-28	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-28	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-28	warranty	5 năm giới hạn
+# PS-SSD-29 https://www.adata.com/upload/downloadfile/datasheet_legend_710_pcie_gen3_x4_m2_2280_ssd.pdf
+PS-SSD-29	model_number	ALEG-710-256GCS
+PS-SSD-29	capacity	256 GB
+PS-SSD-29	read_speed	Tối đa 2.100 MB/s
+PS-SSD-29	write_speed	Tối đa 1.000 MB/s
+PS-SSD-29	tbw	65 TBW
+PS-SSD-29	form_factor	M.2 2280
+PS-SSD-29	protocol	NVMe 1.4
+PS-SSD-29	interface	PCIe 3.0 x4
+PS-SSD-29	controller	Realtek RTS5766DL
+PS-SSD-29	nand	3D NAND
+PS-SSD-29	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-29	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-29	warranty	3 năm giới hạn
+# PS-SSD-30 https://www.adata.com/upload/downloadfile/datasheet_legend_710_pcie_gen3_x4_m2_2280_ssd.pdf
+PS-SSD-30	model_number	ALEG-710-1TCS
+PS-SSD-30	capacity	1 TB
+PS-SSD-30	read_speed	Tối đa 2.400 MB/s
+PS-SSD-30	write_speed	Tối đa 1.800 MB/s
+PS-SSD-30	tbw	260 TBW
+PS-SSD-30	form_factor	M.2 2280
+PS-SSD-30	protocol	NVMe 1.4
+PS-SSD-30	interface	PCIe 3.0 x4
+PS-SSD-30	controller	Realtek RTS5766DL
+PS-SSD-30	nand	3D NAND
+PS-SSD-30	dram	HMB (mượn bộ nhớ máy)
+PS-SSD-30	heatsink	Miếng tản nhiệt đi kèm
+PS-SSD-30	warranty	3 năm giới hạn
+# PS-SSD-31 https://assets.adata.com/storage/downloadfile/datasheet_ultimate_su650_25_inch_sata_ssd_20240129.pdf
+PS-SSD-31	model_number	ASU650SS-256GT-R
+PS-SSD-31	capacity	256 GB
+PS-SSD-31	read_speed	Tối đa 520 MB/s
+PS-SSD-31	write_speed	Tối đa 450 MB/s
+PS-SSD-31	tbw	140 TBW
+PS-SSD-31	interface	SATA III (6 Gb/s)
+PS-SSD-31	form_factor	2,5 inch
+PS-SSD-31	nand	3D NAND
+PS-SSD-31	warranty	3 năm giới hạn
+# SSD-SAM-990EVO-1TB https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_datasheet_rev.1.1_10139420004644.pdf
+SSD-SAM-990EVO-1TB	model_number	MZ-V9E1T0BW
+SSD-SAM-990EVO-1TB	capacity	1 TB	1TB
+SSD-SAM-990EVO-1TB	read_speed	Tối đa 5.000 MB/s
+SSD-SAM-990EVO-1TB	write_speed	Tối đa 4.200 MB/s
+SSD-SAM-990EVO-1TB	tbw	600 TBW
+SSD-SAM-990EVO-1TB	form_factor	M.2 2280
+SSD-SAM-990EVO-1TB	protocol	NVMe 2.0
+SSD-SAM-990EVO-1TB	nand	Samsung V-NAND TLC
+SSD-SAM-990EVO-1TB	controller	Samsung
+SSD-SAM-990EVO-1TB	warranty	5 năm hoặc giới hạn TBW
+SSD-SAM-990EVO-1TB	interface	PCIe 4.0 x4 / PCIe 5.0 x2	PCIe 4.0 x4 / 5.0 x2, NVMe 2.0
+SSD-SAM-990EVO-1TB	dram	HMB (mượn bộ nhớ máy)
+SSD-SAM-990EVO-1TB	heatsink	Nhãn tản nhiệt
+# SSD-SAM-990PRO-1TB https://download.semiconductor.samsung.com/resources/brochure/990_PRO_Series_Brouchure_Web_Version_1.0_230509.pdf
+SSD-SAM-990PRO-1TB	model_number	MZ-V9P1T0BW
+SSD-SAM-990PRO-1TB	capacity	1 TB	1TB
+SSD-SAM-990PRO-1TB	read_speed	Tối đa 7.450 MB/s
+SSD-SAM-990PRO-1TB	write_speed	Tối đa 6.900 MB/s
+SSD-SAM-990PRO-1TB	tbw	600 TBW
+SSD-SAM-990PRO-1TB	form_factor	M.2 2280
+SSD-SAM-990PRO-1TB	protocol	NVMe 2.0
+SSD-SAM-990PRO-1TB	nand	Samsung V-NAND TLC
+SSD-SAM-990PRO-1TB	controller	Samsung
+SSD-SAM-990PRO-1TB	warranty	5 năm hoặc giới hạn TBW
+SSD-SAM-990PRO-1TB	interface	PCIe 4.0 x4	PCIe 4.0, NVMe
+SSD-SAM-990PRO-1TB	dram	1 GB LPDDR4
+SSD-SAM-990PRO-1TB	heatsink	Nhãn tản nhiệt, không kèm khối tản

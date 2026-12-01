@@ -27,7 +27,7 @@
                             </select>
                         </div>
                         <button class="btn btn-secondary" type="submit">Lọc tồn kho</button>
-                        <a class="btn" th:href="@{/admin/receipts/new}">+ Nhập hàng</a>
+                        <a class="btn" th:href="@{/admin/receipts/new}"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Nhập hàng</a>
                     </form>
                 </div>
                 <div>
@@ -68,7 +68,7 @@
                                         </form>
                                     </td>
                                     <td>
-                                        <a class="nowrap" th:href="@{/admin/receipts/new}">Nhập hàng →</a>
+                                        <a class="nowrap" th:href="@{/admin/receipts/new}">Nhập hàng <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                                     </td>
                                 </tr>
                                 <tr th:if="${products.empty}">
@@ -80,7 +80,7 @@
                     <nav th:replace="~{fragments/layout :: pagination(${products})}"></nav>
                 </div>
                 <div class="notice">
-                    <img th:src="@{/images/icon-alert.svg}" width="22" height="22" alt="">
+                    <i th:replace="~{fragments/layout :: icon('alert')}"></i>
                     <div>
                         <strong>Số lượng tồn được quản lý qua chứng từ</strong>
                         <p class="small">Bạn có thể thay đổi ngưỡng cảnh báo hoặc lập phiếu nhập hàng tại đây.</p>

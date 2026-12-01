@@ -43,13 +43,13 @@
                                     th:text="${order.status.label}"></span><small class="muted" th:text="${order.paymentStatus.label}"></small>
                             </td>
                             <td>
-                                <a class="nowrap" th:href="@{/orders/{id}(id=${order.id})}">Xem chi tiết →</a>
+                                <a class="nowrap" th:href="@{/orders/{id}(id=${order.id})}">Xem chi tiết <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(orders)}">
                             <td colspan="5" class="table-empty">
                                 Bạn chưa có đơn hàng phù hợp.
-                                <a th:href="@{/products}">Khám phá sản phẩm →</a>
+                                <a th:href="@{/products}">Khám phá sản phẩm <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                             </td>
                         </tr>
                     </tbody>

@@ -5,11 +5,20 @@ import iuh.fit.webpc.entity.CategoryAttribute;
 import iuh.fit.webpc.entity.Product;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,39 +26,100 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @Order(100)
 public class CategoryAttributeInitializer implements ApplicationRunner {
-    @PersistenceContext private EntityManager em;
+    @PersistenceContext
+    private EntityManager em;
     private final boolean seedDemo;
+    private final ResourcePatternResolver resources;
 
-    public CategoryAttributeInitializer(@Value("${app.seed-demo:false}") boolean seedDemo) {
+    public CategoryAttributeInitializer(@Value("${app.seed-demo:false}") boolean seedDemo,
+                                        ResourcePatternResolver resources) {
         this.seedDemo = seedDemo;
+        this.resources = resources;
     }
 
-    // Lấy theo phần mô tả của sản phẩm demo; không ghi những gì mô tả không nói.
-    private static final Map<String, Map<String, String>> DEMO_SPECS = Map.of(
-            "CPU-AMD-R5-7600X", Map.of("socket", "AM5", "cores", "6", "threads", "12", "cache", "L3 32MB", "tdp", "105W", "memory_support", "DDR5"),
-            "CPU-AMD-R7-7800X3D", Map.of("socket", "AM5", "cores", "8", "threads", "16", "cache", "L3 96MB", "tdp", "120W", "memory_support", "DDR5"),
-            "CPU-AMD-R7-9700X", Map.of("socket", "AM5", "cores", "8", "threads", "16", "cache", "L3 32MB", "tdp", "65W", "memory_support", "DDR5"),
-            "VGA-AMD-RX7600XT", Map.of("chip", "AMD Radeon RX 7600 XT", "vram", "16GB", "memory_type", "GDDR6", "memory_bus", "128-bit"),
-            "SSD-SAM-990EVO-1TB", Map.of("capacity", "1TB", "interface", "PCIe 4.0 x4 / 5.0 x2, NVMe 2.0", "form_factor", "M.2 2280"),
-            "SSD-SAM-990PRO-1TB", Map.of("capacity", "1TB", "interface", "PCIe 4.0, NVMe", "form_factor", "M.2 2280"),
-            "RAM-COR-VENG-D5-32G-5600", Map.of("memory_type", "DDR5", "capacity", "32GB", "kit", "2 x 16GB", "bus", "5600 MT/s", "latency", "CL36"));
+    private record Edition(String value, String previous) {
+        boolean matchesPrevious(String current) {
+            return previous != null && previous.equals(current);
+        }
+    }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
         em.createQuery("select c from Category c", Category.class).getResultList()
                 .forEach(category -> CategoryAttributeDefaults.ensure(em, category));
-        em.flush();
-        if (seedDemo) DEMO_SPECS.forEach(this::fillDemoProduct);
+        if (seedDemo) {
+            em.flush();
+            applyDemoCatalog();
+        }
     }
 
-    /** Chỉ điền khi sản phẩm chưa có thông số nào, nên không ghi đè những gì quản trị viên đã sửa. */
-    private void fillDemoProduct(String code, Map<String, String> values) {
-        em.createQuery("select p from Product p where p.code = :code", Product.class).setParameter("code", code)
-                .getResultStream().findFirst().filter(p -> p.getAttributes().isEmpty()).ifPresent(product ->
-                        em.createQuery("select a from CategoryAttribute a where a.category = :c", CategoryAttribute.class)
-                                .setParameter("c", product.getCategory()).getResultList().stream()
-                                .filter(a -> values.containsKey(a.getCode()))
-                                .forEach(a -> product.getAttributes().put(a, values.get(a.getCode()))));
+    private void applyDemoCatalog() {
+        var catalog = readCatalog();
+        var definitions = em.createQuery("select a from CategoryAttribute a", CategoryAttribute.class).getResultList().stream()
+                .collect(Collectors.groupingBy(a -> a.getCategory().getId(),
+                        Collectors.toMap(CategoryAttribute::getCode, Function.identity())));
+        for (Product product : em.createQuery("select p from Product p where p.code in :codes", Product.class)
+                .setParameter("codes", catalog.keySet()).getResultList()) {
+            Map<String, CategoryAttribute> fields = definitions.getOrDefault(product.getCategory().getId(), Map.of());
+            catalog.get(product.getCode()).forEach((key, edit) -> applyEdit(product, fields.get(key), key, edit));
+        }
+    }
+
+    private static void applyEdit(Product product, CategoryAttribute field, String key, Edition edit) {
+        switch (key) {
+            case "@name" -> {
+                if (edit.matchesPrevious(product.getName())) {
+                    if ((product.getName() + ".").equals(product.getDescription())) {
+                        product.setDescription(edit.value() + ".");
+                    }
+                    product.setName(edit.value());
+                }
+            }
+            case "@summary" -> {
+                if (edit.matchesPrevious(product.getConfigSummary())) product.setConfigSummary(edit.value());
+            }
+            case "@image" -> {
+                if (edit.matchesPrevious(product.getImageUrl()) && !product.getImages().contains(edit.value())) {
+                    product.getImages().add(edit.value());
+                }
+            }
+            default -> {
+                if (field == null) return;
+                String current = product.getAttributes().get(field);
+                if (current == null || edit.matchesPrevious(current)) {
+                    product.getAttributes().put(field, edit.value());
+                }
+            }
+        }
+    }
+
+    private Map<String, Map<String, Edition>> readCatalog() {
+        Map<String, Map<String, Edition>> catalog = new LinkedHashMap<>();
+        try {
+            for (Resource resource : resources.getResources("classpath*:/catalog/specs-*.tsv")) {
+                try (var reader = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    int row = 0;
+                    while ((line = reader.readLine()) != null) {
+                        row++;
+                        if (line.isBlank() || line.startsWith("#") || line.startsWith("code\tattribute\tvalue")) continue;
+                        String[] columns = line.split("\t", -1);
+                        if (columns.length < 3 || columns.length > 4 || columns[0].isBlank() || columns[1].isBlank()
+                                || columns[2].isBlank() || columns[2].length() > 500) {
+                            throw new IllegalStateException(resource.getFilename() + ":" + row + ": invalid catalog row");
+                        }
+                        var fields = catalog.computeIfAbsent(columns[0], code -> new LinkedHashMap<>());
+                        var edit = new Edition(columns[2], columns.length == 4 ? columns[3] : null);
+                        if (fields.putIfAbsent(columns[1], edit) != null) {
+                            throw new IllegalStateException(resource.getFilename() + ":" + row + ": duplicate catalog field");
+                        }
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read demo catalog specifications", e);
+        }
+        return catalog;
     }
 }

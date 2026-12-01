@@ -6,7 +6,9 @@ import iuh.fit.webpc.exception.BusinessException;
 import iuh.fit.webpc.service.*;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
@@ -28,11 +30,13 @@ public class AdminController {
     private final AccountService accounts;
     private final OrderService orders;
     private final VectorSearchService vectorSearch;
+    private final ProductShoppingLinks shoppingLinks;
 
     public AdminController(AdminService admin, ReportService reports, AccountService accounts,
-                           OrderService orders, VectorSearchService vectorSearch) {
+                           OrderService orders, VectorSearchService vectorSearch, ProductShoppingLinks shoppingLinks) {
         this.admin = admin; this.reports = reports; this.accounts = accounts;
         this.orders = orders; this.vectorSearch = vectorSearch;
+        this.shoppingLinks = shoppingLinks;
     }
 
     // Cấu hình cách đổ dữ liệu form vào object
@@ -118,9 +122,12 @@ public class AdminController {
         model.addAttribute("form", form);
         model.addAttribute("categories", admin.allCategories());
         model.addAttribute("attributeGroups", admin.attributesByCategory());
+        model.addAttribute("componentKeys", Arrays.stream(PcComponent.values()).map(PcComponent::code).collect(Collectors.toSet()));
 
         if (form.id != null) {
-            model.addAttribute("product", admin.product(form.id));
+            Product product = admin.product(form.id);
+            model.addAttribute("product", product);
+            model.addAttribute("catalogManufacturerUrl", shoppingLinks.catalogManufacturerUrl(product.getCode()));
         }
 
         return "admin/product-form";
