@@ -57,9 +57,9 @@
                 </div>
                 <div class="row wrap">
                     <a class="btn"
-                        th:href="@{/admin/reports/export(format='xlsx',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất Excel</a>
+                        th:href="@{/admin/reports/export(format='xlsx',group=${report.group},from=${report.from},to=${report.to})}"><i th:replace="~{fragments/layout :: icon('download')}"></i> Xuất Excel</a>
                     <a class="btn btn-secondary"
-                        th:href="@{/admin/reports/export(format='pdf',group=${report.group},from=${report.from},to=${report.to})}">↓ Xuất PDF</a>
+                        th:href="@{/admin/reports/export(format='pdf',group=${report.group},from=${report.from},to=${report.to})}"><i th:replace="~{fragments/layout :: icon('download')}"></i> Xuất PDF</a>
                 </div>
                 <section class="card" th:if="${!#lists.isEmpty(report.rows)}">
                     <h3 th:text="${'Doanh thu ' + report.groupLabel.toLowerCase()}"></h3>

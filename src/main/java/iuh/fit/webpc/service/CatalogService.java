@@ -104,6 +104,24 @@ public class CatalogService {
         return List.copyOf(unique);
     }
 
+    /** Brands that have an active product in this category or below it (every visible category when null). */
+    public List<String> brandsIn(Long categoryId) {
+        Set<Long> ids = visibleCategoryIds(categoryId);
+        Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))).stream()
+                .filter(p -> ids.contains(p.getCategory().getId()) && p.getBrand() != null && !p.getBrand().isBlank())
+                .forEach(p -> unique.add(p.getBrand()));
+        return List.copyOf(unique);
+    }
+
+    /** Active products per category, each counted in its category and in every parent. */
+    public Map<Long, Long> categoryCounts() {
+        Map<Long, Long> counts = new HashMap<>();
+        for (Product p : products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))))
+            for (Category c : breadcrumbTrail(p.getCategory())) counts.merge(c.getId(), 1L, Long::sum);
+        return counts;
+    }
+
     public record Shelf(Category category, List<String> brands, List<Product> products) {}
     public record HomeSections(List<Shelf> shelves, List<String> brands) {}
     private static final List<String> SHELF_NAMES=List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");

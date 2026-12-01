@@ -62,7 +62,7 @@
                                             th:text="${account.enabled ? 'Hoạt động' : 'Đã khóa'}"></span>
                                     </td>
                                     <td>
-                                        <a class="nowrap" th:href="@{/admin/accounts/{id}(id=${account.id})}">Chi tiết →</a>
+                                        <a class="nowrap" th:href="@{/admin/accounts/{id}(id=${account.id})}">Chi tiết <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                                     </td>
                                 </tr>
                                 <tr th:if="${accounts.empty}">

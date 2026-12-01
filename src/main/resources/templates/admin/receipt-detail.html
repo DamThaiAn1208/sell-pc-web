@@ -15,7 +15,7 @@
                     <div class="row wrap">
                         <span class="badge" th:classappend="${receipt.confirmed ? 'badge-green' : 'badge-amber'}"
                             th:text="${receipt.confirmed ? 'Đã xác nhận' : 'Bản nháp'}"></span>
-                        <a class="btn btn-secondary" th:href="@{/admin/receipts}">← Danh sách phiếu nhập</a>
+                        <a class="btn btn-secondary" th:href="@{/admin/receipts}"><i th:replace="~{fragments/layout :: icon('arrow-left')}"></i> Danh sách phiếu nhập</a>
                         <a class="btn btn-secondary" th:href="@{/admin/stock}">Xem tồn kho</a>
                     </div>
                 </div>

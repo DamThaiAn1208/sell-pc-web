@@ -20,7 +20,7 @@
                             th:text="${'Model: ' + vectorStats.activeModel + ' (' + vectorStats.dimensions + ' chiều)'}"></small>
                     </div>
                     <form th:action="@{/admin/products/reindex-vectors}" method="post">
-                        <button class="btn btn-secondary btn-sm" type="submit">↻ Đồng bộ lại Vector DB</button>
+                        <button class="btn btn-secondary btn-sm" type="submit"><i th:replace="~{fragments/layout :: icon('refresh')}"></i> Đồng bộ lại Vector DB</button>
                     </form>
                 </div>
                 <form class="filter-toolbar" th:action="@{/admin/products}" method="get">
@@ -45,7 +45,7 @@
                         </select>
                     </div>
                     <button class="btn btn-secondary" type="submit">Tìm kiếm</button>
-                    <a class="btn" th:href="@{/admin/products/new}">+ Thêm sản phẩm</a>
+                    <a class="btn" th:href="@{/admin/products/new}"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Thêm sản phẩm</a>
                 </form>
                 <div class="table-wrap">
                     <table>
@@ -80,7 +80,7 @@
                                 </td>
                                 <td>
                                     <div class="row">
-                                        <a class="nowrap" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Sửa →</a>
+                                        <a class="nowrap" th:href="@{/admin/products/{id}/edit(id=${product.id})}">Sửa <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                                         <form th:action="@{/admin/products/{id}/delete(id=${product.id})}" method="post"
                                             data-confirm="Chỉ sản phẩm chưa phát sinh giao dịch mới được xóa. Với sản phẩm đã có lịch sử, hãy chọn ngừng kinh doanh.">
                                             <button class="text-button danger" type="submit">Xóa</button>

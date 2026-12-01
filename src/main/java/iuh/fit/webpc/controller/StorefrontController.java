@@ -19,8 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class StorefrontController {
-    private final CatalogService catalog;private final CartService carts;private final AccountService accounts;private final OrderService orders;
-    public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders){this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;}
+    private final CatalogService catalog;private final CartService carts;private final AccountService accounts;private final OrderService orders;private final iuh.fit.webpc.config.MoneyFormatter money;
+    public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders,iuh.fit.webpc.config.MoneyFormatter money){this.money=money;this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;}
     @InitBinder void directFields(WebDataBinder binder){binder.initDirectFieldAccess();}
     @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("home",catalog.homeSections());model.addAttribute("activeNav","home");return "home";}
     @GetMapping("/products")
@@ -35,12 +35,45 @@ public class StorefrontController {
             model.addAttribute("page",Page.empty());
         }
         model.addAttribute("q",q);model.addAttribute("categoryId",categoryId);model.addAttribute("brand",brand);model.addAttribute("minPrice",minPrice);model.addAttribute("maxPrice",maxPrice);
-        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("brands",catalog.brands());model.addAttribute("priceRanges",CatalogService.PRICE_RANGES);
+        model.addAttribute("cpu",cpu);model.addAttribute("ram",ram);model.addAttribute("gpu",gpu);model.addAttribute("sort",effectiveSort);model.addAttribute("priceRanges",CatalogService.PRICE_RANGES);
         Category selectedCategory = catalog.category(categoryId);
         model.addAttribute("selectedCategory", selectedCategory);
         model.addAttribute("categoryTrail", selectedCategory != null ? catalog.breadcrumbTrail(selectedCategory) : List.of());
+        filterPanel(model,selectedCategory,new CatalogQuery(queryParams(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,"newest".equals(sort)?null:sort)));
         model.addAttribute("activeNav","products");return "products/catalog";
     }
+    private static Map<String,String> queryParams(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort){
+        Map<String,String> params=new LinkedHashMap<>();
+        params.put("q",q);params.put("categoryId",categoryId==null?null:categoryId.toString());params.put("brand",brand);
+        params.put("minPrice",minPrice==null?null:minPrice.toPlainString());params.put("maxPrice",maxPrice==null?null:maxPrice.toPlainString());
+        params.put("cpu",cpu);params.put("ram",ram);params.put("gpu",gpu);params.put("sort",sort);
+        return params;
+    }
+    public record AppliedFilter(String label,String url){}
+    /** Sidebar data: brands of the chosen category, counts, the removable applied filters and whether hardware fields apply. */
+    private void filterPanel(Model model,Category selected,CatalogQuery filter){
+        Map<String,String> p=filter.params();
+        List<Category> trail=selected==null?List.of():catalog.breadcrumbTrail(selected);
+        model.addAttribute("filter",filter);
+        model.addAttribute("brands",catalog.brandsIn(selected==null?null:selected.getId()));
+        // Counts describe the whole category, so they are hidden once a search or price filter narrows the list.
+        model.addAttribute("categoryCounts",p.containsKey("q")||p.containsKey("minPrice")||p.containsKey("maxPrice")?Map.of():catalog.categoryCounts());
+        List<AppliedFilter> applied=new ArrayList<>();
+        if(selected!=null)applied.add(new AppliedFilter(selected.getName(),filter.category(null)));
+        if(p.containsKey("brand"))applied.add(new AppliedFilter(p.get("brand"),filter.url("brand",null)));
+        if(p.containsKey("minPrice")||p.containsKey("maxPrice"))applied.add(new AppliedFilter(priceLabel(p.get("minPrice"),p.get("maxPrice")),filter.url("minPrice",null,"maxPrice",null)));
+        for(String key:List.of("cpu","ram","gpu"))if(p.containsKey(key))applied.add(new AppliedFilter((key.equals("gpu")?"VGA":key.toUpperCase(Locale.ROOT))+": "+p.get(key),filter.url(key,null)));
+        model.addAttribute("applied",applied);
+        model.addAttribute("hardwareFields",trail.stream().anyMatch(c->c.getName().equals("Laptop")||c.getName().equals("PC Gaming"))||p.containsKey("cpu")||p.containsKey("ram")||p.containsKey("gpu"));
+        model.addAttribute("trailIds",trail.stream().map(Category::getId).toList());
+    }
+    private String priceLabel(String min,String max){
+        BigDecimal from=min==null?null:new BigDecimal(min),to=max==null?null:new BigDecimal(max);
+        for(var r:CatalogService.PRICE_RANGES)if(samePrice(from,r.min())&&samePrice(to,r.max()))return r.label();
+        if(from==null)return "Đến "+money.format(to);
+        return to==null?"Từ "+money.format(from):money.format(from)+" – "+money.format(to);
+    }
+    private static boolean samePrice(BigDecimal value,Long preset){return value==null?preset==null:preset!=null&&value.compareTo(BigDecimal.valueOf(preset))==0;}
     @GetMapping("/api/vector-search")
     @ResponseBody
     public Map<String, Object> vectorSearchApi(

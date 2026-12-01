@@ -13,15 +13,15 @@
                 <div class="notice notice-warning" th:each="alert : ${cart.alerts}" th:text="${alert}"></div>
             </div>
             <div th:if="${#lists.isEmpty(cart.lines)}" class="empty-state">
-                <img th:src="@{/images/icon-cart.svg}" width="40" height="40" alt="">
+                <i th:replace="~{fragments/layout :: icon('cart')}"></i>
                 <h2>Giỏ hàng đang trống</h2>
                 <p>Khám phá PC và linh kiện phù hợp cho góc máy của bạn.</p>
-                <a class="btn" th:href="@{/products}">Tiếp tục mua sắm →</a>
+                <a class="btn" th:href="@{/products}">Tiếp tục mua sắm <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
             </div>
             <section class="stack" th:if="${#lists.isEmpty(cart.lines) and !#lists.isEmpty(suggestions)}" aria-labelledby="suggest-title" style="margin-top:32px">
                 <div class="section-heading">
                     <h2 id="suggest-title">Có thể bạn quan tâm</h2>
-                    <a th:href="@{/products}">Xem tất cả →</a>
+                    <a th:href="@{/products}">Xem tất cả <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                 </div>
                 <div class="product-grid shelf-grid">
                     <th:block th:each="product : ${suggestions}">
@@ -43,10 +43,10 @@
                                 <form th:action="@{/cart/update}" method="post" class="row">
                                     <input type="hidden" name="productId" th:value="${line.product.id}">
                                     <div class="quantity-control" data-quantity data-autosubmit="true">
-                                        <button type="button" data-step="-1" aria-label="Giảm số lượng">−</button>
+                                        <button type="button" data-step="-1" aria-label="Giảm số lượng"><i th:replace="~{fragments/layout :: icon('minus')}"></i></button>
                                         <input type="number" name="quantity" min="1" th:max="${line.product.stock}"
                                             th:value="${line.quantity}" aria-label="Số lượng">
-                                        <button type="button" data-step="1" aria-label="Tăng số lượng">+</button>
+                                        <button type="button" data-step="1" aria-label="Tăng số lượng"><i th:replace="~{fragments/layout :: icon('plus')}"></i></button>
                                     </div>
                                     <button class="text-button small" type="submit">Cập nhật</button>
                                 </form>
@@ -58,7 +58,7 @@
                         </div>
                         <strong class="cart-line-total" th:text="${@money.format(line.lineTotal)}"></strong>
                     </article>
-                    <a class="btn btn-secondary" style="align-self:flex-start" th:href="@{/products}">← Tiếp tục mua sắm</a>
+                    <a class="btn btn-secondary" style="align-self:flex-start" th:href="@{/products}"><i th:replace="~{fragments/layout :: icon('arrow-left')}"></i> Tiếp tục mua sắm</a>
                 </section>
                 <aside class="card summary-card">
                     <h3>Tóm tắt đơn hàng</h3>

@@ -13,7 +13,7 @@
                 <div class="row wrap">
                     <span class="badge" th:classappend="${'status-' + order.status.name()}"
                         th:text="${order.status.label}"></span>
-                    <a class="btn btn-secondary" th:href="@{/orders}">← Danh sách đơn</a>
+                    <a class="btn btn-secondary" th:href="@{/orders}"><i th:replace="~{fragments/layout :: icon('arrow-left')}"></i> Danh sách đơn</a>
                 </div>
             </div>
             <section class="card" th:unless="${order.status.name() == 'CANCELLED'}">

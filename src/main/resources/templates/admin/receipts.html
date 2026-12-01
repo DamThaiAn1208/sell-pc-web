@@ -18,7 +18,7 @@
                             <input id="q" name="q" th:value="${q}" placeholder="Mã phiếu hoặc nhà cung cấp">
                         </div>
                         <button class="btn btn-secondary" type="submit">Tìm kiếm</button>
-                        <a class="btn" th:href="@{/admin/receipts/new}">+ Lập phiếu nhập</a>
+                        <a class="btn" th:href="@{/admin/receipts/new}"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Lập phiếu nhập</a>
                     </form>
                 </div>
                 <div>
@@ -49,7 +49,7 @@
                                             th:text="${receipt.confirmed ? 'Đã xác nhận' : 'Bản nháp'}"></span>
                                     </td>
                                     <td>
-                                        <a class="nowrap" th:href="@{/admin/receipts/{id}(id=${receipt.id})}">Chi tiết →</a>
+                                        <a class="nowrap" th:href="@{/admin/receipts/{id}(id=${receipt.id})}">Chi tiết <i th:replace="~{fragments/layout :: icon('arrow-right')}"></i></a>
                                     </td>
                                 </tr>
                                 <tr th:if="${receipts.empty}">
