@@ -75,7 +75,7 @@ Thông tin chuyển khoản lấy từ `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER
 
 ## Trợ lý tư vấn (chat box)
 
-Nút **Tư vấn AI** chỉ hiện ở trang cửa hàng khi đã cấu hình cả khóa và model. Chat box gọi API kiểu OpenAI (`POST {base-url}/chat/completions`). Thêm vào `.local/application-local.properties`, không đưa khóa lên Git:
+Nút tin nhắn tư vấn (góc dưới bên phải) chỉ hiện ở trang cửa hàng khi đã cấu hình cả khóa và model; khách mới vào thấy lời chào và chấm đỏ báo tin nhắn. Chat box gọi API kiểu OpenAI (`POST {base-url}/chat/completions`). Thêm vào `.local/application-local.properties`, không đưa khóa lên Git:
 
 ```properties
 app.ai.chat.base-url=https://danglamgiau.com/v1
