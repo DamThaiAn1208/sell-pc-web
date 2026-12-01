@@ -73,7 +73,10 @@ class ProductAttributeTests {
     @Test
     @Transactional
     void savingAProductKeepsOnlySpecsOfTheChosenCategory() {
-        ProductForm form = ProductForm.from(product("SSD-SAM-990PRO-1TB"));
+        Product original = product("SSD-SAM-990PRO-1TB");
+        String originalCapacity = spec(original, "capacity");
+        int originalSpecCount = original.getSpecs().size();
+        ProductForm form = ProductForm.from(original);
         Long speed = admin.attributesByCategory().get(form.categoryId).stream()
                 .filter(a -> a.getCode().equals("read_speed")).findFirst().orElseThrow().getId();
         form.attributes.put(speed, "7450 MB/s");
@@ -84,7 +87,8 @@ class ProductAttributeTests {
 
         Product saved = product("SSD-SAM-990PRO-1TB");
         assertThat(spec(saved, "read_speed")).isEqualTo("7450 MB/s");
-        assertThat(spec(saved, "capacity")).isEqualTo("1TB");
-        assertThat(saved.getSpecs()).hasSize(4);
+        assertThat(spec(saved, "capacity")).isEqualTo(originalCapacity);
+        assertThat(spec(saved, "socket")).isNull();
+        assertThat(saved.getSpecs()).hasSize(originalSpecCount);
     }
 }

@@ -23,9 +23,9 @@ Tài khoản dữ liệu mẫu của bản local hiện tại:
 
 ## Catalog sản phẩm thật
 
-Catalog mẫu gồm 7 linh kiện thật của AMD, Samsung và Corsair, kèm ảnh chính thức lưu tại `src/main/resources/static/images/products/`. Nguồn thông số, nguồn ảnh, ngày xác minh và phần chưa xác minh nằm trong [docs/CATALOG_SOURCES.md](docs/CATALOG_SOURCES.md). **Giá là giá demo/tham khảo, chưa đối chiếu thị trường.**
+Catalog khởi tạo gồm 7 sản phẩm của AMD, Samsung và Corsair. [Seed mở rộng](database/seed-products.sql) có thêm 504 sản phẩm và thư viện ảnh cục bộ. Thông số chi tiết theo mã linh kiện, nguồn đối chiếu và phạm vi dữ liệu nằm trong [docs/CATALOG_SOURCES.md](docs/CATALOG_SOURCES.md). Giá và tồn kho dùng cho bản demo.
 
-Khi `app.seed-demo=true`: database trống được nạp đầy đủ; database đã có dữ liệu chỉ được thêm danh mục/sản phẩm thật còn thiếu (một phiếu nhập `PN2001`) và các sản phẩm giả cũ `PC0001`–`PC0006` bị ngừng kinh doanh, không bị xóa. Chạy lại nhiều lần không tạo bản ghi trùng.
+Khi `app.seed-demo=true`, ứng dụng tạo catalog khởi tạo và tự bổ sung thông số đã đối chiếu cho SKU mẫu hiện có. Các giá trị seed cũ được sửa khi còn khớp với giá trị gốc. Để nhập catalog mở rộng trên máy mới, chạy ứng dụng một lần để tạo schema và tài khoản mẫu, chạy `database/seed-products.sql` trong MariaDB, rồi khởi động lại ứng dụng với cấu hình demo.
 
 Đây là tài khoản minh họa; mật khẩu khởi tạo nằm trong cấu hình local, được BCrypt trước khi lưu database. Dữ liệu mẫu chỉ được tạo khi `app.seed-demo=true` và các bảng nghiệp vụ còn trống; khởi động lại không nhân bản hay đặt lại dữ liệu.
 
@@ -110,7 +110,7 @@ erDiagram
   PRODUCTS ||--o{ STOCK_MOVEMENTS : tracks
 ```
 
-Vai trò được lưu bằng enum `ADMIN/CUSTOMER` trong tài khoản; hồ sơ khách nằm cùng tài khoản. Cấu hình linh kiện là các trường CPU/RAM/GPU/storage của sản phẩm. Ảnh bổ sung dùng bảng `product_images`. Tiền dùng `BigDecimal`/`DECIMAL(19,2)`.
+Vai trò được lưu bằng enum `ADMIN/CUSTOMER` trong tài khoản, cùng hồ sơ khách. `category_attributes` định nghĩa bộ trường theo danh mục. `product_attributes` chứa giá trị của từng SKU. Ảnh bổ sung dùng bảng `product_images`. Tiền dùng `BigDecimal`/`DECIMAL(19,2)`.
 
 ## Kiểm tra và đóng gói
 

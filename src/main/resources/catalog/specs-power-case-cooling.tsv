@@ -1,0 +1,1273 @@
+code	attribute	value	previous
+# Thông số vỏ case, nguồn, tản nhiệt, quạt và ổ cứng đối chiếu ngày 01/12/2026.
+# PS-CASE-01 https://www.asus.com/bt/motherboards-components/cases/asus/asus-a31-plus-case/techspec/
+PS-CASE-01	model_number	A31 PLUS
+PS-CASE-01	form_factor	ATX / Micro-ATX / Mini-ITX, hỗ trợ ASUS BTF
+PS-CASE-01	color	Đen
+PS-CASE-01	dimensions	435 × 238 × 511 mm (dài × rộng × cao)
+PS-CASE-01	gpu_clearance	380 mm
+PS-CASE-01	cooler_clearance	165 mm
+PS-CASE-01	psu_clearance	200 mm
+PS-CASE-01	included_fans	4 × 120 mm ARGB (3 bên hông, 1 phía sau)
+PS-CASE-01	radiator_support	Nóc đến 360 mm, sau 120 mm
+PS-CASE-01	drive_bays	2 × khay kết hợp 2,5″/3,5″
+PS-CASE-01	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 20 Gb/s, audio combo
+PS-CASE-01	materials	Kính cường lực mặt trước và hông trái
+# PS-CASE-02 https://www.coolermaster.com/en-sg/products/cosmos-alpha.html
+PS-CASE-02	model_number	COSMOS Alpha
+PS-CASE-02	form_factor	EEB / E-ATX / ATX / Micro-ATX / Mini-ITX
+PS-CASE-02	color	Bạc
+PS-CASE-02	dimensions	669 × 330 × 639 mm (dài × rộng × cao, tính cả phần nhô)
+PS-CASE-02	gpu_clearance	400 mm
+PS-CASE-02	cooler_clearance	186 mm
+PS-CASE-02	psu_clearance	240 mm
+PS-CASE-02	included_fans	2 × 200 mm phía trước, 1 × Mobius 120 mm phía sau
+PS-CASE-02	radiator_support	Nóc và đáy đến 360 mm, hông đến 420 mm
+PS-CASE-02	drive_bays	Tối đa 7 ổ tùy cấu hình
+PS-CASE-02	front_io	4 × USB-A 5 Gb/s, 2 × USB-C 20 Gb/s, audio combo
+# PS-CASE-03 https://www.msi.com/PC-Case/MAG-FORGE-320R-AIRFLOW/Specification
+PS-CASE-03	model_number	MAG FORGE 320R AIRFLOW
+PS-CASE-03	form_factor	ATX / Micro-ATX / Mini-ITX
+PS-CASE-03	color	Đen
+PS-CASE-03	dimensions	472,5 × 210 × 498 mm (dài × rộng × cao)
+PS-CASE-03	gpu_clearance	390 mm
+PS-CASE-03	cooler_clearance	160 mm
+PS-CASE-03	psu_clearance	200 mm khi tháo khay HDD
+PS-CASE-03	included_fans	4 × 120 mm ARGB (3 trước, 1 sau)
+PS-CASE-03	radiator_support	Nóc đến 360 mm, trước đến 240 mm, sau 120 mm
+PS-CASE-03	drive_bays	1 × 2,5″ và 2 × khay kết hợp 2,5″/3,5″
+PS-CASE-03	front_io	2 × USB-A 5 Gb/s, tai nghe, micro, nút LED
+# PS-CASE-04 https://www.corsair.com/uk/en/p/pc-cases/cc-9011276-ww/3500x-mid-tower-pc-case-cc-9011276-ww
+PS-CASE-04	model_number	CC-9011276-WW
+PS-CASE-04	form_factor	E-ATX (tối đa 305 × 277 mm) / ATX / Micro-ATX / Mini-ITX
+PS-CASE-04	color	Đen
+PS-CASE-04	dimensions	460 × 240 × 506 mm (dài × rộng × cao)
+PS-CASE-04	gpu_clearance	425 mm
+PS-CASE-04	cooler_clearance	170 mm
+PS-CASE-04	psu_clearance	180 mm
+PS-CASE-04	included_fans	Không kèm quạt
+PS-CASE-04	radiator_support	Nóc và hông đến 360 mm, sau 120 mm
+PS-CASE-04	drive_bays	2 × HDD 3,5″ và 2 × SSD 2,5″
+PS-CASE-04	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, audio combo
+PS-CASE-04	materials	Thép và kính cường lực
+# PS-CASE-05 https://www.xigmatek.com/product/xa-22/ https://gearvn.com/products/case-xigmatek-xa-2-atx
+PS-CASE-05	model_number	EN47567
+PS-CASE-05	form_factor	ATX
+PS-CASE-05	color	Đen
+# PS-CASE-06 https://www.coolermaster.com/en-global/products/masterframe-600.html
+PS-CASE-06	model_number	MF600-KGNN-S00
+PS-CASE-06	form_factor	Mini-ITX / Mini-DTX / Micro-ATX / ATX / E-ATX và SSI-CEB có điều kiện
+PS-CASE-06	color	Đen
+PS-CASE-06	dimensions	531 × 261 × 544 mm (dài × rộng × cao, tính cả phần nhô)
+PS-CASE-06	gpu_clearance	485 mm tính cả đầu cấp điện
+PS-CASE-06	cooler_clearance	190 mm
+PS-CASE-06	psu_clearance	235 mm
+PS-CASE-06	included_fans	3 × Mobius 140 mm trước và 1 × Mobius 120 mm sau
+PS-CASE-06	radiator_support	Trước và hông đến 420 mm, nóc đến 420 mm khi chuyển cụm I/O, sau 120 mm
+PS-CASE-06	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 20 Gb/s, audio combo
+# PS-CASE-07 https://www.jonsbo.com/en/products/D400Black.html
+PS-CASE-07	model_number	D400
+PS-CASE-07	form_factor	ATX / Micro-ATX / Mini-ITX
+PS-CASE-07	color	Đen
+PS-CASE-07	dimensions	488 × 239 × 514 mm (dài × rộng × cao)
+PS-CASE-07	gpu_clearance	450 mm
+PS-CASE-07	cooler_clearance	169 mm
+PS-CASE-07	included_fans	Các quạt lắp thêm tùy cấu hình
+PS-CASE-07	radiator_support	Nóc 240/280/360 mm, hông 360 mm
+PS-CASE-07	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, audio combo
+PS-CASE-07	materials	Thép SPCC/SGCC, nhựa ABS và kính cường lực
+# PS-CASE-08 https://www.jonsbo.com/en/products/D400White.html
+PS-CASE-08	model_number	D400
+PS-CASE-08	form_factor	ATX / Micro-ATX / Mini-ITX
+PS-CASE-08	color	Trắng
+PS-CASE-08	dimensions	488 × 239 × 514 mm (dài × rộng × cao)
+PS-CASE-08	gpu_clearance	450 mm
+PS-CASE-08	cooler_clearance	169 mm
+PS-CASE-08	included_fans	Các quạt lắp thêm tùy cấu hình
+PS-CASE-08	radiator_support	Nóc 240/280/360 mm, hông 360 mm
+PS-CASE-08	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, audio combo
+PS-CASE-08	materials	Thép SPCC/SGCC, nhựa ABS và kính cường lực
+# PS-CASE-09 https://www.msi.com/PC-Case/MAG-PANO-130R-PZ/Specification
+PS-CASE-09	model_number	MAG PANO 130R PZ
+PS-CASE-09	form_factor	ATX / Micro-ATX / Mini-ITX, hỗ trợ bo giấu cáp ATX / Micro-ATX
+PS-CASE-09	color	Đen
+PS-CASE-09	dimensions	460 × 235 × 490 mm (dài × rộng × cao)
+PS-CASE-09	gpu_clearance	400 mm
+PS-CASE-09	cooler_clearance	165 mm
+PS-CASE-09	psu_clearance	180 mm
+PS-CASE-09	included_fans	3 × 120 mm ARGB cánh đảo ở hông và 1 × 120 mm ARGB sau
+PS-CASE-09	radiator_support	Nóc và hông đến 360 mm, sau 120 mm
+PS-CASE-09	drive_bays	Tối đa 3 ổ cùng lúc tùy cách lắp
+PS-CASE-09	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 20 Gb/s, audio combo
+# PS-CASE-10 https://www.jonsbo.com/en/products/TK-3White.html
+PS-CASE-10	model_number	TK-3
+PS-CASE-10	form_factor	ATX / Micro-ATX / Mini-ITX
+PS-CASE-10	color	Trắng
+PS-CASE-10	dimensions	438 × 288 × 415 mm (dài × rộng × cao)
+PS-CASE-10	gpu_clearance	420 mm
+PS-CASE-10	cooler_clearance	165 mm
+PS-CASE-10	psu_clearance	220 mm
+PS-CASE-10	included_fans	Các quạt lắp thêm tùy cấu hình
+PS-CASE-10	radiator_support	Nóc 280/360 mm, đáy 360 mm
+PS-CASE-10	drive_bays	2 × HDD 3,5″ + 1 × SSD 2,5″ hoặc 1 × HDD + 2 × SSD
+PS-CASE-10	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 10 Gb/s, audio combo
+PS-CASE-10	materials	Thép 0,7 mm và kính cường lực 4 mm
+# PS-CASE-11 https://www.msi.com/PC-Case/MAG-PANO-130R-PZ/Specification
+PS-CASE-11	model_number	MAG PANO 130R PZ WHITE
+PS-CASE-11	form_factor	ATX / Micro-ATX / Mini-ITX, hỗ trợ bo giấu cáp ATX / Micro-ATX
+PS-CASE-11	color	Trắng
+PS-CASE-11	dimensions	460 × 235 × 490 mm (dài × rộng × cao)
+PS-CASE-11	gpu_clearance	400 mm
+PS-CASE-11	cooler_clearance	165 mm
+PS-CASE-11	psu_clearance	180 mm
+PS-CASE-11	included_fans	3 × 120 mm ARGB cánh đảo ở hông và 1 × 120 mm ARGB sau
+PS-CASE-11	radiator_support	Nóc và hông đến 360 mm, sau 120 mm
+PS-CASE-11	drive_bays	Tối đa 3 ổ cùng lúc tùy cách lắp
+PS-CASE-11	front_io	2 × USB-A 5 Gb/s, 1 × USB-C 20 Gb/s, audio combo
+# PS-CASE-12 https://support.nzxt.com/hc/en-us/articles/40379376386203-H7-Flow-2024-Specs
+PS-CASE-12	model_number	CM-H72FB-01
+PS-CASE-12	form_factor	E-ATX (rộng đến 277 mm) / ATX / Micro-ATX / Mini-ITX
+PS-CASE-12	color	Đen
+PS-CASE-12	dimensions	468 × 244 × 544 mm (dài × rộng × cao)
+PS-CASE-12	gpu_clearance	410 mm
+PS-CASE-12	cooler_clearance	185 mm
+PS-CASE-12	psu_clearance	200 mm
+PS-CASE-12	included_fans	3 × F120Q 120 mm trước
+PS-CASE-12	radiator_support	Trước đến 420 mm, nóc đến 360 mm, sau đến 140 mm
+PS-CASE-12	front_io	2 × USB-A, 1 × USB-C 20 Gb/s, audio combo
+PS-CASE-12	materials	Kính cường lực màu tối ở hông
+# PS-CASE-13 https://www.deepcool.com/products/Cases/fulltowercases/2021/12078.shtml
+PS-CASE-13	model_number	MATREXX 40 3FS
+PS-CASE-13	form_factor	Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX
+PS-CASE-13	color	Đen
+PS-CASE-13	dimensions	400 × 215 × 431 mm (dài × rộng × cao)
+PS-CASE-13	gpu_clearance	320 mm
+PS-CASE-13	cooler_clearance	165 mm
+PS-CASE-13	psu_clearance	160 mm
+PS-CASE-13	included_fans	3 × 120 mm LED 3 màu (2 trước, 1 sau)
+PS-CASE-13	radiator_support	Trước và nóc đến 280 mm, sau 120 mm
+PS-CASE-13	front_io	1 × USB-A 5 Gb/s, 1 × USB 2.0, audio combo
+PS-CASE-13	materials	Kính cường lực ở hông
+# PS-CASE-14 https://global.deepcool.com/products/Cases/CH370-WH-Micro-ATX-Case-White/2022/15950.shtml
+PS-CASE-14	model_number	R-CH370-WHNAM1-G-1
+PS-CASE-14	form_factor	Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX
+PS-CASE-14	color	Trắng
+PS-CASE-14	dimensions	413 × 215 × 431 mm (dài × rộng × cao)
+PS-CASE-14	gpu_clearance	378 mm, còn 320 mm khi lắp radiator trước
+PS-CASE-14	cooler_clearance	165 mm
+PS-CASE-14	psu_clearance	160 mm
+PS-CASE-14	included_fans	1 × 120 mm sau
+PS-CASE-14	radiator_support	Trước đến 360 mm, nóc đến 240 mm, sau 120 mm
+PS-CASE-14	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-14	materials	Kính cường lực ở hông
+# PS-CASE-15 https://www.deepcool.com/products/Cases/fulltowercases/CH510-Mid-Tower-ATX-Case/2022/15764.shtml
+PS-CASE-15	model_number	R-CH510-BKNNE1-G-1
+PS-CASE-15	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX, Extended-ATX
+PS-CASE-15	color	Đen
+PS-CASE-15	dimensions	435 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-15	gpu_clearance	380 mm
+PS-CASE-15	cooler_clearance	175 mm
+PS-CASE-15	psu_clearance	170 mm
+PS-CASE-15	included_fans	1 × 120 mm sau
+PS-CASE-15	radiator_support	Trước và nóc đến 360 mm, sau đến 140 mm
+PS-CASE-15	front_io	2 × USB-A 5 Gb/s, audio combo
+# PS-CASE-16 https://www.deepcool.com/products/Cases/Macube-110-Micro-ATX-Case/2021/4670.shtml
+PS-CASE-16	model_number	R-MACUBE110-BKNGM1N-G-1
+PS-CASE-16	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, Mini-ITX
+PS-CASE-16	color	Đen
+PS-CASE-16	dimensions	400 × 225 × 431 mm (dài × rộng × cao)
+PS-CASE-16	gpu_clearance	378 mm, còn 320 mm khi lắp radiator trước
+PS-CASE-16	cooler_clearance	165 mm
+PS-CASE-16	psu_clearance	ATX đến 160 mm
+PS-CASE-16	included_fans	1 × 120 mm sau
+PS-CASE-16	radiator_support	Trước và nóc đến 280 mm, sau 120 mm
+PS-CASE-16	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-16	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-16	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-17 https://www.deepcool.com/products/Cases/Macube-110-White-Micro-ATX-Case/2021/4669.shtml
+PS-CASE-17	model_number	R-MACUBE110-WHNGM1N-G-1
+PS-CASE-17	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, Mini-ITX
+PS-CASE-17	color	Trắng
+PS-CASE-17	dimensions	400 × 225 × 431 mm (dài × rộng × cao)
+PS-CASE-17	gpu_clearance	378 mm, còn 320 mm khi lắp radiator trước
+PS-CASE-17	cooler_clearance	165 mm
+PS-CASE-17	psu_clearance	ATX đến 160 mm
+PS-CASE-17	included_fans	1 × 120 mm sau
+PS-CASE-17	radiator_support	Trước và nóc đến 280 mm, sau 120 mm
+PS-CASE-17	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-17	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-17	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-18 https://www.deepcool.com/products/Cases/2021/14309.shtml
+PS-CASE-18	model_number	R-MACUBE110-GBNGM1N-A-1
+PS-CASE-18	form_factor	Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX
+PS-CASE-18	color	Xanh lục	Xanh
+PS-CASE-18	dimensions	400 × 225 × 431 mm (dài × rộng × cao)
+PS-CASE-18	gpu_clearance	320 mm
+PS-CASE-18	cooler_clearance	165 mm
+PS-CASE-18	psu_clearance	ATX đến 160 mm
+PS-CASE-18	included_fans	1 × 120 mm sau
+PS-CASE-18	radiator_support	Trước và nóc đến 280 mm, sau 120 mm
+PS-CASE-18	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-18	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-18	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-19 https://www.deepcool.com/products/Cases/CC560WH-Mid-Tower-ATX-PC-Case-White/2021/15217.shtml
+PS-CASE-19	model_number	R-CC560-WHGAA4-G-1
+PS-CASE-19	form_factor	ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX
+PS-CASE-19	color	Trắng
+PS-CASE-19	dimensions	416 × 210 × 477 mm (dài × rộng × cao)
+PS-CASE-19	gpu_clearance	370 mm
+PS-CASE-19	cooler_clearance	163 mm
+PS-CASE-19	psu_clearance	170 mm
+PS-CASE-19	included_fans	4 × 120 mm LED (3 trước, 1 sau)
+PS-CASE-19	radiator_support	Trước đến 360 mm, nóc đến 240 mm, sau 120 mm
+PS-CASE-19	drive_bays	2 × SSD 2,5″ và 2 × HDD 3,5″
+PS-CASE-19	front_io	1 × USB-A 5 Gb/s, 1 × USB 2.0, audio combo
+PS-CASE-19	materials	Kính cường lực ở hông
+# PS-CASE-20 https://global.deepcool.com/products/Cases/fulltowercases/CK560-WH-Mid-Tower-ATX-Case-Airflow-White/2021/14925.shtml
+PS-CASE-20	model_number	R-CK560-WHAAE4-G-1
+PS-CASE-20	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-20	color	Trắng
+PS-CASE-20	dimensions	456 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-20	gpu_clearance	380 mm
+PS-CASE-20	cooler_clearance	175 mm
+PS-CASE-20	psu_clearance	ATX đến 160 mm
+PS-CASE-20	included_fans	3 × 120 mm trước, 1 × 140 mm sau
+PS-CASE-20	radiator_support	Trước đến 360 mm, nóc đến 280 mm, sau đến 140 mm
+PS-CASE-20	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-20	front_io	2 × USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-20	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-21 https://www.deepcool.com/products/Cases/CK560-Mid-Tower-ATX-Case-Airflow/2021/14924.shtml
+PS-CASE-21	model_number	R-CK560-BKAAE4-G-1
+PS-CASE-21	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-21	color	Đen
+PS-CASE-21	dimensions	456 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-21	gpu_clearance	380 mm
+PS-CASE-21	cooler_clearance	175 mm
+PS-CASE-21	psu_clearance	ATX đến 160 mm
+PS-CASE-21	included_fans	3 × 120 mm trước, 1 × 140 mm sau
+PS-CASE-21	radiator_support	Trước đến 360 mm, nóc đến 280 mm, sau đến 140 mm
+PS-CASE-21	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-21	front_io	2 × USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-21	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-22 https://www.deepcool.com/products/Cases/fulltowercases/CH510-MESH-DIGITAL-Mid-Tower-ATX-Case/2022/16213.shtml
+PS-CASE-22	model_number	R-CH510-BKNSE1-G-1
+PS-CASE-22	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX, Extended-ATX
+PS-CASE-22	color	Đen
+PS-CASE-22	dimensions	455 × 230 × 470 mm (dài × rộng × cao)
+PS-CASE-22	gpu_clearance	380 mm
+PS-CASE-22	cooler_clearance	175 mm
+PS-CASE-22	psu_clearance	ATX đến 170 mm
+PS-CASE-22	included_fans	1 × 120 mm sau
+PS-CASE-22	radiator_support	Trước và nóc đến 360 mm, sau đến 140 mm
+PS-CASE-22	drive_bays	2 × 3,5″, 2+1 × 2,5″ theo cấu hình
+PS-CASE-22	front_io	USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-22	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-23 https://www.deepcool.com/products/Cases/CG560-Airflow-Mid-Tower-ATX-Case/2021/13520.shtml
+PS-CASE-23	model_number	R-CG560-BKAAE4-G-1
+PS-CASE-23	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-23	color	Đen
+PS-CASE-23	dimensions	452 × 230 × 470 mm (dài × rộng × cao)
+PS-CASE-23	gpu_clearance	380 mm
+PS-CASE-23	cooler_clearance	175 mm
+PS-CASE-23	psu_clearance	ATX đến 170 mm
+PS-CASE-23	included_fans	3 × 120 mm trước, 1 × 140 mm sau
+PS-CASE-23	radiator_support	Trước đến 360 mm, nóc đến 280 mm, sau đến 140 mm
+PS-CASE-23	drive_bays	2 × 3,5″, 2+1 × 2,5″ theo cấu hình
+PS-CASE-23	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-23	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-24 https://www.deepcool.com/products/Cases/CK500-WH-Mid-Tower-ATX-Case-White/2021/14302.shtml
+PS-CASE-24	model_number	R-CK500-WHNNE2-G-1
+PS-CASE-24	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-24	color	Trắng
+PS-CASE-24	dimensions	456 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-24	gpu_clearance	380 mm
+PS-CASE-24	cooler_clearance	175 mm
+PS-CASE-24	psu_clearance	ATX đến 160 mm
+PS-CASE-24	included_fans	1 × 140 mm trước, 1 × 140 mm sau
+PS-CASE-24	radiator_support	Trước đến 360 mm, nóc đến 280 mm, sau đến 140 mm
+PS-CASE-24	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-24	front_io	2 × USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-24	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-25 https://www.deepcool.com/products/Cases/CK500-Mid-Tower-ATX-Case/2021/14310.shtml
+PS-CASE-25	model_number	R-CK500-BKNNE2-G-1
+PS-CASE-25	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-25	color	Đen
+PS-CASE-25	dimensions	456 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-25	gpu_clearance	380 mm
+PS-CASE-25	cooler_clearance	175 mm
+PS-CASE-25	psu_clearance	ATX đến 160 mm
+PS-CASE-25	included_fans	1 × 140 mm trước, 1 × 140 mm sau
+PS-CASE-25	radiator_support	Trước đến 360 mm, nóc đến 280 mm, sau đến 140 mm
+PS-CASE-25	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-25	front_io	2 × USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-25	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-26 https://www.deepcool.com/products/Cases/Macube-550-White-Mid-Tower-ATX-Case/2021/152.shtml
+PS-CASE-26	model_number	GS-ATX-MACUBE550-WHG0P
+PS-CASE-26	form_factor	ATX (đến 305 × 276 mm) / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX
+PS-CASE-26	color	Trắng
+PS-CASE-26	dimensions	526 × 241 × 520 mm (dài × rộng × cao)
+PS-CASE-26	gpu_clearance	310 mm lắp ngang, 420 mm lắp dọc
+PS-CASE-26	cooler_clearance	186 mm
+PS-CASE-26	psu_clearance	ATX đến 170 mm
+PS-CASE-26	included_fans	1 × 120 mm sau
+PS-CASE-26	radiator_support	Trước và hông đến 360 mm, sau đến 140 mm
+PS-CASE-26	drive_bays	4 × 3,5″, 3 × 2,5″
+PS-CASE-26	front_io	2 × USB-A 5 Gb/s, tai nghe, micro
+PS-CASE-26	materials	Nhựa ABS, thép SGCC, nhôm và kính cường lực
+# PS-CASE-27 https://www.deepcool.com/products/Cases/CH160-PLUS-Portable-M-ATX-Compact-Case/2025/21475.shtml
+PS-CASE-27	model_number	R-CH160-BKNGM0-G
+PS-CASE-27	form_factor	Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX
+PS-CASE-27	color	Đen
+PS-CASE-27	dimensions	375 × 195 × 323,5 mm (dài × rộng × cao)
+PS-CASE-27	gpu_clearance	342 mm
+PS-CASE-27	cooler_clearance	164 mm
+PS-CASE-27	psu_clearance	ATX đến 140 mm / SFX / SFX-L
+PS-CASE-27	included_fans	Không kèm quạt
+PS-CASE-27	radiator_support	Nóc đến 240 mm, sau 120 mm
+PS-CASE-27	drive_bays	1 × 3,5″, 1+1 × 2,5″ theo cấu hình
+PS-CASE-27	front_io	2 × USB-A 5 Gb/s, USB-C 10 Gb/s, audio combo
+PS-CASE-27	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-28 https://global.deepcool.com/products/Cases/CH510-WH-Mid-Tower-ATX-Case-White/2022/15781.shtml
+PS-CASE-28	model_number	R-CH510-WHNNE1-G-1
+PS-CASE-28	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX, Extended-ATX
+PS-CASE-28	color	Trắng
+PS-CASE-28	dimensions	435 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-28	gpu_clearance	380 mm
+PS-CASE-28	cooler_clearance	175 mm
+PS-CASE-28	psu_clearance	ATX đến 170 mm
+PS-CASE-28	included_fans	1 × 120 mm sau
+PS-CASE-28	radiator_support	Trước và nóc đến 360 mm, sau đến 140 mm
+PS-CASE-28	drive_bays	2 × 3,5″, 2+1 × 2,5″ theo cấu hình
+PS-CASE-28	front_io	2 × USB-A 5 Gb/s, audio combo
+PS-CASE-28	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-29 https://global.deepcool.com/products/Cases/R-BKAAE1-C-1-Mid-Tower-ATX-Gaming-Case/2023/16787.shtml
+PS-CASE-29	model_number	R-BKAAE1-C-1
+PS-CASE-29	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX, Extended-ATX
+PS-CASE-29	color	Đen
+PS-CASE-29	dimensions	475 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-29	gpu_clearance	380 mm
+PS-CASE-29	cooler_clearance	175 mm
+PS-CASE-29	psu_clearance	ATX đến 170 mm
+PS-CASE-29	included_fans	1 × 120 mm trước
+PS-CASE-29	radiator_support	Trước và nóc đến 360 mm, sau đến 140 mm
+PS-CASE-29	drive_bays	2 × 3,5″, 2+1 × 2,5″ theo cấu hình
+PS-CASE-29	front_io	USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-29	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-30 https://www.deepcool.com/products/Cases/R-WHAAE1-C-1-Mid-Tower-ATX-Gaming-Case/2023/16788.shtml
+PS-CASE-30	model_number	R-WHAAE1-C-1
+PS-CASE-30	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	ATX, Mini-ITX, Micro-ATX, Extended-ATX
+PS-CASE-30	color	Trắng
+PS-CASE-30	dimensions	475 × 230 × 471 mm (dài × rộng × cao)
+PS-CASE-30	gpu_clearance	380 mm
+PS-CASE-30	cooler_clearance	175 mm
+PS-CASE-30	psu_clearance	ATX đến 170 mm
+PS-CASE-30	included_fans	1 × 120 mm trước
+PS-CASE-30	radiator_support	Trước và nóc đến 360 mm, sau đến 140 mm
+PS-CASE-30	drive_bays	2 × 3,5″, 2+1 × 2,5″ theo cấu hình
+PS-CASE-30	front_io	USB-A 5 Gb/s, USB-C, audio combo
+PS-CASE-30	materials	Nhựa ABS, thép SPCC và kính cường lực
+# PS-CASE-31 https://www.xigmatek.com/product/moon-ml-dgt/
+PS-CASE-31	model_number	EN49699
+PS-CASE-31	form_factor	Micro-ATX	Micro-ATX, Mini-ITX
+PS-CASE-31	color	Đen
+PS-CASE-31	dimensions	495 × 225 × 445 mm (dài × rộng × cao)
+PS-CASE-31	gpu_clearance	420 mm
+PS-CASE-31	cooler_clearance	175 mm
+PS-CASE-31	psu_clearance	220 mm
+PS-CASE-31	included_fans	Không kèm quạt
+PS-CASE-31	front_io	1 × USB-A 5 Gb/s, 1 × USB-A 2.0, audio combo
+PS-CASE-31	materials	Kính cường lực cong
+# PS-CASE-32 https://phongvu.vn/thung-may-case-xigmatek-myx-air-3f-3-fan-en49125--s251211482 https://cellphones.com.vn/case-may-tinh-xigmatek-myx-air-3f-3-fan-m-atx.html
+PS-CASE-32	model_number	MYX Air 3F
+PS-CASE-32	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, ITX
+PS-CASE-32	color	Đen
+PS-CASE-32	included_fans	3 × 120 mm ở mặt trước
+PS-CASE-32	materials	Thép và kính cường lực
+# PS-CASE-33 https://cellphones.com.vn/case-may-tinh-xigmatek-xigmatek-cloud-m-dgt-m-atx.html https://thegioimaytinh.net.vn/products/case-xigmatek-cloud-m-dgt-den-en49859
+PS-CASE-33	model_number	EN49859
+PS-CASE-33	form_factor	Micro-ATX	Micro-ATX, Mini-ITX
+PS-CASE-33	color	Đen
+PS-CASE-33	dimensions	420 × 285 × 382 mm
+PS-CASE-33	gpu_clearance	400 mm
+PS-CASE-33	cooler_clearance	175 mm
+PS-CASE-33	psu_clearance	220 mm
+PS-CASE-33	included_fans	Không kèm quạt
+PS-CASE-33	radiator_support	Tối đa 360 mm
+PS-CASE-33	front_io	1 × USB-A 5 Gb/s, 1 × USB-A 2.0, audio combo
+PS-CASE-33	materials	Hai mặt kính cường lực
+# PS-CASE-34 https://www.xigmatek.com/product/aqua-m/ https://www.xigmatek.com/wp-content/uploads/Aqua-M-Userguide.pdf
+PS-CASE-34	model_number	EN40061
+PS-CASE-34	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, ITX
+PS-CASE-34	color	Đen
+PS-CASE-34	dimensions	348 × 280 × 378 mm (dài × rộng × cao)
+PS-CASE-34	gpu_clearance	330 mm
+PS-CASE-34	cooler_clearance	160 mm
+PS-CASE-34	psu_clearance	165 mm
+PS-CASE-34	included_fans	Không kèm quạt
+PS-CASE-34	radiator_support	Nóc 240 mm, cạnh bo mạch 240 mm theo cấu hình
+PS-CASE-34	front_io	USB-A 5 Gb/s, USB 2.0, HD Audio
+PS-CASE-34	materials	Kính cường lực mặt trước và hông trái
+# PS-CASE-35 https://cellphones.com.vn/case-may-tinh-xigmatek-lux-s-3fx.html?product_id=72522
+PS-CASE-35	model_number	LUX S 3FX
+PS-CASE-35	form_factor	ATX / Micro-ATX / Mini-ITX	ATX, Micro-ATX, Mini-ITX
+PS-CASE-35	color	Đen
+PS-CASE-35	dimensions	388 × 210 × 485 mm
+PS-CASE-35	gpu_clearance	330 mm
+PS-CASE-35	cooler_clearance	160 mm
+PS-CASE-35	psu_clearance	165 mm
+PS-CASE-35	included_fans	3 quạt lắp sẵn
+PS-CASE-35	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-35	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+PS-CASE-35	materials	Kính cường lực ở hông
+# PS-CASE-36 https://phongvu.vn/case-xigmatek-alphard-m-3gf-3-fan-rgb-en44090--s240603475 https://hugotech.vn/case-xigmatek-alphard-m-3gf-en44090-den/
+PS-CASE-36	model_number	EN44090
+PS-CASE-36	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, ITX
+PS-CASE-36	color	Đen
+PS-CASE-36	dimensions	364 × 212 × 438 mm
+PS-CASE-36	gpu_clearance	350 mm
+PS-CASE-36	cooler_clearance	165 mm
+PS-CASE-36	included_fans	3 × 120 mm RGB (2 bên hông, 1 phía sau)
+PS-CASE-36	radiator_support	Nóc đến 280 mm, sau 120 mm
+PS-CASE-36	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+# PS-CASE-37 https://memoryzone.com.vn/case-may-tinh-xigmatek-aqua-iii-arctic-en0822
+PS-CASE-37	model_number	EN0822
+PS-CASE-37	form_factor	ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX
+PS-CASE-37	color	Trắng
+PS-CASE-37	dimensions	440 × 286 × 400 mm
+PS-CASE-37	gpu_clearance	410 mm
+PS-CASE-37	cooler_clearance	160 mm
+PS-CASE-37	psu_clearance	220 mm
+PS-CASE-37	radiator_support	Nóc và đáy đến 360 mm, hông đến 280 mm
+PS-CASE-37	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+PS-CASE-37	materials	Hai mặt kính cường lực
+# PS-CASE-38 https://maytechvn.com/case-xigmatek-aqua-iii
+PS-CASE-38	model_number	EN0815
+PS-CASE-38	form_factor	ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX
+PS-CASE-38	color	Đen
+PS-CASE-38	dimensions	440 × 286 × 400 mm
+PS-CASE-38	gpu_clearance	410 mm
+PS-CASE-38	cooler_clearance	160 mm
+PS-CASE-38	included_fans	Các quạt lắp thêm tùy cấu hình
+PS-CASE-38	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+PS-CASE-38	materials	Thép và kính cường lực
+# PS-CASE-39 https://phongvu.vn/thung-may-case-xigmatek-anubis-pro-4fx-en40771--s230704104 https://cellphones.com.vn/case-may-tinh-xigmatek-anubis-pro-e-atx-4fx.html
+PS-CASE-39	model_number	EN40771
+PS-CASE-39	form_factor	E-ATX / ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX, Extended-ATX
+PS-CASE-39	color	Đen
+PS-CASE-39	dimensions	468 × 205 × 488 mm
+PS-CASE-39	included_fans	4 × 120 mm RGB trước và sau
+PS-CASE-39	drive_bays	2 × 3,5″, 2 × 2,5″
+PS-CASE-39	materials	Mặt lưới kim loại
+# PS-CASE-40 https://www.xigmatek.com/product/hero-ii-air-3f/
+PS-CASE-40	model_number	EN41655
+PS-CASE-40	form_factor	ATX / Micro-ATX / Mini-ITX	Mini-ITX, Micro-ATX, ATX
+PS-CASE-40	color	Đen
+PS-CASE-40	dimensions	388 × 195 × 448 mm (dài × rộng × cao)
+PS-CASE-40	gpu_clearance	340 mm
+PS-CASE-40	cooler_clearance	165 mm
+PS-CASE-40	psu_clearance	165 mm
+PS-CASE-40	included_fans	3 × Z20F LED cố định
+PS-CASE-40	radiator_support	Lên đến 360 mm
+PS-CASE-40	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+PS-CASE-40	materials	Mặt lưới trước và kính cường lực ở hông trái
+# PS-CASE-41 https://www.tnc.com.vn/case-xigmatek-myx-3f-black-en45950.html https://phongvu.vn/thung-may-case-xigmatek-myx-3f-3-fan-en49118--s251211475
+PS-CASE-41	model_number	MYX 3F
+PS-CASE-41	form_factor	Micro-ATX / Mini-ITX	Micro-ATX, ITX
+PS-CASE-41	color	Đen
+PS-CASE-41	included_fans	3 × 120 mm ở mặt trước
+PS-CASE-41	drive_bays	1 × 3,5″, 1 × 2,5″
+PS-CASE-41	front_io	1 × USB-A 5 Gb/s, 2 × USB-A 2.0, audio combo
+PS-CASE-41	materials	Thép và hai mặt kính cường lực
+# PS-COOL-01 https://phongvu.vn/tan-nhiet-khi-segotep-lumos-g4-150w-argb-only-intel-lga-sc365n300500--s230400168 https://dataspot.ro/coolere/175476-cooler-segotep-lumos-g4-lumos-g4.html
+PS-COOL-01	model_number	SC365N300500
+PS-COOL-01	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-01	fan_size	1 × 120 mm
+PS-COOL-01	socket_support	Intel LGA1700 / 1200 / 115x
+PS-COOL-01	noise	38,5 dBA	38.5dB(A)
+PS-COOL-01	dimensions	120 × 73 × 158 mm
+PS-COOL-01	speed	800–1.800 RPM
+PS-COOL-01	airflow	82,61 CFM
+PS-COOL-01	connector	4 pin PWM
+PS-COOL-01	tdp	150 W (theo thông số công bố)
+# PS-COOL-02 https://phongvu.vn/tan-nhiet-khi-cooler-cpu-id-cooling-frozn-a410-td--s251012780 https://alfrensia.com/en/product/id-cooling-frozn-a410-td-argb-digital-screen-4-heatpipe-with-120mm-fdb-fan-air-cpu-cooler/
+PS-COOL-02	model_number	FROZN A410 TD
+PS-COOL-02	type	Tản nhiệt khí một tháp, màn hình trạng thái	Tản nhiệt khí
+PS-COOL-02	fan_size	1 × 120 mm
+PS-COOL-02	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 115X, AMD AM5, AMD AM4
+PS-COOL-02	noise	Tối đa 29,85 dBA	29.85dB(A) Max.
+PS-COOL-02	dimensions	Cao 152 mm
+PS-COOL-02	speed	500–2.000 RPM
+PS-COOL-02	airflow	78,25 CFM
+PS-COOL-02	connector	4 pin PWM
+# PS-COOL-03 https://www.jonsbo.com/en/products/CB40Black.html
+PS-COOL-03	model_number	CB40 Black
+PS-COOL-03	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-03	fan_size	1 × 120 mm
+PS-COOL-03	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM4, Intel LGA 1200, Intel LGA 1700, Intel LGA 1851, AMD AM5
+PS-COOL-03	noise	21,8–35,4 dBA	21.8 – 35.4 dB(A)
+PS-COOL-03	dimensions	120 × 71 × 153,5 mm
+PS-COOL-03	speed	800–1.800 RPM
+PS-COOL-03	airflow	37,77–77,07 CFM
+PS-COOL-03	connector	4 pin cho quạt, 3 pin ARGB
+PS-COOL-03	tdp	225 W (D-TDP theo hãng)
+# PS-COOL-04 https://www.idcooling.com/product/detail?id=530&name=FROZN+A410+GDL
+PS-COOL-04	model_number	FROZN A410 GDL
+PS-COOL-04	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-04	fan_size	2 × 120 mm
+PS-COOL-04	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 115X, AMD AM5, AMD AM4
+PS-COOL-04	noise	Tối đa 29,9 dBA	29.9dB(A) Max
+PS-COOL-04	dimensions	120 × 104 × 152 mm
+PS-COOL-04	speed	500–2.000 RPM
+PS-COOL-04	airflow	78 CFM mỗi quạt
+PS-COOL-04	connector	4 pin PWM
+PS-COOL-04	tdp	230 W (theo hãng)
+# PS-COOL-05 https://www.corsair.com/us/en/p/cpu-coolers/cw-9061016-ww/icue-link-titan-240-rx-rgb-aio-liquid-cpu-cooler-cw-9061016-ww
+PS-COOL-05	model_number	CW-9061016-WW
+PS-COOL-05	type	Tản nhiệt nước AIO	Tản nhiệt khí
+PS-COOL-05	fan_size	2 × RX120 RGB 120 mm
+PS-COOL-05	socket_support	Intel LGA1851 / 1700, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, AMD AM5, AMD AM4
+PS-COOL-05	noise	10–36 dBA	10 - 36 dB(A)
+PS-COOL-05	speed	300–2.100 RPM
+PS-COOL-05	airflow	10,4–73,5 CFM mỗi quạt
+PS-COOL-05	connector	Corsair iCUE LINK
+PS-COOL-05	radiator_size	240 mm
+# PS-COOL-06 https://idcooling.com/product/detail?id=441&name=FROZN+A720+BLACK
+PS-COOL-06	model_number	FROZN A720 BLACK
+PS-COOL-06	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-06	fan_size	2 × 140 mm
+PS-COOL-06	socket_support	Intel LGA20xx / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA20XX, Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM5, AMD AM4
+PS-COOL-06	noise	Tối đa 33,5 dBA	33.5dB(A) Max
+PS-COOL-06	dimensions	140 × 153 × 163 mm
+PS-COOL-06	speed	500–1.800 RPM
+PS-COOL-06	airflow	Tối đa 98,6 CFM mỗi quạt
+PS-COOL-06	connector	4 pin PWM
+PS-COOL-06	tdp	300 W (theo hãng)
+# PS-COOL-07 https://www.magazineluiza.com.br/cooler-aigo-ice200pro-tdp-95w/p/eh552hab9k/in/waco/
+PS-COOL-07	model_number	ICE200 PRO
+PS-COOL-07	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-07	fan_size	1 × 90 mm
+PS-COOL-07	socket_support	Intel LGA1700 / 115x / 775, AMD AM5 / AM4 / AM3+ / AM3 / AM2+ / AM2	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, Intel LGA 775, Intel LGA 1700, AMD AM5, AMD AM2, AMD AM2+, AMD AM3
+PS-COOL-07	noise	21,05 dBA	21.05 dBA
+PS-COOL-07	radiator_size	95 W (theo thông số công bố)
+# PS-COOL-08 https://www.jonsbo.com/en/products/CR1200E.html
+PS-COOL-08	model_number	CR-1200E
+PS-COOL-08	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-08	fan_size	1 × 92 mm
+PS-COOL-08	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 115X, Intel LGA 1200, Intel LGA 1700, AMD AM4, AMD AM5
+PS-COOL-08	noise	Tối đa 26,5 dBA	≤ 26,5 dB(A) (TỐI ĐA)
+PS-COOL-08	dimensions	93 × 67 × 128 mm
+PS-COOL-08	speed	2.000 RPM (±10%)
+PS-COOL-08	airflow	36 CFM
+PS-COOL-08	connector	3 pin DC
+PS-COOL-08	tdp	95 W (D-TDP theo hãng)
+# PS-COOL-09 https://www.jonsbo.com/en/products/CR-1000EBlack.html
+PS-COOL-09	model_number	CR-1000E Black
+PS-COOL-09	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-09	fan_size	1 × 120 mm
+PS-COOL-09	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1700, Intel LGA 1200, Intel LGA 115X
+PS-COOL-09	noise	22–32 dBA	22-32 dB(A)(Tối đa)
+PS-COOL-09	dimensions	120 × 65 × 154 mm
+PS-COOL-09	speed	600–1.500 RPM
+PS-COOL-09	airflow	28,12–59,48 CFM
+PS-COOL-09	connector	4 pin PWM
+PS-COOL-09	tdp	210 W (D-TDP theo hãng)
+# PS-COOL-10 https://jp.deepcool.com/products/Cooling/cpuaircoolers/AG400-ARGB-120mm-CPU-Cooler/2022/16149.shtml
+PS-COOL-10	model_number	R-AG400-BKANMC-G-1
+PS-COOL-10	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-10	fan_size	1 × 120 mm
+PS-COOL-10	socket_support	Intel LGA1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1200, Intel LGA 1700, AMD AM5, AMD AM4
+PS-COOL-10	noise	Tối đa 31,6 dBA	≤31.6 dB(A)
+PS-COOL-10	dimensions	125 × 92 × 150 mm
+PS-COOL-10	speed	500–2.000 RPM
+PS-COOL-10	airflow	75,89 CFM
+PS-COOL-10	connector	4 pin PWM và ARGB 3 pin 5 V
+# PS-COOL-11 https://www.noctua.at/en/products/nh-u12a-chromax-black/specifications
+PS-COOL-11	model_number	NH-U12A chromax.black
+PS-COOL-11	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-11	fan_size	2 × NF-A12x25 PWM 120 mm
+PS-COOL-11	socket_support	Intel LGA1954 / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, Intel LGA 1200, Intel LGA 1700, AMD AM4, AMD AM5
+PS-COOL-11	noise	Tối đa 22,6 dBA mỗi quạt	22,6 dB(A)
+PS-COOL-11	dimensions	112 × 125 × 158 mm
+PS-COOL-11	airflow	60,09 CFM mỗi quạt
+PS-COOL-11	connector	4 pin PWM
+# PS-COOL-12 https://legacy.coolermaster.com/en-global/products/masterair-ma624-stealth/ https://www.ask-corp.jp/products/cooler-master/cpu-cooler/masterair-ma624-stealth.html
+PS-COOL-12	model_number	MAM-D6PS-314PK-R1
+PS-COOL-12	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-12	fan_size	2 × 140 mm, 1 × 120 mm tùy cấu hình
+PS-COOL-12	dimensions	Cao 160 mm
+PS-COOL-12	airflow	67 CFM (quạt 140 mm), 62 CFM (quạt 120 mm)
+PS-COOL-12	connector	4 pin PWM
+# PS-COOL-13 https://www.idcooling.com/product/detail?id=281&name=SE-214-XT+ARGB+WHITE
+PS-COOL-13	model_number	SE-214-XT ARGB WHITE
+PS-COOL-13	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-13	fan_size	1 × 120 mm
+PS-COOL-13	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM4
+PS-COOL-13	noise	Tối đa 26,6 dBA	13,8-30,5dB (A)
+PS-COOL-13	dimensions	124 × 72 × 150 mm
+PS-COOL-13	speed	500–1.500 RPM
+PS-COOL-13	airflow	64,8 CFM
+PS-COOL-13	connector	4 pin PWM
+PS-COOL-13	tdp	180 W (theo hãng)
+# PS-COOL-14 https://legacy.coolermaster.com/en-global/products/masterair-ma612-stealth/ https://www.aiuto-jp.co.jp/products/product_3455.php
+PS-COOL-14	model_number	MAP-T6PS-218PK-R1
+PS-COOL-14	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-14	fan_size	2 × 120 mm
+PS-COOL-14	dimensions	129 × 112,2 × 158 mm
+PS-COOL-14	airflow	62 CFM mỗi quạt
+PS-COOL-14	connector	4 pin PWM
+# PS-COOL-15 https://legacy.coolermaster.com/id-id/products/masterair-ma612-stealth-argb/ https://fichastecnicas.pchmayoreo.com/MAP-T6PS-218PA-R1.pdf
+PS-COOL-15	model_number	MAP-T6PS-218PA-R1
+PS-COOL-15	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-15	fan_size	2 × 120 mm ARGB
+PS-COOL-15	dimensions	Cao 158 mm
+PS-COOL-15	airflow	62 CFM mỗi quạt
+PS-COOL-15	connector	4 pin PWM và ARGB 3 pin 5 V
+# PS-COOL-16 https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-ZERO-DARK-Performance-CPU-Cooler-1851-1700-AM5/2022/16140.shtml
+PS-COOL-16	model_number	R-AK400-BKNNMN-G-2
+PS-COOL-16	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-16	fan_size	1 × 120 mm
+PS-COOL-16	socket_support	Intel LGA1851 / 1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, AMD AM5, AMD AM4
+PS-COOL-16	noise	Tối đa 29 dBA	≤29 dB(A)
+PS-COOL-16	dimensions	127 × 97 × 155 mm
+PS-COOL-16	speed	500–1.850 RPM
+PS-COOL-16	airflow	66,47 CFM
+PS-COOL-16	connector	4 pin PWM
+# PS-COOL-17 https://www.idcooling.com/product/detail?id=276
+PS-COOL-17	model_number	SE-214-XT ARGB
+PS-COOL-17	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-17	fan_size	1 × 120 mm
+PS-COOL-17	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM4
+PS-COOL-17	noise	Tối đa 26,6 dBA	13,8-30,5dB (A)
+PS-COOL-17	dimensions	124 × 72 × 150 mm
+PS-COOL-17	speed	500–1.500 RPM
+PS-COOL-17	airflow	Tối đa 64,8 CFM
+PS-COOL-17	connector	4 pin PWM và ARGB 3 pin
+PS-COOL-17	tdp	180 W (theo hãng)
+# PS-COOL-18 https://www.jonsbo.com/products/HP600--.html https://www.oliospec.com/shopdetail/000000014498/ct1652/page1/order/
+PS-COOL-18	model_number	HP-600 Black
+PS-COOL-18	type	Tản nhiệt khí thấp, quạt thổi xuống	Tản nhiệt khí
+PS-COOL-18	fan_size	1 × 120 × 15 mm
+PS-COOL-18	noise	18,3–37,2 dBA	18.3-37.2 dB (A) (Tối đa)
+PS-COOL-18	dimensions	Cao 66 mm
+PS-COOL-18	speed	800–1.800 RPM
+PS-COOL-18	airflow	23,46–61,51 CFM
+PS-COOL-18	connector	4 pin PWM
+# PS-COOL-19 https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Digital-CPU-Cooler-With-A-Status-Display-1851-1700-AM5/2024/17203.shtml
+PS-COOL-19	model_number	R-AK400-BKADMN-G
+PS-COOL-19	type	Tản nhiệt khí một tháp, màn hình trạng thái	Tản nhiệt khí
+PS-COOL-19	fan_size	1 × 120 mm
+PS-COOL-19	socket_support	Intel LGA1851 / 1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1200, Intel LGA 1700, AMD AM5, AMD AM4
+PS-COOL-19	noise	Tối đa 28 dBA	≤28 dB(A)
+PS-COOL-19	dimensions	126 × 97 × 156 mm
+PS-COOL-19	speed	500–1.850 RPM
+PS-COOL-19	airflow	68,99 CFM
+PS-COOL-19	connector	PWM 4 pin, ARGB 3 pin 5 V, USB 2.0 nội bộ 9 pin
+# PS-COOL-20 https://www.idcooling.com/product/detail?id=482
+PS-COOL-20	model_number	SE-214-XT BLACK
+PS-COOL-20	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-20	fan_size	1 × 120 mm
+PS-COOL-20	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM4, Intel LGA 1200, Intel LGA 1700
+PS-COOL-20	noise	Tối đa 35,2 dBA	16-26.6dB(A)
+PS-COOL-20	dimensions	124 × 72 × 151 mm
+PS-COOL-20	speed	700–1.800 RPM
+PS-COOL-20	airflow	76,16 CFM
+PS-COOL-20	connector	4 pin PWM
+PS-COOL-20	tdp	180 W (theo hãng)
+# PS-COOL-21 https://es.deepcool.com/company/pressroom/newsrelease/2023/17383.shtml
+PS-COOL-21	model_number	R-ASN4-BKNNMT-G
+PS-COOL-21	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-21	fan_size	1 × 140 mm và 1 × 120 mm
+PS-COOL-21	noise	Tối đa 29,3 dBA (hiệu năng), 22,6 dBA (êm)	≤29,3 dB(A)
+PS-COOL-21	dimensions	144 × 147 × 164 mm
+PS-COOL-21	connector	4 pin PWM
+# PS-COOL-22 https://philong.com.vn/tan-nhiet-khi-cpu-id-cooling-frozn-a610-argb-black.html
+PS-COOL-22	model_number	FROZN A610 ARGB
+PS-COOL-22	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-22	fan_size	1 × 120 mm
+PS-COOL-22	socket_support	Intel LGA20xx / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA20XX, Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 115X, AMD AM5, AMD AM4
+PS-COOL-22	noise	Tối đa 29,9 dBA	29.9dB(A) Max
+PS-COOL-22	dimensions	120 × 94 × 155 mm
+PS-COOL-22	speed	500–2.000 RPM
+PS-COOL-22	airflow	78 CFM
+PS-COOL-22	connector	4 pin PWM và ARGB 3 pin 5 V
+# PS-COOL-23 https://www.idcooling.com/product/detail?id=496
+PS-COOL-23	model_number	FROZN A620 PRO SE
+PS-COOL-23	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-23	fan_size	2 × 120 mm
+PS-COOL-23	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM5, AMD AM4
+PS-COOL-23	noise	Tối đa 27,2 dBA	27.2dB(A) Max
+PS-COOL-23	dimensions	120 × 142 × 157 mm
+PS-COOL-23	speed	300–2.000 RPM
+PS-COOL-23	airflow	Tối đa 58 CFM mỗi quạt
+PS-COOL-23	connector	4 pin PWM
+PS-COOL-23	tdp	260 W (theo hãng)
+# PS-COOL-24 https://thermaltake.com/products/th280-ultra-argb-sync-all-in-one-liquid-cooler
+PS-COOL-24	model_number	CL-W385-PL14SW-A
+PS-COOL-24	type	Tản nhiệt nước AIO với màn hình LCD	Tản nhiệt khí
+PS-COOL-24	fan_size	2 × CT140 ARGB 140 mm
+PS-COOL-24	socket_support	Intel LGA2066 / 2011-v3 / 2011 / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4 / AM3+ / AM3 / AM2+ / AM2 / FM2 / FM1	Intel LGA 2066, Intel LGA 2011-3, Intel LGA 2011, Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 1156, Intel LGA 1155, Intel LGA 1151, Intel LGA 1150
+PS-COOL-24	noise	Tối đa 34,7 dBA mỗi quạt	34,7dB-A
+PS-COOL-24	dimensions	Radiator 317 × 139 × 27 mm
+PS-COOL-24	speed	Tối đa 1.800 RPM
+PS-COOL-24	airflow	84,32 CFM mỗi quạt
+PS-COOL-24	connector	PWM 4 pin, ARGB 3 pin, USB nội bộ cho LCD
+PS-COOL-24	radiator_size	280 mm
+# PS-COOL-25 https://www.idcooling.com/product/detail?id=529&name=FROZN+A620+GDL
+PS-COOL-25	model_number	FROZN A620 GDL
+PS-COOL-25	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-25	fan_size	2 × 120 mm
+PS-COOL-25	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 115X, AMD AM5, AMD AM4
+PS-COOL-25	noise	Tối đa 29,9 dBA	29.9dB(A) Max
+PS-COOL-25	dimensions	120 × 142 × 157 mm
+PS-COOL-25	speed	500–2.000 RPM
+PS-COOL-25	airflow	78 CFM mỗi quạt
+PS-COOL-25	connector	4 pin PWM
+PS-COOL-25	tdp	270 W (theo hãng)
+# PS-COOL-26 https://www.idcooling.com/product/detail?id=525
+PS-COOL-26	model_number	FROZN A620 PRO SE ARGB
+PS-COOL-26	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-26	fan_size	2 × 120 mm
+PS-COOL-26	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 115X, AMD AM5, AMD AM4
+PS-COOL-26	noise	Tối đa 27,2 dBA	27.2dB(A) Max
+PS-COOL-26	dimensions	120 × 142 × 157 mm
+PS-COOL-26	speed	300–2.000 RPM
+PS-COOL-26	airflow	58 CFM mỗi quạt
+PS-COOL-26	connector	4 pin PWM và ARGB 3 pin 5 V
+PS-COOL-26	tdp	260 W (theo hãng)
+# PS-COOL-27 https://www.coolermaster.com/en-in/products/hyper-620s.html
+PS-COOL-27	model_number	RR-D6NA-17PA-R1
+PS-COOL-27	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-27	fan_size	2 × 120 mm
+PS-COOL-27	socket_support	Intel LGA1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, AMD AM4, Intel LGA 1200, Intel LGA 1700, AMD AM5
+PS-COOL-27	noise	27,2 dBA	27.2 dBA
+PS-COOL-27	dimensions	125 × 137 × 154,9 mm
+PS-COOL-27	speed	650–1.750 RPM
+PS-COOL-27	airflow	71,93 CFM mỗi quạt
+PS-COOL-27	connector	4 pin PWM
+# PS-COOL-28 https://www.idcooling.com/product/detail?id=364&name=SE-207-XT+ARGB
+PS-COOL-28	model_number	SE-207-XT ARGB
+PS-COOL-28	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-28	fan_size	2 × 120 mm
+PS-COOL-28	socket_support	Intel LGA2066 / 2011 / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, Intel LGA 2066, Intel LGA 2011, Intel LGA 1200, Intel LGA 1700, AMD AM4, AMD AM5
+PS-COOL-28	noise	Tối đa 30,5 dBA	30.5dB(A) Max.
+PS-COOL-28	dimensions	122 × 141 × 156 mm
+PS-COOL-28	speed	500–1.500 RPM
+PS-COOL-28	airflow	68,2 CFM mỗi quạt
+PS-COOL-28	connector	4 pin PWM
+PS-COOL-28	tdp	280 W (theo hãng)
+# PS-COOL-29 https://www.tnc.com.vn/tan-nhiet-xigmatek-epix-1264.html https://maihoang.com.vn/products/xigmatek-air-killer-s-en47901-tdp-160w-1-fan-x22c
+PS-COOL-29	model_number	EN41570
+PS-COOL-29	type	Tản nhiệt khí một tháp	Tản nhiệt khí
+PS-COOL-29	fan_size	1 × 120 mm
+PS-COOL-29	socket_support	Intel LGA1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 1155, Intel LGA 1156, Intel LGA 1700, Intel LGA 1200, AMD AM4, AMD AM5
+PS-COOL-29	noise	Dưới 23,8 dBA	≤ 23.8 dBA
+PS-COOL-29	dimensions	127 × 83 × 156 mm
+PS-COOL-29	speed	800–1.800 RPM
+PS-COOL-29	tdp	180 W (theo thông số công bố)
+# PS-COOL-30 https://www.noctua.at/en/products/nh-d9l/specifications
+PS-COOL-30	model_number	NH-D9L
+PS-COOL-30	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-30	fan_size	1 × NF-A9 PWM 92 mm
+PS-COOL-30	socket_support	Intel LGA1954 / 1851 / 1700 / 1200 / 115x, AMD AM5 / AM4	Intel LGA 1851, Intel LGA 1700, Intel LGA 1200, Intel LGA 1156, Intel LGA 1155, Intel LGA 1151, Intel LGA 1150, AMD AM5, AMD AM4
+PS-COOL-30	noise	Tối đa 22,8 dBA	< 22.8 dB(A)
+PS-COOL-30	dimensions	95 × 95 × 110 mm
+PS-COOL-30	airflow	46,44 CFM
+PS-COOL-30	connector	4 pin PWM
+# PS-COOL-31 https://global.deepcool.com/products/Cooling/cpuaircoolers/AK400-Digital-WH-CPU-Cooler-With-A-Status-Display-1851-1700-AM5/2024/17273.shtml
+PS-COOL-31	model_number	R-AK400-WHADMN-G
+PS-COOL-31	type	Tản nhiệt khí một tháp, màn hình trạng thái	Tản nhiệt khí
+PS-COOL-31	fan_size	1 × 120 mm
+PS-COOL-31	socket_support	Intel LGA1851 / 1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, AMD AM5, AMD AM4
+PS-COOL-31	noise	Tối đa 28 dBA	≤28 dB(A)
+PS-COOL-31	dimensions	126 × 97 × 156 mm
+PS-COOL-31	speed	500–1.850 RPM
+PS-COOL-31	airflow	68,99 CFM
+PS-COOL-31	connector	PWM 4 pin, ARGB 3 pin 5 V, USB 2.0 nội bộ 9 pin
+# PS-COOL-32 https://www.deepcool.com/products/Cooling/cpuaircoolers/Assassin-IV-WH-Premium-CPU-Air-Cooler-1700-AM5/2023/17399.shtml
+PS-COOL-32	model_number	R-ASN4-WHNNMT-G
+PS-COOL-32	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-32	fan_size	1 × 140 mm và 1 × 120 mm
+PS-COOL-32	socket_support	Intel LGA2066 / 2011-v3 / 2011 / 1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 2066, Intel LGA 2011-v3, Intel LGA 2011, Intel LGA 1700, Intel LGA 1200, Intel LGA 1151, Intel LGA 1150, Intel LGA 1155, AMD AM5, AMD AM4
+PS-COOL-32	noise	Tối đa 29,3 dBA (hiệu năng), 22,6 dBA (êm)	≤29,3 dB(A)
+PS-COOL-32	dimensions	144 × 147 × 164 mm
+PS-COOL-32	speed	Quạt 140 mm 500–1.800 RPM, quạt 120 mm 500–1.700 RPM (hiệu năng)
+PS-COOL-32	airflow	61,25 và 58,06 CFM (hiệu năng)
+PS-COOL-32	connector	4 pin PWM
+# PS-COOL-33 https://www.deepcool.com/products/Cooling/cpuaircoolers/AG620-ARGB-Dual-Tower-CPU-Cooler-1851-1700-AM5/2024/16081.shtml
+PS-COOL-33	model_number	R-AG620-BKANMN-G-1
+PS-COOL-33	type	Tản nhiệt khí hai tháp	Tản nhiệt khí
+PS-COOL-33	fan_size	2 × 120 mm
+PS-COOL-33	socket_support	Intel LGA2066 / 2011-v3 / 2011 / 1851 / 1700 / 1200 / 1151 / 1150 / 1155, AMD AM5 / AM4	Intel LGA 1151-v2, Intel LGA 1150, Intel LGA 2011-3, Intel LGA 2066, Intel LGA 1200, Intel LGA 1700, Intel LGA 1851, AMD AM4, AMD AM5
+PS-COOL-33	noise	Tối đa 29,4 dBA	≤29.4 dB(A)
+PS-COOL-33	dimensions	129 × 136 × 157 mm
+PS-COOL-33	speed	300–1.850 RPM
+PS-COOL-33	airflow	67,88 CFM mỗi quạt
+PS-COOL-33	connector	4 pin PWM và ARGB 3 pin 5 V
+# PS-FAN-01 https://old.xigmatek.com/product_detail.php?item=567 https://www.xigmatek.com/wp-content/uploads/Starlink-Ultra-Userguide.pdf https://www.startech.com.bd/xigmatek-starlink-ultra-arctic-casing-fan
+PS-FAN-01	model_number	EN40856
+PS-FAN-01	fan_size	Bộ 3 × 120 × 120 × 25 mm
+PS-FAN-01	speed	800–2.000 RPM
+PS-FAN-01	airflow	68,5 CFM
+PS-FAN-01	noise	Dưới 29,2 dBA
+PS-FAN-01	static_pressure	2,05 mmH₂O
+PS-FAN-01	bearing	Vòng bi thủy lực
+PS-FAN-01	lighting	ARGB 5 V
+# PS-FAN-02 https://www.tnc.com.vn/quat-case-may-tinh-xigmatek-infinity-reverse-120mm-en44588.html https://memoryzone.com.vn/fan-case-xigmatek-infinity-rgb-reverse-fixed-120mm
+PS-FAN-02	model_number	EN44588
+PS-FAN-02	fan_size	120 × 120 × 25 mm, cánh đảo chiều
+PS-FAN-02	speed	1.200 RPM (±10%)
+PS-FAN-02	airflow	40,60 CFM
+PS-FAN-02	noise	19,8 dBA
+PS-FAN-02	static_pressure	0,539 mmH₂O
+PS-FAN-02	bearing	Vòng bi thủy lực
+PS-FAN-02	lighting	RGB hiệu ứng cố định
+# PS-FAN-03 https://memoryzone.com.vn/fan-case-xigmatek-infinity-rgb-fixed-120mm
+PS-FAN-03	model_number	EN44571
+PS-FAN-03	fan_size	120 × 120 × 25 mm
+PS-FAN-03	speed	1.200 RPM (±10%)
+PS-FAN-03	airflow	40,60 CFM
+PS-FAN-03	noise	19,8 dBA
+PS-FAN-03	static_pressure	0,539 mmH₂O
+PS-FAN-03	bearing	Vòng bi thủy lực
+PS-FAN-03	lighting	RGB hiệu ứng cố định
+# PS-FAN-04 https://www.idcooling.com/product/detail?id=202&name=DF-12025-ARGB-TRIO-SNOW
+PS-FAN-04	model_number	DF-12025-ARGB-TRIO-SNOW
+PS-FAN-04	fan_size	Bộ 3 × 120 × 120 × 25 mm
+PS-FAN-04	speed	900–2.000 RPM (±10%)
+PS-FAN-04	airflow	56,5 CFM
+PS-FAN-04	noise	16,2–31,5 dBA
+PS-FAN-04	static_pressure	1,99 mmH₂O
+PS-FAN-04	connector	4 pin PWM + ARGB 3 pin 5 V
+PS-FAN-04	bearing	Vòng bi kép
+PS-FAN-04	lighting	ARGB 5 V
+# PS-HDD-01 https://www.seagate.com/files/www-content/datasheets/pdfs/one-touch-pw-DS2066-2102-GB-en_AS.pdf
+PS-HDD-01	model_number	STKY1000400
+PS-HDD-01	capacity	1 TB
+PS-HDD-01	interface	USB 3.0 (5 Gb/s)
+PS-HDD-01	form_factor	Ổ di động gắn ngoài
+PS-HDD-01	warranty	3 năm giới hạn (theo datasheet APAC)
+# PS-HDD-02 https://www.seagate.com/files/www-content/datasheets/pdfs/one-touch-pw-DS2066-2102-GB-en_AS.pdf
+PS-HDD-02	model_number	STKY1000401
+PS-HDD-02	capacity	1 TB
+PS-HDD-02	interface	USB 3.0 (5 Gb/s)
+PS-HDD-02	form_factor	Ổ di động gắn ngoài
+PS-HDD-02	warranty	3 năm giới hạn (theo datasheet APAC)
+# PS-HDD-03 https://www.seagate.com/files/www-content/datasheets/pdfs/one-touch-pw-DS2066-2102-GB-en_AS.pdf
+PS-HDD-03	model_number	STKY2000400
+PS-HDD-03	capacity	2 TB
+PS-HDD-03	interface	USB 3.0 (5 Gb/s)
+PS-HDD-03	form_factor	Ổ di động gắn ngoài
+PS-HDD-03	warranty	3 năm giới hạn (theo datasheet APAC)
+# PS-HDD-04 https://www.seagate.com/files/www-content/datasheets/pdfs/one-touch-pw-DS2066-2102-GB-en_AS.pdf
+PS-HDD-04	model_number	STKY2000401
+PS-HDD-04	capacity	2 TB
+PS-HDD-04	interface	USB 3.0 (5 Gb/s)
+PS-HDD-04	form_factor	Ổ di động gắn ngoài
+PS-HDD-04	warranty	3 năm giới hạn (theo datasheet APAC)
+# PS-HDD-05 https://www.seagate.com/files/www-content/datasheets/pdfs/one-touch-pw-DS2066-2102-GB-en_AS.pdf
+PS-HDD-05	model_number	STKY2000404
+PS-HDD-05	capacity	2 TB
+PS-HDD-05	interface	USB 3.0 (5 Gb/s)
+PS-HDD-05	form_factor	Ổ di động gắn ngoài
+PS-HDD-05	warranty	3 năm giới hạn (theo datasheet APAC)
+# PS-HDD-06 https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/wd/product/external-storage/my_passport/my-passport-ultra/product-overview-my-passport-ultra.pdf
+PS-HDD-06	model_number	WDBC3C0010BSL-WESN
+PS-HDD-06	capacity	1 TB
+PS-HDD-06	interface	USB-C 5 Gb/s, kèm đầu chuyển USB-A
+PS-HDD-06	form_factor	Ổ di động gắn ngoài
+PS-HDD-06	warranty	3 năm giới hạn theo hãng
+# PS-HDD-07 https://us.transcend-info.com/support/product/external/storejet-25m3c
+PS-HDD-07	model_number	TS2TSJ25M3C
+PS-HDD-07	capacity	2 TB
+PS-HDD-07	interface	USB-C, USB 3.1 Gen 1 (5 Gb/s)
+PS-HDD-07	form_factor	Ổ di động gắn ngoài
+PS-HDD-07	warranty	3 năm giới hạn theo hãng
+# PS-HDD-08 https://documents.westerndigital.com/content/dam/doc-library/es_es/assets/public/wd/product/external-storage/my_passport/my-passport-new/product-overview-wd-my-passport.pdf
+PS-HDD-08	model_number	WDBYVG0010BBK-WESN
+PS-HDD-08	capacity	1 TB
+PS-HDD-08	interface	USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-08	form_factor	Ổ di động gắn ngoài
+PS-HDD-08	warranty	3 năm giới hạn theo hãng
+# PS-HDD-09 https://documents.westerndigital.com/content/dam/doc-library/es_es/assets/public/wd/product/external-storage/my_passport/my-passport-new/product-overview-wd-my-passport.pdf
+PS-HDD-09	model_number	WDBYVG0010BBL-WESN
+PS-HDD-09	capacity	1 TB
+PS-HDD-09	interface	USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-09	form_factor	Ổ di động gắn ngoài
+PS-HDD-09	warranty	3 năm giới hạn theo hãng
+# PS-HDD-10 https://documents.westerndigital.com/content/dam/doc-library/es_es/assets/public/wd/product/external-storage/my_passport/my-passport-new/product-overview-wd-my-passport.pdf
+PS-HDD-10	model_number	WDBYVG0010BRD-WESN
+PS-HDD-10	capacity	1 TB
+PS-HDD-10	interface	USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-10	form_factor	Ổ di động gắn ngoài
+PS-HDD-10	warranty	3 năm giới hạn theo hãng
+# PS-HDD-11 https://www.seagate.com/as/en/support/external-hard-drives/portable-hard-drives/expansion-portable/
+PS-HDD-11	model_number	STKM1000400
+PS-HDD-11	capacity	1 TB
+PS-HDD-11	interface	USB 3.0 (5 Gb/s)
+PS-HDD-11	form_factor	Ổ di động gắn ngoài
+# PS-HDD-12 https://tw.transcend-info.com/products/images/modelpic/324/H3_PS_2020.pdf
+PS-HDD-12	model_number	TS2TSJ25H3B
+PS-HDD-12	capacity	2 TB
+PS-HDD-12	interface	USB 3.1 Gen 1 (5 Gb/s)
+PS-HDD-12	form_factor	Ổ di động 2,5″ gắn ngoài
+PS-HDD-12	warranty	3 năm giới hạn theo hãng
+# PS-HDD-13 https://documents.westerndigital.com/content/dam/doc-library/es_es/assets/public/wd/product/external-storage/my_passport/my-passport-new/product-overview-wd-my-passport.pdf
+PS-HDD-13	model_number	WDBYVG0020BBK-WESN
+PS-HDD-13	capacity	2 TB
+PS-HDD-13	interface	USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-13	form_factor	Ổ di động gắn ngoài
+PS-HDD-13	warranty	3 năm giới hạn theo hãng
+# PS-HDD-14 https://www.seagate.com/as/en/support/external-hard-drives/portable-hard-drives/expansion-portable/
+PS-HDD-14	model_number	STKM2000400
+PS-HDD-14	capacity	2 TB
+PS-HDD-14	interface	USB 3.0 (5 Gb/s)
+PS-HDD-14	form_factor	Ổ di động gắn ngoài
+# PS-HDD-15 https://www.westerndigital.com/pl-pl/products/portable-drives/wd-my-passport-phdd-usb-c?sku=WDBWML0020BGY-WESN
+PS-HDD-15	model_number	WDBWML0020BGY-WESN
+PS-HDD-15	capacity	2 TB
+PS-HDD-15	interface	USB-C, USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-15	form_factor	Ổ di động gắn ngoài
+PS-HDD-15	warranty	3 năm giới hạn theo hãng
+# PS-HDD-16 https://www.westerndigital.com/products/portable-drives/wd-elements-portable-usb-3-0-hdd?sku=WDBU6Y0020BBK-WESN
+PS-HDD-16	model_number	WDBU6Y0020BBK-WESN
+PS-HDD-16	capacity	2 TB
+PS-HDD-16	interface	USB 3.2 Gen 1 (5 Gb/s)
+PS-HDD-16	form_factor	Ổ di động gắn ngoài
+PS-HDD-16	warranty	2 năm giới hạn theo hãng
+# PS-HDD-17 https://www.seagate.com/products/personal-storage-devices/one-touch-portable-external-hard-drive/?sku=STNR2000400
+PS-HDD-17	model_number	STNR2000400
+PS-HDD-17	capacity	2 TB
+PS-HDD-17	interface	USB-C
+PS-HDD-17	form_factor	Ổ di động gắn ngoài
+# PS-HDD-18 https://www.westerndigital.com/en-ap/products/internal-drives/wd-purple-sata-hdd?sku=WD85PURZ
+PS-HDD-18	model_number	WD85PURZ
+PS-HDD-18	capacity	8 TB
+PS-HDD-18	interface	SATA 6 Gb/s
+PS-HDD-18	form_factor	3,5″ gắn trong
+PS-HDD-18	rpm	5.640 RPM
+PS-HDD-18	cache	256 MB
+PS-HDD-18	recording	CMR
+PS-HDD-18	warranty	3 năm giới hạn theo hãng
+# PS-PSU-01 https://www.corsair.com/us/en/p/psu/cp-9020277-na/cx-series-cx550-550-watt-80-plus-bronze-atx-power-supply-cp-9020277-na
+PS-PSU-01	model_number	CX550 (CP-9020277)
+PS-PSU-01	wattage	550 W	550W
+PS-PSU-01	efficiency	80 PLUS Bronze	80 Plus Bronze
+PS-PSU-01	modular	Dây liền	Non Modular
+PS-PSU-01	form_factor	ATX
+PS-PSU-01	fan_size	120 mm
+PS-PSU-01	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, SATA và Molex
+PS-PSU-01	dimensions	Sâu 125 mm
+PS-PSU-01	warranty	5 năm theo hãng
+# PS-PSU-02 https://www.corsair.com/us/en/p/psu/cp-9020278-na/cx-series-cx650-650-watt-80-plus-bronze-atx-power-supply-cp-9020278-na
+PS-PSU-02	model_number	CX650 (CP-9020278)
+PS-PSU-02	wattage	650 W	650W
+PS-PSU-02	efficiency	80 PLUS Bronze	80 Plus Bronze
+PS-PSU-02	modular	Dây liền	Non Modular
+PS-PSU-02	form_factor	ATX
+PS-PSU-02	fan_size	120 mm
+PS-PSU-02	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, SATA và Molex
+PS-PSU-02	dimensions	Sâu 125 mm
+PS-PSU-02	warranty	5 năm theo hãng
+# PS-PSU-03 https://www.corsair.com/us/en/p/psu/cp-9020279-na/cx-series-cx750-750-watt-80-plus-bronze-atx-power-supply-cp-9020279-na
+PS-PSU-03	model_number	CX750 (CP-9020279)
+PS-PSU-03	wattage	750 W	750W
+PS-PSU-03	efficiency	80 PLUS Bronze	80 Plus Bronze
+PS-PSU-03	modular	Dây liền	Non Modular
+PS-PSU-03	form_factor	ATX
+PS-PSU-03	fan_size	120 mm
+PS-PSU-03	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, SATA và Molex
+PS-PSU-03	dimensions	Sâu 125 mm
+PS-PSU-03	warranty	5 năm theo hãng
+# PS-PSU-04 https://www.corsair.com/us/en/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/
+PS-PSU-04	model_number	RM850e 2025 (CP-9020296)
+PS-PSU-04	wattage	850 W	850W
+PS-PSU-04	efficiency	Cybenetics Gold
+PS-PSU-04	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-04	form_factor	ATX
+PS-PSU-04	atx_standard	ATX 3.1 / PCIe 5.1
+PS-PSU-04	fan_size	120 mm
+PS-PSU-04	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, 12V-2x6, SATA và PATA
+PS-PSU-04	protections	OVP / UVP / SCP / OTP / OPP
+PS-PSU-04	dimensions	Sâu 140 mm
+PS-PSU-04	warranty	7 năm theo hãng
+# PS-PSU-05 https://www.corsair.com/us/en/p/psu/cp-9020252-na/rm850x-shift-80-plus-gold-fully-modular-atx-power-supply-cp-9020252-na
+PS-PSU-05	model_number	RM850x SHIFT (CP-9020252)
+PS-PSU-05	wattage	850 W	850W
+PS-PSU-05	efficiency	80 PLUS Gold	80 Plus Gold
+PS-PSU-05	modular	Tháo rời toàn bộ, cắm cáp bên hông	Full Modular
+PS-PSU-05	form_factor	ATX
+PS-PSU-05	fan_size	140 mm
+PS-PSU-05	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, cáp GPU 16 pin, SATA và PATA
+PS-PSU-05	dimensions	Sâu 160 mm
+PS-PSU-05	warranty	10 năm theo hãng
+# PS-PSU-06 https://www.corsair.com/us/en/p/psu/cp-9020256-na/sf-series-sf850-fully-modular-80-plus-platinum-sfx-power-supply-cp-9020256-na
+PS-PSU-06	model_number	SF850 (CP-9020256)
+PS-PSU-06	wattage	850 W	850W
+PS-PSU-06	efficiency	80 PLUS Platinum	80 Plus Platinum
+PS-PSU-06	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-06	form_factor	SFX
+PS-PSU-06	atx_standard	ATX 3.1 / PCIe 5.1
+PS-PSU-06	fan_size	92 mm PWM, hỗ trợ Zero RPM
+PS-PSU-06	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, 12V-2x6, SATA và PATA
+PS-PSU-06	dimensions	100 × 125 × 63,5 mm (sâu × rộng × cao)
+PS-PSU-06	warranty	7 năm theo hãng
+# PS-PSU-07 https://www.corsair.com/us/en/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/
+PS-PSU-07	model_number	RM1000e 2025 (CP-9020297)
+PS-PSU-07	wattage	1.000 W	1000W
+PS-PSU-07	efficiency	Cybenetics Gold
+PS-PSU-07	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-07	form_factor	ATX
+PS-PSU-07	atx_standard	ATX 3.1 / PCIe 5.1
+PS-PSU-07	fan_size	120 mm
+PS-PSU-07	connectors	ATX 24 pin, EPS 4+4 pin, PCIe 6+2 pin, 12V-2x6, SATA và PATA
+PS-PSU-07	protections	OVP / UVP / SCP / OTP / OPP
+PS-PSU-07	dimensions	Sâu 140 mm
+PS-PSU-07	warranty	7 năm theo hãng
+# PS-PSU-08 https://www.msi.com/Power-Supply/MAG-A850GL-PCIE5/Specification
+PS-PSU-08	model_number	MAG A850GL PCIE5
+PS-PSU-08	wattage	850 W
+PS-PSU-08	efficiency	80 PLUS Gold
+PS-PSU-08	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-08	form_factor	ATX
+PS-PSU-08	fan_size	120 mm
+PS-PSU-08	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 4 × PCIe 6+2 pin, 1 × GPU 16 pin (600 W), 8 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-08	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-08	dimensions	140 × 150 × 86 mm
+# PS-PSU-09 https://www.msi.com/Power-Supply/MAG-A650BNL/Specification
+PS-PSU-09	model_number	MAG A650BNL
+PS-PSU-09	wattage	650 W
+PS-PSU-09	efficiency	80 PLUS Bronze
+PS-PSU-09	modular	Dây liền	Non Modular
+PS-PSU-09	form_factor	ATX
+PS-PSU-09	fan_size	120 mm
+PS-PSU-09	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 2 × PCIe 6+2 pin, 5 × SATA, 2 × Molex, 1 × FDD
+PS-PSU-09	protections	OCP / OVP / OPP / SCP
+PS-PSU-09	dimensions	150 × 140 × 86 mm (theo bảng hãng)
+# PS-PSU-10 https://www.msi.com/Power-Supply/PRO-A1000PL-PCIE5/Specification
+PS-PSU-10	model_number	PRO A1000PL PCIE5
+PS-PSU-10	wattage	1.000 W
+PS-PSU-10	efficiency	80 PLUS Platinum
+PS-PSU-10	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-10	form_factor	ATX
+PS-PSU-10	atx_standard	PCIe 5.1
+PS-PSU-10	fan_size	120 mm
+PS-PSU-10	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 3 × PCIe 6+2 pin, 1 × GPU 16 pin (600 W), 6 × SATA, 2 × Molex
+PS-PSU-10	protections	OCP / OTP / OPP / SCP / OVP / UVP / SIP / NLO
+PS-PSU-10	dimensions	150 × 150 × 86 mm
+# PS-PSU-11 https://www.msi.com/Power-Supply/MAG-A750BN-PCIE5-III/Specification
+PS-PSU-11	model_number	MAG A750BN PCIE5 III
+PS-PSU-11	wattage	750 W
+PS-PSU-11	efficiency	80 PLUS Bronze
+PS-PSU-11	modular	Dây liền	Non Modular
+PS-PSU-11	form_factor	ATX
+PS-PSU-11	atx_standard	PCIe 5.1
+PS-PSU-11	fan_size	120 mm
+PS-PSU-11	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 3 × PCIe 6+2 pin, 1 × GPU 16 pin (450 W), 3 × SATA, 2 × Molex
+PS-PSU-11	protections	OVP / OCP / SCP / OPP / UVP
+PS-PSU-11	dimensions	140 × 150 × 86 mm
+# PS-PSU-12 https://www.msi.com/Power-Supply/MAG-A1250GL-PCIE5/Specification
+PS-PSU-12	model_number	MAG A1250GL PCIE5
+PS-PSU-12	wattage	1.250 W
+PS-PSU-12	efficiency	80 PLUS Gold
+PS-PSU-12	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-12	form_factor	ATX
+PS-PSU-12	atx_standard	PCIe 5.1
+PS-PSU-12	fan_size	135 mm
+PS-PSU-12	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 4 × PCIe 6+2 pin, 1 × GPU 16 pin (600 W), 12 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-12	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-12	dimensions	150 × 150 × 86 mm
+# PS-PSU-13 https://www.msi.com/Power-Supply/MPG-A1000G-PCIE5/Specification
+PS-PSU-13	model_number	MPG A1000G PCIE5
+PS-PSU-13	wattage	1.000 W
+PS-PSU-13	efficiency	80 PLUS Gold
+PS-PSU-13	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-13	form_factor	ATX
+PS-PSU-13	atx_standard	PCIe 5.0
+PS-PSU-13	fan_size	135 mm
+PS-PSU-13	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 6 × PCIe 6+2 pin, 1 × GPU 16 pin (600 W), 12 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-13	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-13	dimensions	150 × 150 × 86 mm
+# PS-PSU-14 https://www.msi.com/Power-Supply/MPG-A850G-PCIE5/Specification
+PS-PSU-14	model_number	MPG A850G PCIE5
+PS-PSU-14	wattage	850 W
+PS-PSU-14	efficiency	80 PLUS Gold
+PS-PSU-14	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-14	form_factor	ATX
+PS-PSU-14	atx_standard	PCIe 5.0
+PS-PSU-14	fan_size	135 mm
+PS-PSU-14	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 6 × PCIe 6+2 pin, 1 × GPU 16 pin (600 W), 8 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-14	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-14	dimensions	150 × 150 × 86 mm
+# PS-PSU-15 https://www.msi.com/Power-Supply/MAG-A750BN-PCIE5/Specification
+PS-PSU-15	model_number	MAG A750BN PCIE5
+PS-PSU-15	wattage	750 W
+PS-PSU-15	efficiency	80 PLUS Bronze
+PS-PSU-15	modular	Dây liền	Non Modular
+PS-PSU-15	form_factor	ATX
+PS-PSU-15	atx_standard	PCIe 5.0
+PS-PSU-15	fan_size	120 mm
+PS-PSU-15	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 2 × PCIe 6+2 pin, 1 × GPU 16 pin (300 W), 5 × SATA, 2 × Molex, 1 × FDD
+PS-PSU-15	protections	OCP / OVP / OPP / OTP / SCP
+PS-PSU-15	dimensions	140 × 150 × 86 mm
+# PS-PSU-16 https://www.msi.com/Power-Supply/MAG-A750BN-PCIE5-III/Specification
+PS-PSU-16	model_number	MAG A750BN PCIE5 III
+PS-PSU-16	wattage	750 W
+PS-PSU-16	efficiency	80 PLUS Bronze
+PS-PSU-16	modular	Dây liền	Non Modular
+PS-PSU-16	form_factor	ATX
+PS-PSU-16	atx_standard	PCIe 5.1
+PS-PSU-16	fan_size	120 mm
+PS-PSU-16	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 3 × PCIe 6+2 pin, 1 × GPU 16 pin (450 W), 3 × SATA, 2 × Molex
+PS-PSU-16	protections	OVP / OCP / SCP / OPP / UVP
+PS-PSU-16	dimensions	140 × 150 × 86 mm
+# PS-PSU-17 https://www.msi.com/Power-Supply/MAG-A750GL-PCIE5/Specification
+PS-PSU-17	model_number	MAG A750GL PCIE5
+PS-PSU-17	wattage	750 W
+PS-PSU-17	efficiency	80 PLUS Gold
+PS-PSU-17	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-17	form_factor	ATX
+PS-PSU-17	fan_size	120 mm
+PS-PSU-17	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 3 × PCIe 6+2 pin, 1 × GPU 16 pin (450 W), 8 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-17	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-17	dimensions	140 × 150 × 86 mm
+# PS-PSU-18 https://www.msi.com/Power-Supply/MPG-A750GF-WHITE/Specification
+PS-PSU-18	model_number	MPG A750GF WHITE
+PS-PSU-18	wattage	750 W
+PS-PSU-18	efficiency	80 PLUS Gold
+PS-PSU-18	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-18	form_factor	ATX
+PS-PSU-18	fan_size	140 mm
+PS-PSU-18	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 6 × PCIe 6+2 pin, 8 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-18	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-18	dimensions	160 × 150 × 86 mm
+# PS-PSU-19 https://www.msi.com/Power-Supply/MPG-A850GF/Specification
+PS-PSU-19	model_number	MPG A850GF
+PS-PSU-19	wattage	850 W
+PS-PSU-19	efficiency	80 PLUS Gold
+PS-PSU-19	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-19	form_factor	ATX
+PS-PSU-19	fan_size	140 mm
+PS-PSU-19	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 6 × PCIe 6+2 pin, 8 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-19	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-19	dimensions	160 × 150 × 86 mm
+# PS-PSU-20 https://www.msi.com/Power-Supply/MPG-A1000G/Specification
+PS-PSU-20	model_number	MPG A1000G
+PS-PSU-20	wattage	1.000 W
+PS-PSU-20	efficiency	80 PLUS Gold
+PS-PSU-20	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-20	form_factor	ATX
+PS-PSU-20	fan_size	135 mm
+PS-PSU-20	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 7 × PCIe 6+2 pin, 12 × SATA, 4 × Molex, 1 × FDD
+PS-PSU-20	protections	OCP / OVP / OPP / OTP / SCP / UVP
+PS-PSU-20	dimensions	150 × 150 × 86 mm
+# PS-PSU-21 https://www.msi.com/Power-Supply/MPG-Ai1600TS-PCIE5/Specification
+PS-PSU-21	model_number	MPG Ai1600TS PCIE5
+PS-PSU-21	wattage	1.600 W
+PS-PSU-21	efficiency	80 PLUS Titanium
+PS-PSU-21	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-21	form_factor	ATX
+PS-PSU-21	fan_size	135 mm
+PS-PSU-21	connectors	ATX 24 pin, CPU 4+4 pin và CPU 8 pin, 2 × GPU 16 pin (600 W), 7 × PCIe 6+2 pin, 8 × SATA, 4 × Molex
+PS-PSU-21	protections	OVP / OCP / OTP / OPP / SCP / UVP / SIP / NLO
+PS-PSU-21	dimensions	150 × 190 × 86 mm (theo bảng hãng)
+# PS-PSU-22 https://www.msi.com/Power-Supply/MEG-Ai1600T-PCIE5/Specification
+PS-PSU-22	model_number	MEG Ai1600T PCIE5
+PS-PSU-22	wattage	1.600 W
+PS-PSU-22	efficiency	80 PLUS Titanium
+PS-PSU-22	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-22	form_factor	ATX
+PS-PSU-22	atx_standard	PCIe 5.1
+PS-PSU-22	fan_size	135 mm
+PS-PSU-22	connectors	1 × ATX 24 pin, 2 × EPS 4+4 pin, 9 × PCIe 6+2 pin, 2 × GPU 16 pin (600 W), 8 × SATA, 8 × Molex
+PS-PSU-22	protections	OCP / OTP / OPP / SCP / OVP / UVP / SIP / NLO
+PS-PSU-22	dimensions	190 × 150 × 86 mm
+# PS-PSU-23 https://www.asus.com/uk/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-850g-evo/techspec/
+PS-PSU-23	model_number	TUF-GAMING-850G-EVO
+PS-PSU-23	wattage	850 W
+PS-PSU-23	efficiency	80 PLUS Gold, Cybenetics Platinum (230 V) / Gold (115 V)
+PS-PSU-23	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-23	form_factor	ATX
+PS-PSU-23	atx_standard	ATX 3.1 / PCIe 5.1
+PS-PSU-23	connectors	1 × ATX 24/20 pin, 2 × EPS 4+4 pin, 1 × 12V-2x6, 3 × PCIe 6+2 pin, 4 × SATA, 2 × Molex
+PS-PSU-23	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-23	dimensions	140 × 150 × 86 mm
+# PS-PSU-24 https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1600t3-gaming/spec/
+PS-PSU-24	model_number	ROG-THOR-1600T3-GAMING
+PS-PSU-24	wattage	1.600 W
+PS-PSU-24	efficiency	80 PLUS Titanium
+PS-PSU-24	modular	Tháo rời toàn bộ
+PS-PSU-24	form_factor	ATX
+PS-PSU-24	atx_standard	ATX 3.1 / PCIe 5.1
+PS-PSU-24	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 2 × GPU 16 pin, 4 × PCIe 6+2 pin, 10 × SATA, 9 × Molex
+PS-PSU-24	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-24	dimensions	200 × 150 × 86 mm
+# PS-PSU-25 https://www.asus.com/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-1200g/techspec/
+PS-PSU-25	model_number	TUF-GAMING-1200G
+PS-PSU-25	wattage	1.200 W
+PS-PSU-25	efficiency	80 PLUS Gold
+PS-PSU-25	modular	Tháo rời toàn bộ
+PS-PSU-25	form_factor	ATX
+PS-PSU-25	atx_standard	ATX 3.1
+PS-PSU-25	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 2 × GPU 16 pin, 3 × PCIe 8 pin, 5 × SATA, 4 × Molex
+PS-PSU-25	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-25	dimensions	150 × 150 × 86 mm
+# PS-PSU-26 https://rog.asus.com/us/power-supply-units/rog-thor/rog-thor-1200p2-gaming-model/spec/
+PS-PSU-26	model_number	ROG-THOR-1200P2-GAMING
+PS-PSU-26	wattage	1.200 W
+PS-PSU-26	efficiency	80 PLUS Platinum
+PS-PSU-26	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-26	form_factor	ATX
+PS-PSU-26	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 1 × GPU 16 pin, 8 × PCIe 6+2 pin, 12 × SATA, 6 × Molex
+PS-PSU-26	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-26	dimensions	190 × 150 × 86 mm
+# PS-PSU-27 https://www.asus.com/motherboards-components/power-supply-units/prime/prime-650b-black/techspec/ https://phongvu.vn/nguon-may-tinh-asus-prime-80plus-bronze-650w-prime-650b-black-90ye00y1-b0na00--s250906228
+PS-PSU-27	model_number	PRIME-650B-BLACK (90YE00Y1-B0NA00)
+PS-PSU-27	wattage	650 W
+PS-PSU-27	efficiency	80 PLUS Bronze
+PS-PSU-27	modular	Dây liền
+PS-PSU-27	form_factor	ATX
+PS-PSU-27	connectors	1 × ATX 24/20 pin, 1 × CPU 4+4 pin, 2 × PCIe 8 pin, 5 × SATA, 3 × Molex
+PS-PSU-27	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-27	dimensions	150 × 150 × 86 mm
+# PS-PSU-28 https://www.asus.com/eg-en/motherboards-components/power-supply-units/prime/prime-750b-black/techspec/ https://phongvu.vn/nguon-may-tinh-asus-prime-80plus-bronze-750w-prime-750b-black-90ye00y0-b0na00--s250906226
+PS-PSU-28	model_number	PRIME-750B-BLACK (90YE00Y0-B0NA00)
+PS-PSU-28	wattage	750 W
+PS-PSU-28	efficiency	80 PLUS Bronze
+PS-PSU-28	modular	Dây liền
+PS-PSU-28	form_factor	ATX
+PS-PSU-28	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 3 × PCIe 8 pin, 6 × SATA, 3 × Molex
+PS-PSU-28	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-28	dimensions	150 × 150 × 86 mm
+# PS-PSU-29 https://www.asus.com/uk/motherboards-components/power-supply-units/tuf-gaming/tuf-gaming-550b/techspec/
+PS-PSU-29	model_number	TUF-GAMING-550B
+PS-PSU-29	wattage	550 W
+PS-PSU-29	efficiency	80 PLUS Bronze
+PS-PSU-29	modular	Dây liền	Non Modular
+PS-PSU-29	form_factor	ATX
+PS-PSU-29	connectors	1 × ATX 24/20 pin, 1 × CPU 4+4 pin, 2 × PCIe 6+2 pin, 4 × SATA, 4 × Molex
+PS-PSU-29	protections	OPP / OVP / UVP / SCP / OCP / OTP
+PS-PSU-29	dimensions	150 × 150 × 86 mm
+# PS-PSU-30 https://rog.asus.com/power-supply-units/rog-strix/rog-strix-750g-model/spec/
+PS-PSU-30	model_number	ROG-STRIX-750G
+PS-PSU-30	wattage	750 W
+PS-PSU-30	efficiency	80 PLUS Gold
+PS-PSU-30	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-30	form_factor	ATX
+PS-PSU-30	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 4 × PCIe 6+2 pin, 8 × SATA, 3 × Molex
+PS-PSU-30	protections	OPP / OVP / UVP / SCP / OCP / OTP
+# PS-PSU-31 https://rog.asus.com/power-supply-units/rog-thor/rog-thor-1200p-model/spec/
+PS-PSU-31	model_number	ROG-THOR-1200P
+PS-PSU-31	wattage	1.200 W
+PS-PSU-31	efficiency	80 PLUS Platinum
+PS-PSU-31	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-31	form_factor	ATX
+PS-PSU-31	connectors	1 × ATX 24/20 pin, 2 × CPU 8/4 pin, 8 × PCIe 8/6 pin, 12 × SATA, 5 × Molex
+PS-PSU-31	protections	OPP / OVP / UVP / SCP / OCP / OTP
+# PS-PSU-32 https://rog.asus.com/us/power-supply-units/rog-thor/rog-thor-1000p2-gaming-model/spec/
+PS-PSU-32	model_number	ROG-THOR-1000P2-GAMING
+PS-PSU-32	wattage	1.000 W
+PS-PSU-32	efficiency	80 PLUS Platinum
+PS-PSU-32	modular	Tháo rời toàn bộ	Full Modular
+PS-PSU-32	form_factor	ATX
+PS-PSU-32	connectors	1 × ATX 24/20 pin, 2 × CPU 4+4 pin, 1 × GPU 16 pin, 8 × PCIe 6+2 pin, 12 × SATA, 6 × Molex
+PS-PSU-32	protections	OPP / OVP / UVP / SCP / OCP / OTP

@@ -83,7 +83,8 @@ public class Product {
     /** Thông số theo đúng thứ tự hiển thị. */
     public List<Map.Entry<CategoryAttribute, String>> getSpecs() {
         return attributes.entrySet().stream()
-                .sorted(Comparator.comparingInt((Map.Entry<CategoryAttribute, String> e) -> e.getKey().getSortOrder()))
+                .sorted(Comparator.comparingInt((Map.Entry<CategoryAttribute, String> e) -> e.getKey().getSortOrder())
+                        .thenComparing(e -> e.getKey().getCode()))
                 .toList();
     }
     /** Gallery images other than the cover image, which the page always shows first. */

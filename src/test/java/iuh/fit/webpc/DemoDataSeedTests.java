@@ -2,10 +2,13 @@ package iuh.fit.webpc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import iuh.fit.webpc.config.CategoryAttributeInitializer;
 import iuh.fit.webpc.config.DemoDataInitializer;
+import iuh.fit.webpc.entity.CategoryAttribute;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
 import iuh.fit.webpc.service.CatalogService;
+import jakarta.persistence.EntityManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -15,6 +18,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 @SpringBootTest(properties = {
@@ -24,6 +28,8 @@ import org.springframework.test.context.ActiveProfiles;
 @DirtiesContext
 class DemoDataSeedTests {
     @Autowired DemoDataInitializer seeder;
+    @Autowired CategoryAttributeInitializer attributes;
+    @Autowired EntityManager em;
     @Autowired ProductRepository products;
     @Autowired ApplicationArguments args;
     @Autowired CatalogService catalog;
@@ -63,6 +69,42 @@ class DemoDataSeedTests {
                     && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
             assertThat(jpeg || webp).as(product.getCode()).isTrue();
         }
+    }
+
+    @Test
+    @Transactional
+    void catalogBackfillCorrectsOldValuesAndPreservesEditedFields() throws Exception {
+        Product cpu = products.findByCode("CPU-AMD-R5-7600X").orElseThrow();
+        CategoryAttribute cache = specField(cpu, "cache");
+        CategoryAttribute baseClock = specField(cpu, "base_clock");
+        CategoryAttribute boostClock = specField(cpu, "boost_clock");
+        assertThat(cpu.getAttributes().get(cache)).isEqualTo("L2 6 MB / L3 32 MB");
+        assertThat(cpu.getAttributes().get(baseClock)).isEqualTo("4.7 GHz");
+
+        cpu.getAttributes().put(cache, "L3 32MB");
+        cpu.getAttributes().put(baseClock, "Giá trị do quản trị viên cập nhật");
+        cpu.getAttributes().remove(boostClock);
+        attributes.run(args);
+        attributes.run(args);
+        em.flush();
+        em.clear();
+
+        Product backfilled = products.findByCode(cpu.getCode()).orElseThrow();
+        assertThat(backfilled.getAttributes().get(specField(backfilled, "cache"))).isEqualTo("L2 6 MB / L3 32 MB");
+        assertThat(backfilled.getAttributes().get(specField(backfilled, "base_clock"))).isEqualTo("Giá trị do quản trị viên cập nhật");
+        assertThat(backfilled.getAttributes().get(specField(backfilled, "boost_clock"))).isEqualTo("Tối đa 5.3 GHz");
+
+        Product ssd = products.findByCode("SSD-SAM-990PRO-1TB").orElseThrow();
+        assertThat(ssd.getExtraImages()).hasSize(1).allSatisfy(image ->
+                assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + image))).isTrue());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/products/{id}", ssd.getId()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .string(org.hamcrest.Matchers.containsString("id=\"thong-so\"")));
+    }
+
+    private CategoryAttribute specField(Product product, String code) {
+        return product.getAttributes().keySet().stream().filter(field -> field.getCode().equals(code)).findFirst().orElseThrow();
     }
 
     @Test

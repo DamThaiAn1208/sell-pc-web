@@ -1,0 +1,130 @@
+code	attribute	value
+# PS-CARD-01 https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/extreme-pro-uhs-i-microsd/data-sheet-extreme-pro-uhs-i-microsd-200mbps.pdf
+PS-CARD-01	model_number	SDSQXCD-128G-GN6MA
+PS-CARD-01	type	microSDXC
+PS-CARD-01	capacity	128 GB
+PS-CARD-01	interface	UHS-I
+PS-CARD-01	read_speed	200 MB/s
+PS-CARD-01	write_speed	90 MB/s
+PS-CARD-01	speed_class	C10 / U3 / V30 / A2
+PS-CARD-01	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-02 https://www.sandisk.com/products/memory-cards/sd-cards/sandisk-extreme-pro-uhs-i-sd?sku=SDSDXXU-064G-GN4IN
+PS-CARD-02	model_number	SDSDXXU-064G-GN4IN
+PS-CARD-02	type	SDXC
+PS-CARD-02	capacity	64 GB
+PS-CARD-02	interface	UHS-I
+PS-CARD-02	read_speed	200 MB/s
+PS-CARD-02	write_speed	90 MB/s
+PS-CARD-02	speed_class	C10 / U3 / V30
+PS-CARD-02	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-03 https://www.sandisk.com/en-gb/products/memory-cards/microsd-cards/sandisk-creator-microsd-uhs-i-memory-card
+PS-CARD-03	model_number	SDSQXAV-256G-GN6MS
+PS-CARD-03	type	microSDXC
+PS-CARD-03	capacity	256 GB
+PS-CARD-03	interface	UHS-I
+PS-CARD-03	read_speed	190 MB/s
+PS-CARD-03	write_speed	130 MB/s
+PS-CARD-03	speed_class	C10 / U3 / V30
+PS-CARD-03	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-04 https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/extreme-pro-uhs-i-microsd/data-sheet-extreme-pro-uhs-i-microsd-200mbps.pdf
+PS-CARD-04	model_number	SDSQXCD-256G-GN6MA
+PS-CARD-04	type	microSDXC
+PS-CARD-04	capacity	256 GB
+PS-CARD-04	interface	UHS-I
+PS-CARD-04	read_speed	200 MB/s
+PS-CARD-04	write_speed	140 MB/s
+PS-CARD-04	speed_class	C10 / U3 / V30 / A2
+PS-CARD-04	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-05 https://www.sandisk.com/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd?capacity=64gb
+PS-CARD-05	model_number	SDSQQNR-064G-GN6IA
+PS-CARD-05	type	microSDXC
+PS-CARD-05	capacity	64 GB
+PS-CARD-05	interface	UHS-I
+PS-CARD-05	read_speed	100 MB/s
+PS-CARD-05	write_speed	40 MB/s
+PS-CARD-05	speed_class	C10 / U3 / V30
+PS-CARD-05	warranty	Giới hạn 2 năm
+# PS-CARD-06 https://www.sandisk.com/en-se/products/memory-cards/sd-cards/sandisk-sd-uhs-ii-fifa-world-cup?sku=SDSDXDM-128G-GN4IH
+PS-CARD-06	model_number	SDSDXDM-128G-GN4IH
+PS-CARD-06	type	SDXC
+PS-CARD-06	capacity	128 GB
+PS-CARD-06	interface	UHS-II
+PS-CARD-06	read_speed	300 MB/s
+PS-CARD-06	write_speed	300 MB/s
+PS-CARD-06	speed_class	C10 / U3 / V90
+PS-CARD-06	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-07 https://www.sandisk.com/en-gb/products/memory-cards/sd-cards/sandisk-ultra-lite-uhs-i-sd?sku=SDSDUNR-032G-GN3IN
+PS-CARD-07	model_number	SDSDUNR-032G-GN3IN
+PS-CARD-07	type	SDHC
+PS-CARD-07	capacity	32 GB
+PS-CARD-07	interface	UHS-I
+PS-CARD-07	read_speed	100 MB/s
+PS-CARD-07	speed_class	C10
+PS-CARD-07	warranty	Giới hạn 7 năm (theo khu vực)
+# PS-CARD-08 https://www.sandisk.com/pl-pl/products/memory-cards/microsd-cards/sandisk-ultra-lite-uhs-i-microsd-without-adapter
+PS-CARD-08	model_number	SDSQUNR-032G-GN3MN
+PS-CARD-08	type	microSDHC
+PS-CARD-08	capacity	32 GB
+PS-CARD-08	interface	UHS-I
+PS-CARD-08	read_speed	100 MB/s
+PS-CARD-08	speed_class	C10
+PS-CARD-08	warranty	Giới hạn 7 năm (theo khu vực)
+# PS-CARD-09 https://www.sandisk.com/en-gb/products/memory-cards/sd-cards/sandisk-creator-sd-uhs-ii-memory-card
+PS-CARD-09	model_number	SDSDXEP-128G-GNCIS
+PS-CARD-09	type	SDXC
+PS-CARD-09	capacity	128 GB
+PS-CARD-09	interface	UHS-II
+PS-CARD-09	read_speed	280 MB/s
+PS-CARD-09	write_speed	100 MB/s
+PS-CARD-09	speed_class	C10 / U3 / V60
+PS-CARD-09	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-10 https://phongvu.vn/the-nho-microsd-lexar-32gb-lmsesxx032g-kem-adapter--s240602645
+PS-CARD-10	model_number	LMSESXX032G
+PS-CARD-10	type	microSD
+PS-CARD-10	capacity	32 GB
+# PS-CARD-11 https://www.sandisk.com/products/memory-cards/cfast-cfexpress-compactflash/sandisk-extreme-pro-compactflash?sku=SDCFXPS-064G-X46
+PS-CARD-11	model_number	SDCFXPS-064G-X46
+PS-CARD-11	type	CompactFlash
+PS-CARD-11	capacity	64 GB
+PS-CARD-11	read_speed	160 MB/s
+PS-CARD-11	write_speed	150 MB/s
+PS-CARD-11	speed_class	VPG-65
+PS-CARD-11	warranty	Giới hạn trọn đời, tùy khu vực
+# PS-CARD-12 https://www.sandisk.com/en-gb/products/memory-cards/microsd-cards/sandisk-creator-microsd-uhs-i-memory-card
+PS-CARD-12	model_number	SDSQXAA-128G-GN6MS
+PS-CARD-12	type	microSDXC
+PS-CARD-12	capacity	128 GB
+PS-CARD-12	interface	UHS-I
+PS-CARD-12	read_speed	190 MB/s
+PS-CARD-12	write_speed	90 MB/s
+PS-CARD-12	speed_class	C10 / U3 / V30
+PS-CARD-12	warranty	Giới hạn trọn đời, tùy khu vực
+# Cấu hình PC Gaming do PCSPACE công bố trong seed gốc. Mã hãng của các linh kiện khác chưa xác nhận.
+PS-PC-01	cpu	AMD Ryzen 5 5500
+PS-PC-01	ram	2 x 8GB
+PS-PC-01	gpu	GeForce RTX 3050
+PS-PC-01	storage	512GB SSD
+PS-PC-02	cpu	Intel Core i5-12400F
+PS-PC-02	ram	1 x 16GB
+PS-PC-02	gpu	GeForce RTX 3050 6GB
+PS-PC-02	storage	1TB SSD
+PS-PC-03	cpu	Intel Core i5-12400F
+PS-PC-03	ram	2 x 8GB
+PS-PC-03	gpu	GeForce RTX 3050
+PS-PC-03	storage	500GB SSD
+PS-PC-04	cpu	AMD Ryzen 7 5700X
+PS-PC-04	ram	2 x 8GB
+PS-PC-04	gpu	GeForce RTX 3050
+PS-PC-04	storage	1TB SSD
+PS-PC-05	cpu	AMD Ryzen 5 7500F
+PS-PC-05	ram	1 x 16GB
+PS-PC-05	gpu	GeForce RTX 3050
+PS-PC-05	storage	1TB SSD
+PS-PC-06	cpu	Intel Core Ultra 7 270K Plus
+PS-PC-06	ram	2 x 16GB
+PS-PC-06	gpu	GeForce RTX 3060
+PS-PC-06	storage	1TB SSD
+PS-PC-07	cpu	Intel Core Ultra 7 270K Plus
+PS-PC-07	ram	2 x 16GB
+PS-PC-07	gpu	GeForce RTX 5060 Ti 16GB
+PS-PC-07	storage	1TB SSD
