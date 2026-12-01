@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments/layout :: head('So sánh sản phẩm')}"></head>
+    <body>
+        <header th:replace="~{fragments/layout :: siteHeader}"></header>
+        <main id="main" class="container main compare-page" data-compare-page
+            th:with="itemCount=${#lists.size(comparison.products)}">
+            <div class="compare-title">
+                <h1>So sánh sản phẩm</h1>
+                <div class="compare-page-actions">
+                    <a class="btn btn-secondary" data-compare-add-products th:if="${itemCount < 4}"
+                        th:href="${comparison.categoryId == null} ? @{/products} : @{/products(categoryId=${comparison.categoryId})}">
+                        <i th:replace="~{fragments/layout :: icon('plus')}"></i>Thêm sản phẩm
+                    </a>
+                    <button class="btn btn-secondary" type="button" hidden data-compare-copy th:if="${itemCount >= 2}">Sao chép liên kết</button>
+                </div>
+            </div>
+            <p class="notice notice-error" role="alert" th:if="${compareError != null}" th:text="${compareError}"></p>
+            <p class="notice notice-warning" role="status" th:if="${comparison.unavailableCount > 0}"
+                th:text="${comparison.unavailableCount + ' sản phẩm đã ngừng hiển thị hoặc không còn tồn tại.'}"></p>
+            <input class="input compare-share-url" type="text" readonly hidden data-compare-share-url aria-label="Liên kết so sánh">
+
+            <div class="compare-empty" th:if="${itemCount < 2}">
+                <th:block th:if="${itemCount == 1}">
+                    <article th:replace="~{products/compare :: compareProduct(${comparison.products[0]}, ${false})}"></article>
+                </th:block>
+                <p class="muted" th:text="${itemCount == 0 ? 'Chọn ít nhất 2 sản phẩm cùng loại.' : 'Chọn thêm một sản phẩm cùng loại.'}"></p>
+            </div>
+            <section class="compare-section" aria-label="Thông số kỹ thuật" th:if="${itemCount >= 2}">
+                <div class="compare-table-tools" th:if="${!#lists.isEmpty(comparison.rows)}">
+                    <p class="compare-legend"><span aria-hidden="true"></span>Ô tô xanh là số liệu hơn, không phải đánh giá tổng thể.</p>
+                    <label class="compare-filter checkbox" data-compare-filter hidden>
+                        <input type="checkbox" data-compare-differences>Chỉ hiện khác biệt
+                    </label>
+                </div>
+                <div class="compare-scroll" role="region" aria-label="Bảng so sánh thông số" tabindex="0" data-compare-scroll>
+                    <table class="compare-table" data-compare-table th:attr="data-product-count=${itemCount}">
+                        <thead>
+                            <tr>
+                                <th scope="col">Thông số</th>
+                                <th scope="col" th:each="product : ${comparison.products}">
+                                    <article th:replace="~{products/compare :: compareProduct(${product}, ${comparison.cheapestIds.contains(product.id)})}"></article>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="row : ${comparison.rows}" data-compare-row th:attr="data-different=${row.different}">
+                                <th scope="row" th:text="${row.label}"></th>
+                                <td th:each="value, column : ${row.values}" th:with="wins=${row.badges.get(column.index)}"
+                                    th:classappend="${value == null ? 'compare-missing' : (#lists.isEmpty(wins) ? '' : 'compare-better')}">
+                                    <span th:text="${value == null ? 'Chưa có dữ liệu' : value}"></span>
+                                    <ul class="compare-wins" th:if="${!#lists.isEmpty(wins)}">
+                                        <li th:each="win : ${wins}" th:text="${win}"></li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="compare-empty-note" th:if="${#lists.isEmpty(comparison.rows)}">Chưa có thông số để so sánh.</p>
+                <p class="compare-empty-note" hidden data-compare-no-differences>Không có thông số khác biệt.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
+
+        <th:block th:if="${false}">
+        <article th:fragment="compareProduct(product, cheapest)" class="compare-product" data-compare-column
+            th:attr="data-product-id=${product.id},data-category-id=${product.category.id},data-product-name=${product.name},data-category-name=${product.category.name},data-product-image=${product.imageUrl},data-product-price=${product.price}">
+            <button type="button" class="compare-remove" data-compare-remove hidden
+                th:attr="data-product-id=${product.id},aria-label=${'Bỏ ' + product.name}" title="Bỏ sản phẩm">
+                <i th:replace="~{fragments/layout :: icon('close')}"></i>
+            </button>
+            <a class="compare-product-image" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true">
+                <img th:src="${product.imageUrl}" alt="" width="144" height="104">
+            </a>
+            <a class="compare-product-name" th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}"></a>
+            <p class="compare-product-price" th:text="${@money.format(product.price)}"></p>
+            <span class="compare-cheapest" th:if="${cheapest}">Giá thấp nhất</span>
+            <span class="compare-stock" th:classappend="${product.stock > 0 ? 'in-stock' : ''}"
+                th:text="${product.stock > 0 ? 'Còn hàng' : 'Hết hàng'}"></span>
+        </article>
+        </th:block>
+    </body>
+</html>

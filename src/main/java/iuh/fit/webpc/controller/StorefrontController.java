@@ -101,6 +101,7 @@ public class StorefrontController {
             item.put("id", p.getId());
             item.put("code", p.getCode());
             item.put("name", p.getName());
+            item.put("categoryId", p.getCategory() != null ? p.getCategory().getId() : null);
             item.put("category", p.getCategory() != null ? p.getCategory().getName() : "");
             item.put("brand", p.getBrand() != null ? p.getBrand() : "");
             item.put("configSummary", p.getConfigSummary() != null ? p.getConfigSummary() : "");

@@ -68,7 +68,8 @@
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
-                        <div class="row wrap" th:if="${manufacturerUrl != null or !#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">
+                        <div class="row wrap">
+                            <button th:replace="~{fragments/layout :: compareToggle(${product})}"></button>
                             <a class="product-spec-link" href="#thong-so"
                                 th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">Xem thông số kỹ thuật</a>
                             <a class="product-spec-link" th:if="${manufacturerUrl != null}" th:href="${manufacturerUrl}"

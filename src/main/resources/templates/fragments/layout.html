@@ -13,9 +13,11 @@
         <meta property="og:image" th:if="${ogImage != null}" th:content="${#strings.startsWith(ogImage, 'http') ? ogImage : baseUrl + ogImage}">
         <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
+        <link rel="stylesheet" th:href="@{/css/product-compare.css}">
         <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
         <script defer th:src="@{/js/toastify.js}"></script>
         <script defer th:src="@{/js/app.js}"></script>
+        <script defer th:src="@{/js/product-compare.js}"></script>
     </head>
     <body>
         <svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="@{'/images/icons.svg'} + '#' + ${name}"></use></svg>
@@ -132,6 +134,36 @@
             <div class="container footer-bottom">
                 <span>© 2026 PCSPACE · Đồ án Công nghệ Web, ĐH Công nghiệp TP.HCM (IUH)</span>
             </div>
+            <aside class="compare-dock" hidden data-compare-tray aria-label="Danh sách so sánh"
+                th:attr="data-compare-path=@{/products/compare},data-compare-search=@{/api/vector-search}">
+                <div class="container compare-dock-inner">
+                    <button type="button" class="compare-dock-toggle" data-compare-tray-toggle aria-controls="compare-slots">
+                        <strong data-compare-tray-heading></strong><span data-compare-toggle-text></span></button>
+                    <ul id="compare-slots" class="compare-slots" data-compare-list></ul>
+                    <div class="compare-dock-actions">
+                        <button type="button" class="text-button" data-compare-clear>Xóa tất cả</button>
+                        <a class="btn" data-compare-open></a>
+                    </div>
+                </div>
+            </aside>
+            <p class="compare-feedback" role="status" aria-atomic="true" data-compare-status></p>
+            <dialog class="compare-dialog" data-compare-picker aria-labelledby="compare-picker-title">
+                <div class="compare-dialog-head">
+                    <h2 id="compare-picker-title">Thêm sản phẩm so sánh</h2>
+                    <button type="button" class="compare-remove" data-compare-dialog-close aria-label="Đóng">×</button>
+                </div>
+                <input type="search" class="input" data-compare-search-input placeholder="Nhập tên sản phẩm" aria-label="Tìm sản phẩm cùng loại" autocomplete="off">
+                <p class="compare-dialog-note" data-compare-search-note aria-live="polite"></p>
+                <ul class="compare-results" data-compare-results></ul>
+            </dialog>
+            <dialog class="compare-dialog compare-switch" data-compare-switch aria-labelledby="compare-switch-title">
+                <h2 id="compare-switch-title">Đổi danh sách so sánh?</h2>
+                <p data-compare-switch-text></p>
+                <div class="compare-dialog-actions">
+                    <button type="button" class="btn btn-secondary" data-compare-dialog-close>Giữ danh sách cũ</button>
+                    <button type="button" class="btn" data-compare-replace>Đổi sang loại mới</button>
+                </div>
+            </dialog>
             <a href="#" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang"><i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
         </footer>
         <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
@@ -146,6 +178,11 @@
         </div>
         <span th:fragment="fieldError(name)" class="field-error"
             th:if="${fieldErrors != null and fieldErrors.containsKey(name)}" th:text="${fieldErrors.get(name)}"></span>
+        <button th:fragment="compareToggle(product)" class="compare-toggle btn btn-secondary btn-sm" type="button"
+            hidden data-compare-toggle aria-pressed="false"
+            th:attr="data-product-id=${product.id},data-category-id=${product.category.id},data-product-name=${product.name},data-category-name=${product.category.name},data-product-image=${product.imageUrl},data-product-price=${product.price},aria-label=${'So sánh ' + product.name}">
+            <i th:replace="~{fragments/layout :: icon('plus')}"></i><span data-compare-toggle-label>So sánh</span>
+        </button>
         <article th:fragment="productCard(product)" class="product-card">
             <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true">
                 <img th:src="${product.imageUrl}" alt="" loading="lazy" width="400" height="300"></a>
@@ -163,7 +200,10 @@
             </ul>
             <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
                 th:text="${#strings.substringAfter(product.configSummary, ' · ')}"></p>
-            <p class="price" th:text="${@money.format(product.price)}"></p>
+            <div class="product-card-bottom">
+                <p class="price" th:text="${@money.format(product.price)}"></p>
+                <button th:replace="~{fragments/layout :: compareToggle(${product})}"></button>
+            </div>
         </article>
         <nav th:fragment="pagination(page)" th:if="${page != null and page.totalElements > 0}" class="pagination"
             aria-label="Phân trang">
