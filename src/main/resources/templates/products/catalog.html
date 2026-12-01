@@ -43,7 +43,9 @@
                 <div class="semantic-suggestions">
                     <span class="muted small">Gợi ý tìm kiếm:</span>
                     <a class="semantic-chip" th:href="@{/products(q='máy chơi game mượt')}">máy chơi game mượt</a>
+                    <a class="semantic-chip" th:href="@{/products(q='laptop mỏng nhẹ học tập văn phòng')}">laptop mỏng nhẹ học tập văn phòng</a>
                     <a class="semantic-chip" th:href="@{/products(q='ổ cứng tốc độ cao làm đồ họa')}">ổ cứng tốc độ cao làm đồ họa</a>
+                    <a class="semantic-chip" th:href="@{/products(q='màn hình chơi game tần số quét cao')}">màn hình chơi game tần số quét cao</a>
                     <a class="semantic-chip" th:href="@{/products(q='card màn hình dựng phim 3D')}">card màn hình dựng phim 3D</a>
                     <a class="semantic-chip" th:href="@{/products(q='bộ nhớ đa nhiệm mở nhiều tab')}">bộ nhớ đa nhiệm mở nhiều tab</a>
                     <a class="semantic-chip" th:href="@{/products(q='chip tiết kiệm điện mát mẻ')}">chip tiết kiệm điện mát mẻ</a>
@@ -93,7 +95,7 @@
                                         <select id="brand-filter" name="brand">
                                             <option value="">Tất cả thương hiệu</option>
                                             <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"
-                                                th:selected="${b == brand}"></option>
+                                                th:selected="${brand != null and b.equalsIgnoreCase(brand)}"></option>
                                         </select>
                                     </div>
                                     <div class="field">

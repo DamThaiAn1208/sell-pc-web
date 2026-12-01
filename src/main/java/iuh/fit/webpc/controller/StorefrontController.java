@@ -43,26 +43,41 @@ public class StorefrontController {
     }
     @GetMapping("/api/vector-search")
     @ResponseBody
-    public Map<String, Object> vectorSearchApi(@RequestParam String q, @RequestParam(required=false) Long categoryId) {
-        var result = catalog.searchSemantic(q, categoryId, null, null, null, null, null, null, "semantic", 0);
+    public Map<String, Object> vectorSearchApi(
+            @RequestParam String q,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(defaultValue = "false") boolean fast) {
+        var suggestions = catalog.suggestQueries(q);
+        if (q.isBlank()) {
+            Map<String, Object> empty = new LinkedHashMap<>();
+            empty.put("query", "");
+            empty.put("totalMatches", 0L);
+            empty.put("suggestions", suggestions);
+            empty.put("results", List.of());
+            return empty;
+        }
+        var result = catalog.searchSemantic(q, categoryId, null, null, null, null, null, null, "semantic", 0, fast);
         List<Map<String, Object>> hits = result.page().getContent().stream().map(p -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", p.getId());
             item.put("code", p.getCode());
             item.put("name", p.getName());
             item.put("category", p.getCategory() != null ? p.getCategory().getName() : "");
+            item.put("brand", p.getBrand() != null ? p.getBrand() : "");
+            item.put("configSummary", p.getConfigSummary() != null ? p.getConfigSummary() : "");
             item.put("price", p.getPrice());
             item.put("imageUrl", p.getImageUrl());
             item.put("matchPercent", result.matchScores().getOrDefault(p.getId(), 0));
             return item;
         }).toList();
-        return Map.of(
-                "query", q,
-                "model", result.activeModel(),
-                "indexedVectors", result.indexedVectors(),
-                "totalMatches", result.page().getTotalElements(),
-                "results", hits
-        );
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("query", q);
+        body.put("model", result.activeModel());
+        body.put("indexedVectors", result.indexedVectors());
+        body.put("totalMatches", result.page().getTotalElements());
+        body.put("suggestions", suggestions);
+        body.put("results", hits);
+        return body;
     }
     @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){
         Product p=catalog.product(id);

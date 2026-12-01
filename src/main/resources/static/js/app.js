@@ -118,7 +118,7 @@ document.querySelectorAll(".filter-disclosure").forEach(panel => {
 // Product page: the bottom buy bar shows whenever the main buy buttons are off screen (on phones they start below the image).
 const buyForm = document.querySelector("[data-buy-form]"), stickyBuy = document.querySelector("[data-sticky-buy]");
 if (buyForm && stickyBuy) new IntersectionObserver(([entry]) => { stickyBuy.hidden = entry.isIntersecting; }).observe(buyForm);
-// Header search: live suggestions from the search API; Enter still opens the full results page.
+// Header search: live semantic + keyword/category suggestions; Enter still opens the full results page.
 document.querySelectorAll(".header-search").forEach(form => {
   const input = form.querySelector("input[name=q]");
   const base = new URL(form.action).pathname.replace(/products$/, "");
@@ -126,37 +126,112 @@ document.querySelectorAll(".header-search").forEach(form => {
   box.className = "search-suggest"; box.id = "search-suggest"; box.hidden = true;
   form.append(box);
   input.setAttribute("autocomplete", "off"); input.setAttribute("aria-controls", box.id);
-  let timer, pending;
+  let timer, pending, lastQuery = null;
   const close = () => { box.hidden = true; };
-  const row = item => {
-    const link = document.createElement("a"); link.href = base + "products/" + item.id;
-    const image = new Image(40, 40); image.src = item.imageUrl || ""; image.alt = "";
-    const name = document.createElement("span"); name.textContent = item.name;
-    const price = document.createElement("strong"); price.textContent = formatVnd(item.price);
-    link.append(image, name, price);
+  const appendHighlighted = (parent, text, query) => {
+    const cleanText = text || "";
+    const needle = (query || "").trim().toLowerCase();
+    if (!needle) { parent.textContent = cleanText; return; }
+    const lower = cleanText.toLowerCase();
+    const idx = lower.indexOf(needle);
+    if (idx < 0) { parent.textContent = cleanText; return; }
+    if (idx > 0) parent.append(document.createTextNode(cleanText.slice(0, idx)));
+    const mark = document.createElement("mark");
+    mark.textContent = cleanText.slice(idx, idx + needle.length);
+    parent.append(mark);
+    if (idx + needle.length < cleanText.length) parent.append(document.createTextNode(cleanText.slice(idx + needle.length)));
+  };
+  const suggestRow = item => {
+    const link = document.createElement("a");
+    link.className = "search-suggest-keyword";
+    link.href = base + (item.url || "products").replace(/^\//, "");
+    const tag = document.createElement("span");
+    tag.className = "search-suggest-tag" + (item.type === "category" ? " is-category" : "");
+    tag.textContent = item.type === "category" ? "Danh mục" : "🔍";
+    const label = document.createElement("span");
+    label.className = "search-suggest-kw-text";
+    label.textContent = item.label || "";
+    link.append(tag, label);
     return link;
   };
+  const productRow = (item, q) => {
+    const link = document.createElement("a");
+    link.className = "search-suggest-product";
+    link.href = base + "products/" + item.id;
+    const image = new Image(44, 44);
+    image.src = item.imageUrl || (base + "images/product-pc.svg");
+    image.alt = "";
+    const meta = document.createElement("div");
+    meta.className = "search-suggest-meta";
+    const name = document.createElement("span");
+    name.className = "search-suggest-name";
+    appendHighlighted(name, item.name, q);
+    const sub = document.createElement("small");
+    sub.className = "search-suggest-sub";
+    sub.textContent = item.configSummary || item.category || "";
+    meta.append(name, sub);
+    const price = document.createElement("strong");
+    price.className = "search-suggest-price";
+    price.textContent = formatVnd(item.price);
+    link.append(image, meta, price);
+    return link;
+  };
+  const render = (data, q) => {
+    const nodes = [];
+    const suggestions = Array.isArray(data.suggestions) ? data.suggestions : [];
+    const results = Array.isArray(data.results) ? data.results : [];
+    if (suggestions.length) {
+      const heading = document.createElement("div");
+      heading.className = "search-suggest-label";
+      heading.textContent = q ? "Từ khóa & danh mục" : "Gợi ý tìm kiếm";
+      nodes.push(heading, ...suggestions.map(suggestRow));
+    }
+    if (q && results.length) {
+      const heading = document.createElement("div");
+      heading.className = "search-suggest-label";
+      heading.textContent = "Sản phẩm gợi ý";
+      nodes.push(heading, ...results.slice(0, 6).map(item => productRow(item, q)));
+    }
+    if (q && results.length) {
+      const footer = document.createElement("a");
+      footer.className = "search-suggest-all";
+      footer.href = base + "products?q=" + encodeURIComponent(q);
+      footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả cho “" + q + "” →";
+      nodes.push(footer);
+    } else if (q && !results.length && !suggestions.length) {
+      const empty = document.createElement("p");
+      empty.className = "search-suggest-all";
+      empty.textContent = "Không tìm thấy sản phẩm phù hợp";
+      nodes.push(empty);
+    }
+    if (!nodes.length) return close();
+    box.replaceChildren(...nodes);
+    box.hidden = false;
+  };
+  const loadSuggestions = async q => {
+    pending?.abort();
+    pending = new AbortController();
+    try {
+      const response = await fetch(base + "api/vector-search?q=" + encodeURIComponent(q) + "&fast=true", {signal: pending.signal});
+      if (!response.ok) return close();
+      const data = await response.json();
+      lastQuery = q;
+      render(data, q);
+    } catch (error) { if (error.name !== "AbortError") close(); }
+  };
   input.addEventListener("input", () => {
-    clearTimeout(timer); pending?.abort();
+    clearTimeout(timer);
     const q = input.value.trim();
-    if (q.length < 2) return close();
-    timer = setTimeout(async () => {
-      pending = new AbortController();
-      try {
-        const response = await fetch(base + "api/vector-search?q=" + encodeURIComponent(q), {signal: pending.signal});
-        if (!response.ok) return close();
-        const data = await response.json();
-        box.replaceChildren(...data.results.slice(0, 6).map(row));
-        const footer = document.createElement(data.results.length ? "a" : "p");
-        footer.className = "search-suggest-all";
-        if (data.results.length) { footer.href = base + "products?q=" + encodeURIComponent(q); footer.textContent = "Xem tất cả " + data.totalMatches + " kết quả →"; }
-        else footer.textContent = "Không tìm thấy sản phẩm phù hợp";
-        box.append(footer);
-        box.hidden = false;
-      } catch (error) { if (error.name !== "AbortError") close(); }
-    }, 250);
+    timer = setTimeout(() => loadSuggestions(q), q ? 180 : 0);
   });
-  input.addEventListener("click", () => { if (box.children.length && input.value.trim().length >= 2) box.hidden = false; });
+  const openOnInteract = () => {
+    const q = input.value.trim();
+    if (box.children.length && lastQuery === q) { box.hidden = false; return; }
+    clearTimeout(timer);
+    loadSuggestions(q);
+  };
+  input.addEventListener("focus", openOnInteract);
+  input.addEventListener("click", openOnInteract);
   form.addEventListener("keydown", event => {
     const links = [...box.querySelectorAll("a")], index = links.indexOf(document.activeElement);
     if (event.key === "Escape") { close(); input.focus(); }

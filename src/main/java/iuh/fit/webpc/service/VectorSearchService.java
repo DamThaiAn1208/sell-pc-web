@@ -2,6 +2,8 @@ package iuh.fit.webpc.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import iuh.fit.webpc.entity.Category;
+import iuh.fit.webpc.entity.CategoryAttribute;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.entity.ProductEmbedding;
 import iuh.fit.webpc.repository.ProductEmbeddingRepository;
@@ -18,6 +20,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,8 +37,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Vector Database & Semantic Search engine backed by MariaDB (product_embeddings)
  * and an in-memory cosine similarity index.
  *
- * Supports Google Gemini Embedding API (text-embedding-004, free tier) with automatic
- * fallback to the built-in 256-dimensional Vietnamese/English PC domain semantic vectorizer.
+ * Supports Google Gemini Embedding API (text-embedding-004 / gemini-embedding-001) with
+ * batch indexing, circuit-breaker cooldown, and automatic fallback to a generalized
+ * 256-dimensional Vietnamese/English PC & Gaming Gear semantic vectorizer.
  */
 @Service
 public class VectorSearchService {
@@ -43,22 +47,46 @@ public class VectorSearchService {
     public static final String LOCAL_MODEL = "local:pc-semantic-v1";
     public static final int LOCAL_DIMENSIONS = 256;
     private static final int CONCEPT_DIMENSIONS = 32;
-    private static final double MIN_SEMANTIC_SCORE = 0.23;
+    private static final int GEMINI_BATCH_SIZE = 80;
+    private static final long TRANSIENT_COOLDOWN_MS = 60_000L;
+    private static final double MIN_SEMANTIC_SCORE = 0.22;
+
+    public enum HardwareCategory {
+        CPU, VGA, MAINBOARD, RAM, SSD, HDD, FLASH_STORAGE,
+        PSU, CASE, COOLING, MONITOR, LAPTOP, PC_BUILD,
+        KEYBOARD, MOUSE, MOUSEPAD, HEADSET, SPEAKER, WEBCAM
+    }
 
     private final ProductEmbeddingRepository embeddings;
     private final ProductRepository products;
     private final TransactionTemplate tx;
     private final TransactionTemplate newWriteTx;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(4))
-            .build();
+    private volatile HttpClient httpClient;
+
+    private HttpClient httpClient() {
+        HttpClient client = this.httpClient;
+        if (client == null) {
+            synchronized (this) {
+                client = this.httpClient;
+                if (client == null) {
+                    client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
+                    this.httpClient = client;
+                }
+            }
+        }
+        return client;
+    }
 
     private final String geminiApiKey;
     private final String geminiModel;
+    private volatile long geminiCooldownUntilMs = 0L;
 
     /** In-memory vector index mirrored from database table product_embeddings. */
     private final Map<Long, CachedVector> vectorIndex = new ConcurrentHashMap<>();
+
+    /** Lightweight local 256-dim cache for fast live autocomplete or fallback. */
+    private final Map<Long, float[]> localVectorCache = new ConcurrentHashMap<>();
 
     /** Bounded LRU cache for query vectors to avoid redundant API calls. */
     private final Map<String, float[]> queryCache = Collections.synchronizedMap(
@@ -96,8 +124,12 @@ public class VectorSearchService {
         return !geminiApiKey.isBlank();
     }
 
+    private boolean isGeminiAvailable() {
+        return isGeminiConfigured() && System.currentTimeMillis() >= geminiCooldownUntilMs;
+    }
+
     public String activeModelName() {
-        return isGeminiConfigured() ? "gemini:" + geminiModel : LOCAL_MODEL;
+        return isGeminiAvailable() ? "gemini:" + geminiModel : LOCAL_MODEL;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -123,6 +155,9 @@ public class VectorSearchService {
             if (vec.length > 0) {
                 vectorIndex.put(row.getProductId(),
                         new CachedVector(row.getProductId(), row.getModelName(), row.getContentHash(), vec));
+                if (LOCAL_MODEL.equals(row.getModelName()) && vec.length == LOCAL_DIMENSIONS) {
+                    localVectorCache.put(row.getProductId(), vec);
+                }
             }
         }
     }
@@ -131,7 +166,9 @@ public class VectorSearchService {
     public int reindexAll() {
         List<Product> all = tx.execute(status -> products.findAll());
         if (all == null) return 0;
+        geminiCooldownUntilMs = 0L;
         vectorIndex.clear();
+        localVectorCache.clear();
         queryCache.clear();
         runWrite(embeddings::deleteAllInBatch);
         ensureIndexed(all);
@@ -141,6 +178,7 @@ public class VectorSearchService {
     /** Indexes or updates a single product in MariaDB and the in-memory vector store. */
     public void indexProduct(Product product) {
         if (product == null || product.getId() == null) return;
+        localVectorCache.remove(product.getId());
         ensureIndexed(List.of(product));
     }
 
@@ -148,41 +186,70 @@ public class VectorSearchService {
     public void removeProduct(Long productId) {
         if (productId == null) return;
         vectorIndex.remove(productId);
+        localVectorCache.remove(productId);
         runWrite(() -> embeddings.findById(productId).ifPresent(embeddings::delete));
     }
 
     /** Ensures all given products have up-to-date vectors in both MariaDB and memory. */
     public void ensureIndexed(Collection<Product> candidates) {
         if (candidates == null || candidates.isEmpty()) return;
-        String targetModel = activeModelName();
-        List<Product> toUpdate = new ArrayList<>();
-        for (Product p : candidates) {
-            if (p == null || p.getId() == null) continue;
-            String hash = sha256(buildProductSemanticDocument(p));
-            CachedVector cached = vectorIndex.get(p.getId());
-            if (cached == null || !Objects.equals(cached.contentHash(), hash)
-                    || (!Objects.equals(cached.modelName(), targetModel) && !(isGeminiConfigured() && cached.modelName().equals(LOCAL_MODEL)))) {
-                toUpdate.add(p);
-            }
-        }
-        if (toUpdate.isEmpty()) return;
 
-        // Load any existing DB records first if memory was empty
         if (vectorIndex.isEmpty()) {
             loadFromDatabase();
         }
 
-        List<ProductEmbedding> rowsToSave = new ArrayList<>();
-        for (Product p : toUpdate) {
+        String targetModel = activeModelName();
+        List<Product> toUpdate = new ArrayList<>();
+        Map<Long, String> docByProductId = new LinkedHashMap<>();
+        Map<Long, String> hashByProductId = new LinkedHashMap<>();
+
+        for (Product p : candidates) {
+            if (p == null || p.getId() == null) continue;
             String doc = buildProductSemanticDocument(p);
             String hash = sha256(doc);
             CachedVector cached = vectorIndex.get(p.getId());
-            if (cached != null && Objects.equals(cached.contentHash(), hash)) {
-                continue;
+            boolean needsModelUpgrade = isGeminiAvailable() && cached != null && LOCAL_MODEL.equals(cached.modelName());
+            if (cached == null || !Objects.equals(cached.contentHash(), hash)
+                    || (!Objects.equals(cached.modelName(), targetModel) && needsModelUpgrade)) {
+                toUpdate.add(p);
+                docByProductId.put(p.getId(), doc);
+                hashByProductId.put(p.getId(), hash);
             }
-            EmbeddingResult computed = computeEmbedding(doc, true);
+        }
+        if (toUpdate.isEmpty()) return;
+
+        Map<Long, EmbeddingResult> computedResults = new LinkedHashMap<>();
+        if (isGeminiAvailable() && toUpdate.size() > 1) {
+            for (int start = 0; start < toUpdate.size(); start += GEMINI_BATCH_SIZE) {
+                if (!isGeminiAvailable()) break;
+                int end = Math.min(toUpdate.size(), start + GEMINI_BATCH_SIZE);
+                List<Product> chunk = toUpdate.subList(start, end);
+                List<String> chunkDocs = chunk.stream().map(p -> docByProductId.get(p.getId())).toList();
+                List<float[]> batchVectors = tryGeminiBatchEmbedding(chunkDocs, true);
+                if (batchVectors != null && batchVectors.size() == chunk.size()) {
+                    for (int i = 0; i < chunk.size(); i++) {
+                        float[] vec = batchVectors.get(i);
+                        if (vec != null && vec.length > 0) {
+                            computedResults.put(chunk.get(i).getId(), new EmbeddingResult("gemini:" + geminiModel, vec));
+                        }
+                    }
+                }
+            }
+        }
+
+        List<ProductEmbedding> rowsToSave = new ArrayList<>(toUpdate.size());
+        for (Product p : toUpdate) {
+            String doc = docByProductId.get(p.getId());
+            String hash = hashByProductId.get(p.getId());
+            EmbeddingResult computed = computedResults.get(p.getId());
+            if (computed == null) {
+                computed = computeEmbedding(doc, true);
+            }
             CachedVector cv = new CachedVector(p.getId(), computed.modelName(), hash, computed.vector());
             vectorIndex.put(p.getId(), cv);
+            if (LOCAL_MODEL.equals(computed.modelName()) && computed.vector().length == LOCAL_DIMENSIONS) {
+                localVectorCache.put(p.getId(), computed.vector());
+            }
 
             ProductEmbedding entity = new ProductEmbedding();
             entity.setProductId(p.getId());
@@ -205,55 +272,69 @@ public class VectorSearchService {
 
     /**
      * Performs hybrid semantic vector search over the candidate products.
-     * Combines vector cosine similarity with lexical & concept matching so both
-     * natural language queries ("máy chơi game mượt", "ổ cứng tốc độ cao làm đồ họa")
-     * and exact model searches ("7800X3D", "Samsung 990") return accurate results.
      */
     public List<ScoredProduct> search(String rawQuery, Collection<Product> candidates) {
+        return search(rawQuery, candidates, false);
+    }
+
+    /**
+     * Performs hybrid semantic vector search over the candidate products.
+     * When {@code preferLocalQuery} is true (used by live header autocomplete), already-cached
+     * query vectors are reused, or fast local 256-dim embeddings are computed with zero network latency.
+     */
+    public List<ScoredProduct> search(String rawQuery, Collection<Product> candidates, boolean preferLocalQuery) {
         if (rawQuery == null || rawQuery.isBlank() || candidates == null || candidates.isEmpty()) {
             return List.of();
         }
-        ensureIndexed(candidates);
+        if (preferLocalQuery) {
+            List<Product> missing = candidates.stream()
+                    .filter(p -> p != null && p.getId() != null && !vectorIndex.containsKey(p.getId()))
+                    .toList();
+            if (!missing.isEmpty()) {
+                ensureIndexed(missing);
+            }
+        } else {
+            ensureIndexed(candidates);
+        }
 
         String query = rawQuery.trim();
-        EmbeddingResult queryEmb = computeQueryEmbedding(query);
-        float[] localQueryVec = null;
+        EmbeddingResult queryEmb = preferLocalQuery
+                ? computeFastQueryEmbedding(query)
+                : computeQueryEmbedding(query);
+        float[] localQueryVec = LOCAL_MODEL.equals(queryEmb.modelName()) ? queryEmb.vector() : null;
 
-        Set<Integer> queryHardwareTypes = detectExplicitHardwareTypes(query);
+        Set<HardwareCategory> queryCategories = detectQueryCategories(query);
         List<ScoredProduct> results = new ArrayList<>();
 
         for (Product product : candidates) {
             CachedVector cached = vectorIndex.get(product.getId());
             float[] prodVec = cached != null ? cached.vector() : null;
-
-            // Ensure vector dimension compatibility (e.g. if fallback triggered mid-flight)
             float[] qVec = queryEmb.vector();
+
             if (prodVec == null || prodVec.length != qVec.length) {
                 if (localQueryVec == null) {
                     localQueryVec = computeLocalEmbedding(query, false);
                 }
                 qVec = localQueryVec;
-                prodVec = computeLocalEmbedding(buildProductSemanticDocument(product), true);
+                prodVec = getOrComputeLocalVector(product);
             }
 
             double cosine = Math.max(0.0, cosineSimilarity(qVec, prodVec));
             double lexical = lexicalMatchScore(query, product);
 
-            // If user explicitly asked for a specific hardware type (e.g. "ổ cứng", "ram", "card màn hình", "cpu"),
-            // penalize products belonging to a completely different hardware category.
             double categoryAlignment = 1.0;
-            if (!queryHardwareTypes.isEmpty()) {
-                int prodType = detectProductHardwareType(product);
-                if (prodType >= 0 && !queryHardwareTypes.contains(prodType)) {
+            if (!queryCategories.isEmpty()) {
+                HardwareCategory prodCat = detectProductCategory(product);
+                if (prodCat != null && !queryCategories.contains(prodCat)) {
                     categoryAlignment = 0.42;
-                } else if (prodType >= 0 && queryHardwareTypes.contains(prodType)) {
+                } else if (prodCat != null && queryCategories.contains(prodCat)) {
                     cosine = Math.min(1.0, cosine + 0.12);
                 }
             }
 
-            double combined = (cosine * 0.82 + lexical * 0.18) * categoryAlignment;
+            double combined = (cosine * 0.78 + lexical * 0.22) * categoryAlignment;
             if (lexical >= 0.65) {
-                combined = Math.max(combined, 0.78 + lexical * 0.20);
+                combined = Math.max(combined, (0.76 + lexical * 0.22) * (categoryAlignment < 1.0 ? 0.78 : 1.0));
             }
 
             if (combined >= MIN_SEMANTIC_SCORE) {
@@ -288,8 +369,8 @@ public class VectorSearchService {
             float[] u = sourceVec.vector();
             float[] v = targetVec.vector();
             if (u.length != v.length) {
-                u = computeLocalEmbedding(buildProductSemanticDocument(source), true);
-                v = computeLocalEmbedding(buildProductSemanticDocument(candidate), true);
+                u = getOrComputeLocalVector(source);
+                v = getOrComputeLocalVector(candidate);
             }
             double sim = Math.max(0.0, cosineSimilarity(u, v));
             if (source.getCategory() != null && candidate.getCategory() != null
@@ -309,21 +390,49 @@ public class VectorSearchService {
         return new VectorStats(activeModelName(), isGeminiConfigured(), vectorIndex.size(), total, dims);
     }
 
+    private float[] getOrComputeLocalVector(Product product) {
+        if (product.getId() == null) {
+            return computeLocalEmbedding(buildProductSemanticDocument(product), true);
+        }
+        return localVectorCache.computeIfAbsent(product.getId(),
+                id -> computeLocalEmbedding(buildProductSemanticDocument(product), true));
+    }
+
     private record EmbeddingResult(String modelName, float[] vector) {}
 
+    private EmbeddingResult computeFastQueryEmbedding(String query) {
+        String norm = normalizeText(query);
+        if (isGeminiAvailable()) {
+            String geminiKey = "gemini:" + geminiModel + "::" + norm;
+            float[] cached = queryCache.get(geminiKey);
+            if (cached != null) {
+                return new EmbeddingResult("gemini:" + geminiModel, cached);
+            }
+        }
+        String localKey = LOCAL_MODEL + "::" + norm;
+        float[] cachedLocal = queryCache.get(localKey);
+        if (cachedLocal != null) {
+            return new EmbeddingResult(LOCAL_MODEL, cachedLocal);
+        }
+        float[] vec = computeLocalEmbedding(query, false);
+        queryCache.put(localKey, vec);
+        return new EmbeddingResult(LOCAL_MODEL, vec);
+    }
+
     private EmbeddingResult computeQueryEmbedding(String query) {
-        String cacheKey = activeModelName() + "::" + normalizeText(query);
+        String model = activeModelName();
+        String cacheKey = model + "::" + normalizeText(query);
         float[] cached = queryCache.get(cacheKey);
         if (cached != null) {
-            return new EmbeddingResult(activeModelName(), cached);
+            return new EmbeddingResult(model, cached);
         }
         EmbeddingResult result = computeEmbedding(query, false);
-        queryCache.put(cacheKey, result.vector());
+        queryCache.put(result.modelName() + "::" + normalizeText(query), result.vector());
         return result;
     }
 
     private EmbeddingResult computeEmbedding(String text, boolean isDocument) {
-        if (isGeminiConfigured()) {
+        if (isGeminiAvailable()) {
             try {
                 float[] geminiVec = callGeminiEmbeddingApi(text, isDocument);
                 if (geminiVec != null && geminiVec.length > 0) {
@@ -339,8 +448,8 @@ public class VectorSearchService {
     private float[] callGeminiEmbeddingApi(String text, boolean isDocument) throws Exception {
         try {
             return callGeminiModel(geminiModel, text, isDocument);
-        } catch (IllegalStateException ex) {
-            if (ex.getMessage() != null && ex.getMessage().contains("404") && !"gemini-embedding-001".equals(geminiModel)) {
+        } catch (GeminiApiException ex) {
+            if (ex.statusCode == 404 && !"gemini-embedding-001".equals(geminiModel)) {
                 return callGeminiModel("gemini-embedding-001", text, isDocument);
             }
             throw ex;
@@ -364,25 +473,118 @@ public class VectorSearchService {
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(payload), StandardCharsets.UTF_8))
                 .build();
 
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<String> response;
+        try {
+            response = httpClient().send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (Exception netEx) {
+            recordGeminiFailure(0, netEx.getMessage());
+            throw netEx;
+        }
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            throw new IllegalStateException("HTTP " + response.statusCode());
+            recordGeminiFailure(response.statusCode(), "HTTP " + response.statusCode());
+            throw new GeminiApiException(response.statusCode(), "HTTP " + response.statusCode());
         }
         JsonNode root = mapper.readTree(response.body());
         JsonNode values = root.path("embedding").path("values");
         if (!values.isArray() || values.isEmpty()) {
             throw new IllegalStateException("Empty embedding values in response");
         }
+        return l2Normalize(readFloatArray(values));
+    }
+
+    private List<float[]> tryGeminiBatchEmbedding(List<String> texts, boolean isDocument) {
+        if (texts.isEmpty() || !isGeminiAvailable()) return null;
+        try {
+            try {
+                return callGeminiBatchModel(geminiModel, texts, isDocument);
+            } catch (GeminiApiException ex) {
+                if (ex.statusCode == 404 && !"gemini-embedding-001".equals(geminiModel)) {
+                    return callGeminiBatchModel("gemini-embedding-001", texts, isDocument);
+                }
+                throw ex;
+            }
+        } catch (Exception ex) {
+            log.warn("Gemini batch embedding failed ({}), falling back to local semantic vector engine.", ex.getMessage());
+            return null;
+        }
+    }
+
+    private List<float[]> callGeminiBatchModel(String modelToUse, List<String> texts, boolean isDocument) throws Exception {
+        String modelPath = modelToUse.startsWith("models/") ? modelToUse : "models/" + modelToUse;
+        String url = "https://generativelanguage.googleapis.com/v1beta/" + modelPath
+                + ":batchEmbedContents?key=" + URLEncoder.encode(geminiApiKey, StandardCharsets.UTF_8);
+
+        List<Map<String, Object>> requests = new ArrayList<>(texts.size());
+        for (String text : texts) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("model", modelPath);
+            item.put("content", Map.of("parts", List.of(Map.of("text", text))));
+            item.put("taskType", isDocument ? "RETRIEVAL_DOCUMENT" : "RETRIEVAL_QUERY");
+            requests.add(item);
+        }
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(Map.of("requests", requests)), StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> response;
+        try {
+            response = httpClient().send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (Exception netEx) {
+            recordGeminiFailure(0, netEx.getMessage());
+            throw netEx;
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            recordGeminiFailure(response.statusCode(), "HTTP " + response.statusCode());
+            throw new GeminiApiException(response.statusCode(), "HTTP " + response.statusCode());
+        }
+        JsonNode root = mapper.readTree(response.body());
+        JsonNode embeddingsNode = root.path("embeddings");
+        if (!embeddingsNode.isArray() || embeddingsNode.size() != texts.size()) {
+            throw new IllegalStateException("Unexpected batch embeddings size");
+        }
+        List<float[]> result = new ArrayList<>(texts.size());
+        for (JsonNode embNode : embeddingsNode) {
+            JsonNode values = embNode.path("values");
+            if (!values.isArray() || values.isEmpty()) {
+                throw new IllegalStateException("Empty embedding values in batch response");
+            }
+            result.add(l2Normalize(readFloatArray(values)));
+        }
+        return result;
+    }
+
+    private void recordGeminiFailure(int statusCode, String detail) {
+        if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
+            geminiCooldownUntilMs = Long.MAX_VALUE;
+            log.warn("Gemini Embedding API disabled due to auth/key error ({}). Using local semantic vector engine until reindex.", detail);
+        } else {
+            geminiCooldownUntilMs = System.currentTimeMillis() + TRANSIENT_COOLDOWN_MS;
+        }
+    }
+
+    private static float[] readFloatArray(JsonNode values) {
         float[] vector = new float[values.size()];
         for (int i = 0; i < values.size(); i++) {
             vector[i] = (float) values.get(i).asDouble();
         }
-        return l2Normalize(vector);
+        return vector;
+    }
+
+    private static final class GeminiApiException extends Exception {
+        final int statusCode;
+        GeminiApiException(int statusCode, String message) {
+            super(message);
+            this.statusCode = statusCode;
+        }
     }
 
     /**
-     * Builds a rich semantic text representation of a Product, stripping demo boilerplate
-     * and enriching hardware category context for accurate semantic retrieval.
+     * Builds a rich semantic text representation of a Product across all categories and
+     * dynamic CategoryAttribute specs, without hardcoding specific demo product SKUs.
      */
     public String buildProductSemanticDocument(Product p) {
         StringBuilder sb = new StringBuilder(512);
@@ -390,9 +592,16 @@ public class VectorSearchService {
         appendField(sb, p.getCode());
         if (p.getCategory() != null) {
             appendField(sb, p.getCategory().getName());
+            if (p.getCategory().getParent() != null) {
+                appendField(sb, p.getCategory().getParent().getName());
+            }
         }
         appendField(sb, p.getBrand());
-        p.getSpecs().forEach(spec -> appendField(sb, spec.getValue()));
+        for (Map.Entry<CategoryAttribute, String> spec : p.getSpecs()) {
+            if (spec.getValue() != null && !spec.getValue().isBlank()) {
+                appendField(sb, spec.getKey().getLabel() + " " + spec.getValue());
+            }
+        }
         appendField(sb, p.getConfigSummary());
 
         if (p.getDescription() != null && !p.getDescription().isBlank()) {
@@ -401,34 +610,141 @@ public class VectorSearchService {
                     .replace("Thông số theo trang sản phẩm của nhà sản xuất; xem docs/CATALOG_SOURCES.md.", "")
                     .replace("Thông số theo trang sản phẩm của nhà sản xuất.", "")
                     .trim();
-            appendField(sb, cleaned);
+            String cleanedNoDot = cleaned.endsWith(".") ? cleaned.substring(0, cleaned.length() - 1).trim() : cleaned;
+            String nameTrim = p.getName() == null ? "" : p.getName().trim();
+            if (!cleanedNoDot.isEmpty() && !cleanedNoDot.equalsIgnoreCase(nameTrim)) {
+                appendField(sb, cleaned);
+            }
         }
 
-        // Enrich with domain usage semantics based on product specs and category
-        int hwType = detectProductHardwareType(p);
-        String rawLower = normalizeText(sb.toString());
-        if (hwType == 0) { // CPU
-            sb.append(" | linh kiện bộ vi xử lý chip máy tính cpu nâng cấp cấu hình");
-            if (rawLower.contains("7800x3d") || rawLower.contains("3d v-cache") || rawLower.contains("96mb")) {
-                sb.append(" chuyên chơi game đỉnh cao chiến game aaa mượt fps cao esports");
-            }
-            if (rawLower.contains("8 nhân") || rawLower.contains("16 luồng") || rawLower.contains("ryzen 7")) {
-                sb.append(" đa nhiệm làm đồ họa dựng phim render video lập trình chơi game mượt");
-            }
-            if (rawLower.contains("65w")) {
-                sb.append(" tiết kiệm điện năng mát mẻ hoạt động êm");
-            }
-            if (rawLower.contains("7600x") || rawLower.contains("ryzen 5")) {
-                sb.append(" tầm trung giá hợp lý chơi game học tập làm việc đồ họa tích hợp");
-            }
-        } else if (hwType == 1) { // VGA / GPU
-            sb.append(" | card màn hình rời card đồ họa vga gpu chiến game aaa mượt fps cao làm đồ họa 3d dựng phim thiết kế render");
-        } else if (hwType == 2) { // RAM
-            sb.append(" | bộ nhớ trong ram nâng cấp đa nhiệm mở nhiều tab trình duyệt chạy nhiều ứng dụng mượt mà chơi game làm việc");
-        } else if (hwType == 3) { // SSD / Storage
-            sb.append(" | ổ cứng ssd lưu trữ dữ liệu tốc độ cao khởi động máy nhanh load game nhanh chép file làm đồ họa dựng phim");
+        HardwareCategory hw = detectProductCategory(p);
+        String rawFolded = " " + normalizeForMatch(sb.toString()) + " ";
+        if (hw != null) {
+            appendDomainEnrichment(sb, hw, rawFolded);
         }
         return sb.toString().trim();
+    }
+
+    private static void appendDomainEnrichment(StringBuilder sb, HardwareCategory hw, String rawFolded) {
+        switch (hw) {
+            case CPU -> {
+                sb.append(" | linh kiện bộ vi xử lý chip máy tính cpu nâng cấp cấu hình");
+                if (rawFolded.contains("x3d") || rawFolded.contains("v cache") || rawFolded.contains(" 96mb ") || rawFolded.contains(" 104mb ")) {
+                    sb.append(" chuyên chơi game đỉnh cao chiến game aaa mượt fps cao esports");
+                }
+                if (hasHighCoreOrTierCpu(rawFolded)) {
+                    sb.append(" đa nhiệm làm đồ họa dựng phim render video lập trình chơi game mượt");
+                }
+                if (rawFolded.contains(" 35w ") || rawFolded.contains(" 45w ") || rawFolded.contains(" 65w ")) {
+                    sb.append(" tiết kiệm điện năng mát mẻ êm ái");
+                }
+                if (rawFolded.contains(" ryzen 5 ") || rawFolded.contains(" core i5 ") || rawFolded.contains(" ultra 5 ")) {
+                    sb.append(" tầm trung giá hợp lý chơi game học tập làm việc văn phòng");
+                }
+            }
+            case VGA -> {
+                sb.append(" | card màn hình rời card đồ họa vga gpu chiến game mượt fps cao làm đồ họa thiết kế dựng phim 3d render");
+                if (containsAny(rawFolded, " 12gb ", " 16gb ", " 24gb ", " 32gb ")) {
+                    sb.append(" game aaa 2k 4k vram lớn đồ họa nặng");
+                } else {
+                    sb.append(" chơi game full hd esports thiết kế cơ bản");
+                }
+            }
+            case MAINBOARD -> {
+                sb.append(" | bo mạch chủ mainboard nền tảng lắp ráp build pc kết nối linh kiện");
+                if (rawFolded.contains(" wifi ")) {
+                    sb.append(" tích hợp wifi không dây bluetooth");
+                }
+            }
+            case RAM -> {
+                sb.append(" | bộ nhớ trong ram nâng cấp đa nhiệm mở nhiều tab trình duyệt chạy nhiều ứng dụng mượt mà chơi game làm việc");
+                if (containsAny(rawFolded, " 32gb ", " 64gb ", " 2x16gb ", " 2x32gb ", " 2 x 16gb ", " 2 x 32gb ")) {
+                    sb.append(" đa nhiệm nặng máy ảo lập trình render dựng phim");
+                }
+                if (rawFolded.contains(" ddr5 ")) {
+                    sb.append(" tốc độ cao băng thông lớn thế hệ mới");
+                }
+            }
+            case SSD -> {
+                sb.append(" | ổ cứng ssd lưu trữ dữ liệu tốc độ cao khởi động máy nhanh load game nhanh chép file làm đồ họa dựng phim");
+                if (containsAny(rawFolded, " nvme ", " pcie ")) {
+                    sb.append(" đọc ghi siêu nhanh");
+                }
+            }
+            case HDD -> {
+                sb.append(" | ổ cứng hdd lưu trữ dung lượng lớn sao lưu dữ liệu bền bỉ");
+                if (containsAny(rawFolded, " di dong ", " portable ", " usb ")) {
+                    sb.append(" ổ cứng di động gắn ngoài tiện lợi mang đi");
+                }
+            }
+            case FLASH_STORAGE -> sb.append(" | thẻ nhớ usb lưu trữ nhỏ gọn di động chép dữ liệu điện thoại máy ảnh");
+            case PSU -> {
+                sb.append(" | bộ nguồn máy tính psu cấp điện ổn định an toàn cho hệ thống pc");
+                if (containsAny(rawFolded, " 750w ", " 850w ", " 1000w ", " 1200w ", " gold ", " platinum ")) {
+                    sb.append(" nguồn công suất lớn hiệu suất cao cho pc gaming đồ họa");
+                }
+            }
+            case CASE -> {
+                sb.append(" | vỏ case thùng máy tính lắp đặt bảo vệ linh kiện tối ưu luồng gió");
+                if (containsAny(rawFolded, " kinh ", " tempered glass ", " trang ", " white ", " den ", " black ")) {
+                    sb.append(" thẩm mỹ góc máy đẹp trưng bày");
+                }
+            }
+            case COOLING -> sb.append(" | tản nhiệt quạt máy tính làm mát cpu case hạ nhiệt độ máy chạy êm ái mát mẻ");
+            case MONITOR -> {
+                sb.append(" | màn hình máy tính hiển thị sắc nét làm việc học tập giải trí");
+                if (containsAny(rawFolded, " 120hz ", " 144hz ", " 165hz ", " 180hz ", " 200hz ", " 240hz ", " 280hz ", " 300hz ", " 360hz ")) {
+                    sb.append(" màn hình chơi game mượt tần số quét cao phản hồi nhanh esports");
+                }
+                if (containsAny(rawFolded, " 2k ", " 4k ", " uhd ", " oled ", " qd oled ", " proart ", " ips ")) {
+                    sb.append(" màu sắc chuẩn xác thiết kế đồ họa chỉnh ảnh dựng phim xem phim đẹp");
+                }
+            }
+            case LAPTOP -> {
+                sb.append(" | laptop máy tính xách tay nhỏ gọn di động sinh viên học tập văn phòng làm việc từ xa");
+                if (containsAny(rawFolded, " rtx ", " gtx ", " radeon rx ", " gaming ")) {
+                    sb.append(" laptop gaming chơi game mượt làm đồ họa kỹ thuật dựng phim");
+                } else {
+                    sb.append(" mỏng nhẹ tiết kiệm pin mang đi học đi làm");
+                }
+            }
+            case PC_BUILD -> sb.append(" | máy tính để bàn bộ pc lắp sẵn chơi game mượt livestream làm đồ họa học tập làm việc");
+            case KEYBOARD -> {
+                sb.append(" | bàn phím gõ phím nhập liệu chơi game làm việc văn phòng");
+                if (containsAny(rawFolded, " co ", " switch ", " mechanical ")) {
+                    sb.append(" bàn phím cơ gõ êm phản hồi tốt độ bền cao");
+                }
+                if (containsAny(rawFolded, " khong day ", " wireless ", " bluetooth ")) {
+                    sb.append(" bàn phím không dây gọn gàng mang đi tiện lợi");
+                }
+            }
+            case MOUSE -> {
+                sb.append(" | chuột máy tính điều khiển chính xác làm việc chơi game");
+                if (containsAny(rawFolded, " khong day ", " wireless ", " bluetooth ")) {
+                    sb.append(" chuột không dây gọn nhẹ tiện lợi");
+                }
+                if (containsAny(rawFolded, " gaming ", " dpi ")) {
+                    sb.append(" chuột gaming nhạy mượt");
+                }
+            }
+            case MOUSEPAD -> sb.append(" | lót chuột bàn di chuột bề mặt mịn di chuột mượt mà chính xác");
+            case HEADSET -> sb.append(" | tai nghe âm thanh rõ nét nghe nhạc chơi game học online họp trực tuyến micro đàm thoại");
+            case SPEAKER -> sb.append(" | loa máy tính soundbar nghe nhạc xem phim giải trí âm thanh sống động");
+            case WEBCAM -> sb.append(" | webcam camera gọi video học online họp trực tuyến zoom teams livestream hình ảnh rõ nét");
+        }
+    }
+
+    private static boolean hasHighCoreOrTierCpu(String rawFolded) {
+        if (containsAny(rawFolded, " ryzen 7 ", " ryzen 9 ", " core i7 ", " core i9 ", " ultra 7 ", " ultra 9 ", " 16 luong ", " 20 ", " 24 ", " 28 ")) {
+            return true;
+        }
+        Matcher m = Pattern.compile("\\b(\\d{1,2})\\s+nhan\\b").matcher(rawFolded);
+        while (m.find()) {
+            try {
+                if (Integer.parseInt(m.group(1)) >= 8) return true;
+            } catch (NumberFormatException ignored) { }
+        }
+        return false;
     }
 
     private static void appendField(StringBuilder sb, String value) {
@@ -445,84 +761,43 @@ public class VectorSearchService {
     private record ConceptRule(int axis, float weight, String[] triggers) {}
 
     private static final List<ConceptRule> CONCEPT_RULES = List.of(
-            // Axis 0: CPU / Processor
-            new ConceptRule(0, 3.0f, new String[]{
-                    "cpu", "vi xu ly", "bo xu ly", "chip", "processor", "ryzen", "core i", "socket am5", "nhan", "luong", "xung nhip"
-            }),
-            // Axis 1: VGA / GPU / Graphics Card
-            new ConceptRule(1, 3.0f, new String[]{
-                    "vga", "gpu", "card do hoa", "card man hinh", "card roi", "radeon", "rx 7600", "rtx", "geforce", "gddr6", "vram", "stream processor"
-            }),
-            // Axis 2: RAM / Memory
-            new ConceptRule(2, 3.0f, new String[]{
-                    "ram", "bo nho trong", "bo nho ram", "memory", "ddr5", "ddr4", "vengeance", "corsair", "2x16gb", "5600mt", "cl36", "nang cap ram"
-            }),
-            // Axis 3: SSD / Storage
-            new ConceptRule(3, 3.0f, new String[]{
-                    "ssd", "o cung", "luu tru", "storage", "nvme", "m.2", "pcie 4.0", "pcie 5.0", "990 evo", "990 pro", "1tb", "2tb", "dung luong"
-            }),
-            // Axis 4: Gaming / FPS / Smooth Gameplay
-            new ConceptRule(4, 2.6f, new String[]{
-                    "choi game", "chien game", "game", "gaming", "fps", "muot", "aaa", "esports", "3d v-cache", "7800x3d", "rx 7600", "radeon", "card do hoa", "16gb gddr6"
-            }),
-            // Axis 5: Graphics Design / Video Editing / 3D Rendering
-            new ConceptRule(5, 2.5f, new String[]{
-                    "do hoa", "thiet ke", "dung phim", "render", "edit video", "3d", "photoshop", "premiere", "blender", "autocad", "sang tao", "16gb gddr6", "990 pro", "8 nhan", "16 luong", "32gb"
-            }),
-            // Axis 6: Multitasking / Programming / Heavy Workload
-            new ConceptRule(6, 2.4f, new String[]{
-                    "da nhiem", "mo nhieu tab", "nhieu ung dung", "lap trinh", "code", "may ao", "docker", "32gb", "2x16gb", "8 nhan", "16 luong", "ddr5"
-            }),
-            // Axis 7: Power Efficient / Cool / Office / Study
-            new ConceptRule(7, 2.4f, new String[]{
-                    "tiet kiem dien", "mat me", "it ton dien", "65w", "tdp 65w", "hoc tap", "van phong", "sinh vien", "do hoa tich hop", "9700x", "7600x"
-            }),
-            // Axis 8: High Speed / Fast Boot / High Bandwidth
-            new ConceptRule(8, 2.4f, new String[]{
-                    "toc do cao", "sieu nhanh", "nhanh", "khoi dong nhanh", "load game", "chep file", "copy", "bang thong", "nvme", "pcie", "990 pro", "990 evo", "5600mt"
-            }),
-            // Axis 9: High-End / Flagship / Best Performance
-            new ConceptRule(9, 2.2f, new String[]{
-                    "cao cap", "manh nhat", "dinh cao", "flagship", "hi-end", "pro", "7800x3d", "9700x", "990 pro", "3d v-cache", "96mb", "dong 9000"
-            }),
-            // Axis 10: Budget / Value / Mainstream
-            new ConceptRule(10, 2.2f, new String[]{
-                    "gia re", "tam trung", "tiet kiem", "hop ly", "ngan sach", "pho thong", "7600x", "ryzen 5", "990 evo"
-            }),
-            // Axis 11: High Capacity / Large Memory
-            new ConceptRule(11, 2.0f, new String[]{
-                    "dung luong lon", "luu tru nhieu", "bo nho lon", "1tb", "32gb", "16gb", "96mb"
-            }),
-            // Axis 12: AM5 / DDR5 Next-Gen Platform
-            new ConceptRule(12, 1.8f, new String[]{
-                    "am5", "socket am5", "ddr5", "pcie 5.0", "the he moi", "nang cap"
-            }),
-            // Axis 13: Brand AMD
-            new ConceptRule(13, 2.2f, new String[]{"amd", "ryzen", "radeon", "7600x", "7800x3d", "9700x", "rx 7600"}),
-            // Axis 14: Brand Samsung
-            new ConceptRule(14, 2.2f, new String[]{"samsung", "990 evo", "990 pro", "mz-v9"}),
-            // Axis 15: Brand Corsair
-            new ConceptRule(15, 2.2f, new String[]{"corsair", "vengeance", "cmk32"}),
-            // Axis 16: 6-Core CPU
-            new ConceptRule(16, 2.0f, new String[]{"6 nhan", "12 luong", "ryzen 5", "7600x", "105w"}),
-            // Axis 17: 8-Core CPU
-            new ConceptRule(17, 2.0f, new String[]{"8 nhan", "16 luong", "ryzen 7", "7800x3d", "9700x"}),
-            // Axis 18: 16GB VRAM GPU
-            new ConceptRule(18, 2.2f, new String[]{"16gb gddr6", "rx 7600 xt", "2048 stream", "32 compute", "128-bit"}),
-            // Axis 19: 3D V-Cache / Large L3 Cache
-            new ConceptRule(19, 2.4f, new String[]{"3d v-cache", "v-cache", "96mb", "l3 96mb", "7800x3d"}),
-            // Axis 20: NVMe Pro Tier
-            new ConceptRule(20, 2.2f, new String[]{"990 pro", "mz-v9p1t0bw", "pro nvme"}),
-            // Axis 21: NVMe Evo Tier
-            new ConceptRule(21, 2.2f, new String[]{"990 evo", "mz-v9e1t0bw", "evo nvme", "pcie 5.0 x2"})
+            new ConceptRule(0, 3.0f, new String[]{"cpu", "vi xu ly", "bo xu ly", "chip", "processor", "ryzen", "core i", "core ultra", "socket am4", "socket am5", "socket 1700", "socket 1851", "tdp", "x3d", "v cache"}),
+            new ConceptRule(1, 3.0f, new String[]{"vga", "gpu", "card do hoa", "card man hinh", "card roi", "geforce", "radeon", "rtx", "gtx", "gddr6", "gddr7", "vram", "stream processor"}),
+            new ConceptRule(2, 3.0f, new String[]{"mainboard", "bo mach chu", "micro atx", "atx", "itx", "khe ram", "b650", "b760", "z790", "z890", "h610", "x870"}),
+            new ConceptRule(3, 3.0f, new String[]{"ram", "bo nho trong", "bo nho ram", "memory", "ddr5", "ddr4", "cl36", "cl30", "nang cap ram", "bo nho da nhiem"}),
+            new ConceptRule(4, 3.0f, new String[]{"ssd", "nvme", "m.2", "pcie 4.0", "pcie 5.0", "toc do doc", "toc do ghi", "sata iii"}),
+            new ConceptRule(5, 3.0f, new String[]{"hdd", "o cung co", "o cung di dong", "sao luu"}),
+            new ConceptRule(6, 2.8f, new String[]{"the nho", "microsd", "sdxc", "flash", "usb"}),
+            new ConceptRule(7, 3.0f, new String[]{"nguon may tinh", "bo nguon", "psu", "80 plus", "cybenetics", "modular", "cong suat"}),
+            new ConceptRule(8, 3.0f, new String[]{"vo case", "case may tinh", "thung may", "mid tower", "airflow", "tempered glass"}),
+            new ConceptRule(9, 3.0f, new String[]{"tan nhiet", "quat may tinh", "fan case", "lam mat", "tan nhiet khi", "tan nhiet nuoc", "aio", "do on"}),
+            new ConceptRule(10, 3.0f, new String[]{"man hinh", "monitor", "inch", "tan so quet", "tam nen", "ips", "oled", "full hd", "2k", "4k", "uhd", "144hz", "180hz", "240hz", "300hz"}),
+            new ConceptRule(11, 3.0f, new String[]{"laptop", "may tinh xach tay", "notebook", "ultrabook", "win 11", "he dieu hanh", "mong nhe"}),
+            new ConceptRule(12, 3.0f, new String[]{"pc gaming", "may bo", "may tinh de ban", "may tinh ban", "thung pc", "bo pc"}),
+            new ConceptRule(13, 3.0f, new String[]{"ban phim", "keyboard", "phim co", "switch", "keycap", "tkl"}),
+            new ConceptRule(14, 3.0f, new String[]{"chuot", "mouse", "dpi"}),
+            new ConceptRule(15, 3.0f, new String[]{"lot chuot", "ban di chuot", "pad chuot", "mousepad"}),
+            new ConceptRule(16, 3.0f, new String[]{"tai nghe", "headset", "headphone", "earphone", "microphone", "mic"}),
+            new ConceptRule(17, 3.0f, new String[]{"loa", "soundbar", "speaker", "am thanh"}),
+            new ConceptRule(18, 3.0f, new String[]{"webcam", "khung hinh", "livestream", "camera"}),
+            new ConceptRule(19, 2.6f, new String[]{"choi game", "chien game", "game", "gaming", "fps", "muot", "aaa", "esports", "v cache", "x3d", "tan so quet cao", "144hz", "180hz", "240hz", "300hz", "rtx", "radeon"}),
+            new ConceptRule(20, 2.5f, new String[]{"do hoa", "thiet ke", "dung phim", "render", "edit video", "3d", "photoshop", "premiere", "blender", "autocad", "sang tao", "proart", "2k", "4k", "oled", "ips", "16gb", "32gb"}),
+            new ConceptRule(21, 2.4f, new String[]{"da nhiem", "mo nhieu tab", "nhieu ung dung", "lap trinh", "code", "may ao", "docker", "32gb", "64gb", "16 luong"}),
+            new ConceptRule(22, 2.4f, new String[]{"tiet kiem dien", "mat me", "it ton dien", "em ai", "65w", "45w", "35w", "hoc tap", "van phong", "sinh vien", "mong nhe", "do hoa tich hop"}),
+            new ConceptRule(23, 2.4f, new String[]{"toc do cao", "sieu nhanh", "nhanh", "khoi dong nhanh", "load game", "chep file", "copy", "bang thong", "nvme", "pcie", "ddr5", "6000mhz", "5600mt"}),
+            new ConceptRule(24, 2.4f, new String[]{"khong day", "wireless", "bluetooth", "di dong", "portable", "mang di", "gon nhe"}),
+            new ConceptRule(25, 2.1f, new String[]{"dung luong lon", "luu tru nhieu", "bo nho lon", "1tb", "2tb", "4tb", "32gb", "64gb", "96mb", "104mb"}),
+            new ConceptRule(26, 2.2f, new String[]{"cao cap", "manh nhat", "dinh cao", "flagship", "hi end", "pro", "ultra 9", "ryzen 9", "x3d", "rtx 50", "850w", "1000w", "platinum", "gold", "x870", "z890", "cong suat lon"}),
+            new ConceptRule(27, 2.1f, new String[]{"gia re", "tam trung", "tiet kiem", "hop ly", "ngan sach", "pho thong", "ryzen 5", "core i5", "ultra 5", "evo", "bronze", "550w"}),
+            new ConceptRule(28, 2.4f, new String[]{"hoc online", "hop truc tuyen", "goi video", "zoom", "meet", "teams", "livestream", "stream", "microphone", "webcam"}),
+            new ConceptRule(29, 2.2f, new String[]{"phim co", "go em", "switch", "dpi", "cam bien", "phan hoi", "chinh xac", "0.3 ms", "0.5 ms", "1 ms"}),
+            new ConceptRule(30, 1.9f, new String[]{"rgb", "led", "kinh cuong luc", "tempered glass", "trang", "den", "bac", "dep", "decor"}),
+            new ConceptRule(31, 1.9f, new String[]{"am5", "1851", "ddr5", "pcie 5.0", "atx 3.1", "wifi 7", "wifi 6", "gddr7", "the he moi", "nang cap"})
     );
 
     private static final Set<String> STOP_WORDS = Set.of(
-            "la", "cua", "va", "cho", "voi", "nhung", "cac", "mot", "co", "duoc", "trong", "den", "khi",
-            "theo", "tren", "duoi", "nay", "do", "rat", "can", "muon", "tim", "mua", "ban", "loai", "nao",
-            "tot", "nhat", "may", "tinh", "linh", "kien", "pc", "san", "pham", "hang", "chinh", "gia",
-            "tham", "khao", "demo", "chua", "doi", "chieu", "thi", "truong", "hien", "tai", "thong", "so",
-            "trang", "nha", "xuat", "xem", "docs", "anh", "minh", "hoa", "mau"
+            "la", "cua", "va", "voi", "nhung", "cac", "mot", "duoc", "khi", "theo", "nay",
+            "rat", "can", "muon", "tim", "mua", "nao", "chua", "xem", "docs"
     );
 
     public float[] computeLocalEmbedding(String rawText, boolean isDocument) {
@@ -531,12 +806,14 @@ public class VectorSearchService {
 
         String lower = normalizeText(rawText);
         String folded = foldDiacritics(lower);
+        String paddedFolded = " " + normalizeForMatch(folded) + " ";
+        String paddedLower = " " + normalizeForMatch(lower) + " ";
 
-        // 1. Activate semantic concept dimensions (0..31)
+        // 1. Activate semantic concept dimensions (0..31) with boundary-safe matching
         for (ConceptRule rule : CONCEPT_RULES) {
             int matches = 0;
             for (String trigger : rule.triggers()) {
-                if (folded.contains(trigger) || lower.contains(trigger)) {
+                if (matchesTrigger(paddedFolded, paddedLower, trigger)) {
                     matches++;
                 }
             }
@@ -555,10 +832,8 @@ public class VectorSearchService {
             String tok = foldedTokens.get(i);
             if (STOP_WORDS.contains(tok) || tok.length() < 2) continue;
 
-            // Unigram (folded)
             projectHash(vec, "u:" + tok, 1.35f, hashSpace);
 
-            // Bigram (folded)
             if (i + 1 < foldedTokens.size()) {
                 String next = foldedTokens.get(i + 1);
                 if (!STOP_WORDS.contains(next)) {
@@ -566,7 +841,6 @@ public class VectorSearchService {
                 }
             }
 
-            // Character 3-grams for model codes and typo resilience
             if (tok.length() >= 3) {
                 for (int c = 0; c <= tok.length() - 3; c++) {
                     projectHash(vec, "g:" + tok.substring(c, c + 3), 0.30f, hashSpace);
@@ -581,6 +855,20 @@ public class VectorSearchService {
         }
 
         return l2Normalize(vec);
+    }
+
+    private static boolean matchesTrigger(String paddedFolded, String paddedLower, String trigger) {
+        if ("x3d".equals(trigger) || "v cache".equals(trigger)) {
+            return paddedFolded.contains(trigger);
+        }
+        String spaced = " " + trigger + " ";
+        return paddedFolded.contains(spaced) || paddedLower.contains(spaced);
+    }
+
+    private static String normalizeForMatch(String text) {
+        if (text == null || text.isBlank()) return "";
+        String folded = foldDiacritics(text.toLowerCase(Locale.ROOT));
+        return folded.replaceAll("[^\\p{L}\\p{N}.]+", " ").replaceAll("\\s+", " ").trim();
     }
 
     private static void projectHash(float[] vec, String feature, float weight, int hashSpace) {
@@ -608,48 +896,214 @@ public class VectorSearchService {
         String qFolded = foldDiacritics(normalizeText(rawQuery));
         String nameFolded = foldDiacritics(normalizeText(p.getName()));
         String codeFolded = foldDiacritics(normalizeText(p.getCode()));
+        String brandFolded = foldDiacritics(normalizeText(p.getBrand()));
         String summaryFolded = foldDiacritics(normalizeText(p.getConfigSummary()));
         String catFolded = p.getCategory() != null ? foldDiacritics(normalizeText(p.getCategory().getName())) : "";
+        StringBuilder specSb = new StringBuilder();
+        for (Map.Entry<CategoryAttribute, String> spec : p.getSpecs()) {
+            if (spec.getValue() != null && !spec.getValue().isBlank()) {
+                specSb.append(' ').append(foldDiacritics(normalizeText(spec.getValue())));
+            }
+        }
 
         if (nameFolded.contains(qFolded) || codeFolded.contains(qFolded)) {
             return 1.0;
         }
-        if (summaryFolded.contains(qFolded)) {
+        if (summaryFolded.contains(qFolded) || brandFolded.equals(qFolded)) {
             return 0.85;
         }
         List<String> qTokens = tokenize(qFolded).stream()
-                .filter(t -> t.length() >= 2 && !STOP_WORDS.contains(t))
+                .filter(t -> !STOP_WORDS.contains(t) && (t.length() >= 2 || qFolded.length() <= 2))
                 .toList();
         if (qTokens.isEmpty()) return 0.0;
 
-        String combined = nameFolded + " " + codeFolded + " " + summaryFolded + " " + catFolded;
-        long matched = qTokens.stream().filter(combined::contains).count();
-        return (double) matched / qTokens.size();
+        String combined = nameFolded + " " + codeFolded + " " + brandFolded + " " + summaryFolded + " " + catFolded + specSb;
+        List<String> targetWords = tokenize(combined);
+
+        double matchedScore = 0.0;
+        for (String qt : qTokens) {
+            if (combined.contains(qt)) {
+                matchedScore += 1.0;
+            } else if (qt.length() >= 2 || qFolded.length() <= 2) {
+                boolean prefixHit = targetWords.stream().anyMatch(w -> w.startsWith(qt));
+                if (prefixHit) {
+                    matchedScore += 0.85;
+                }
+            }
+        }
+        return matchedScore / qTokens.size();
     }
 
     /**
-     * Returns explicit hardware type indices mentioned in a query:
-     * 0 = CPU, 1 = VGA/GPU, 2 = RAM, 3 = SSD/Storage.
+     * Detects explicit hardware/product categories requested in a user query,
+     * masking multi-word phrases first so composite terms (e.g. "card màn hình", "lót chuột")
+     * are never confused with "màn hình" or "chuột".
      */
-    private Set<Integer> detectExplicitHardwareTypes(String query) {
-        String f = " " + foldDiacritics(normalizeText(query)) + " ";
-        Set<Integer> types = new HashSet<>();
-        if (containsAny(f, " cpu ", " vi xu ly ", " bo xu ly ", " chip ", " ryzen ", " core i ")) types.add(0);
-        if (containsAny(f, " vga ", " gpu ", " card man hinh ", " card do hoa ", " card roi ", " radeon ", " rtx ", " rx ")) types.add(1);
-        if (containsAny(f, " ram ", " bo nho trong ", " bo nho da nhiem ", " ddr5 ", " ddr4 ", " vengeance ")) types.add(2);
-        if (containsAny(f, " ssd ", " o cung ", " nvme ", " luu tru ")) types.add(3);
+    public Set<HardwareCategory> detectQueryCategories(String query) {
+        String masked = " " + normalizeForMatch(query) + " ";
+        EnumSet<HardwareCategory> types = EnumSet.noneOf(HardwareCategory.class);
+
+        if (maskIfPresent(masked, " card man hinh ", " card do hoa ", " card roi ", " vga ", " gpu ", " geforce ", " radeon ")) {
+            types.add(HardwareCategory.VGA);
+            masked = maskReplace(masked, " card man hinh ", " card do hoa ", " card roi ", " vga ", " gpu ", " geforce ", " radeon ");
+        }
+        if (maskIfPresent(masked, " lot chuot ", " ban di chuot ", " pad chuot ", " mousepad ")) {
+            types.add(HardwareCategory.MOUSEPAD);
+            masked = maskReplace(masked, " lot chuot ", " ban di chuot ", " pad chuot ", " mousepad ");
+        }
+        if (maskIfPresent(masked, " ban phim ", " keyboard ", " keycap ")) {
+            types.add(HardwareCategory.KEYBOARD);
+            masked = maskReplace(masked, " ban phim ", " keyboard ", " keycap ");
+        }
+        if (maskIfPresent(masked, " chuot ", " mouse ")) {
+            types.add(HardwareCategory.MOUSE);
+            masked = maskReplace(masked, " chuot ", " mouse ");
+        }
+        if (maskIfPresent(masked, " tai nghe ", " headset ", " headphone ", " earphone ")) {
+            types.add(HardwareCategory.HEADSET);
+            masked = maskReplace(masked, " tai nghe ", " headset ", " headphone ", " earphone ");
+        }
+        if (maskIfPresent(masked, " loa ", " soundbar ", " speaker ")) {
+            types.add(HardwareCategory.SPEAKER);
+            masked = maskReplace(masked, " loa ", " soundbar ", " speaker ");
+        }
+        if (maskIfPresent(masked, " webcam ")) {
+            types.add(HardwareCategory.WEBCAM);
+            masked = maskReplace(masked, " webcam ");
+        }
+        if (maskIfPresent(masked, " man hinh ", " monitor ")) {
+            types.add(HardwareCategory.MONITOR);
+            masked = maskReplace(masked, " man hinh ", " monitor ");
+        }
+        if (maskIfPresent(masked, " laptop ", " may tinh xach tay ", " notebook ", " ultrabook ", " macbook ")) {
+            types.add(HardwareCategory.LAPTOP);
+            masked = maskReplace(masked, " laptop ", " may tinh xach tay ", " notebook ", " ultrabook ", " macbook ");
+        }
+        if (maskIfPresent(masked, " pc gaming ", " may bo ", " may tinh de ban ", " may tinh ban ", " thung pc ", " bo pc ")) {
+            types.add(HardwareCategory.PC_BUILD);
+            masked = maskReplace(masked, " pc gaming ", " may bo ", " may tinh de ban ", " may tinh ban ", " thung pc ", " bo pc ");
+        }
+        if (maskIfPresent(masked, " mainboard ", " bo mach chu ", " main may tinh ")) {
+            types.add(HardwareCategory.MAINBOARD);
+            masked = maskReplace(masked, " mainboard ", " bo mach chu ", " main may tinh ");
+        }
+        if (maskIfPresent(masked, " nguon may tinh ", " bo nguon ", " psu ", " nguon ")) {
+            types.add(HardwareCategory.PSU);
+            masked = maskReplace(masked, " nguon may tinh ", " bo nguon ", " psu ", " nguon ");
+        }
+        if (maskIfPresent(masked, " tan nhiet ", " quat may tinh ", " quat case ", " fan case ", " aio ")) {
+            types.add(HardwareCategory.COOLING);
+            masked = maskReplace(masked, " tan nhiet ", " quat may tinh ", " quat case ", " fan case ", " aio ");
+        }
+        if (maskIfPresent(masked, " vo case ", " case may tinh ", " thung may ", " case ")) {
+            types.add(HardwareCategory.CASE);
+            masked = maskReplace(masked, " vo case ", " case may tinh ", " thung may ", " case ");
+        }
+        if (maskIfPresent(masked, " o cung di dong ", " o cung co ", " hdd ")) {
+            types.add(HardwareCategory.HDD);
+            masked = maskReplace(masked, " o cung di dong ", " o cung co ", " hdd ");
+        }
+        if (maskIfPresent(masked, " ssd ", " nvme ", " m.2 ")) {
+            types.add(HardwareCategory.SSD);
+            masked = maskReplace(masked, " ssd ", " nvme ", " m.2 ");
+        }
+        if (!types.contains(HardwareCategory.SSD) && !types.contains(HardwareCategory.HDD)
+                && maskIfPresent(masked, " o cung ", " luu tru ")) {
+            types.add(HardwareCategory.SSD);
+            types.add(HardwareCategory.HDD);
+        }
+        boolean hasOtherUsbContext = masked.contains(" o cung ") || !types.isEmpty();
+        if (maskIfPresent(masked, " the nho ", " microsd ", " sdxc ") || (!hasOtherUsbContext && masked.contains(" usb "))) {
+            types.add(HardwareCategory.FLASH_STORAGE);
+        }
+        if (maskIfPresent(masked, " ram ", " bo nho trong ", " bo nho da nhiem ", " ddr4 ", " ddr5 ")) {
+            types.add(HardwareCategory.RAM);
+        }
+        if (maskIfPresent(masked, " cpu ", " vi xu ly ", " bo xu ly ", " chip ", " ryzen ", " core i ", " core ultra ")) {
+            types.add(HardwareCategory.CPU);
+        }
+
+        // Composite system rule: querying a laptop or desktop build with specs must not penalize the system.
+        if (types.contains(HardwareCategory.LAPTOP)) {
+            return EnumSet.of(HardwareCategory.LAPTOP);
+        }
+        if (types.contains(HardwareCategory.PC_BUILD)) {
+            return EnumSet.of(HardwareCategory.PC_BUILD);
+        }
         return types;
     }
 
-    private int detectProductHardwareType(Product p) {
-        String cat = p.getCategory() != null ? foldDiacritics(normalizeText(p.getCategory().getName())) : "";
-        String code = foldDiacritics(normalizeText(p.getCode()));
-        String summary = foldDiacritics(normalizeText(p.getConfigSummary()));
-        if (cat.contains("cpu") || code.startsWith("cpu") || summary.startsWith("cpu")) return 0;
-        if (cat.contains("vga") || cat.contains("gpu") || code.startsWith("vga") || summary.startsWith("vga")) return 1;
-        if (cat.contains("ram") || code.startsWith("ram") || summary.startsWith("ram")) return 2;
-        if (cat.contains("ssd") || cat.contains("o cung") || code.startsWith("ssd") || summary.startsWith("ssd")) return 3;
-        return -1;
+    private static boolean maskIfPresent(String paddedText, String... phrases) {
+        for (String phrase : phrases) {
+            if (paddedText.contains(phrase)) return true;
+        }
+        return false;
+    }
+
+    private static String maskReplace(String paddedText, String... phrases) {
+        String out = paddedText;
+        for (String phrase : phrases) {
+            out = out.replace(phrase, " ");
+        }
+        return out;
+    }
+
+    public HardwareCategory detectProductCategory(Product p) {
+        Category cat = p.getCategory();
+        if (cat != null) {
+            HardwareCategory fromCat = categoryFromName(cat.getName());
+            if (fromCat != null) return fromCat;
+            if (cat.getParent() != null) {
+                HardwareCategory fromParent = categoryFromName(cat.getParent().getName());
+                if (fromParent != null) return fromParent;
+            }
+        }
+        String code = p.getCode() == null ? "" : p.getCode().toLowerCase(Locale.ROOT);
+        if (code.startsWith("cpu-") || code.startsWith("ps-cpu-")) return HardwareCategory.CPU;
+        if (code.startsWith("vga-") || code.startsWith("ps-vga-")) return HardwareCategory.VGA;
+        if (code.startsWith("ps-mb-")) return HardwareCategory.MAINBOARD;
+        if (code.startsWith("ram-") || code.startsWith("ps-ram-")) return HardwareCategory.RAM;
+        if (code.startsWith("ssd-") || code.startsWith("ps-ssd-")) return HardwareCategory.SSD;
+        if (code.startsWith("ps-hdd-")) return HardwareCategory.HDD;
+        if (code.startsWith("ps-card-") || code.startsWith("ps-usb-")) return HardwareCategory.FLASH_STORAGE;
+        if (code.startsWith("ps-psu-")) return HardwareCategory.PSU;
+        if (code.startsWith("ps-case-")) return HardwareCategory.CASE;
+        if (code.startsWith("ps-cool-") || code.startsWith("ps-fan-")) return HardwareCategory.COOLING;
+        if (code.startsWith("ps-mon-")) return HardwareCategory.MONITOR;
+        if (code.startsWith("ps-lap-")) return HardwareCategory.LAPTOP;
+        if (code.startsWith("ps-pc-")) return HardwareCategory.PC_BUILD;
+        if (code.startsWith("ps-kb-")) return HardwareCategory.KEYBOARD;
+        if (code.startsWith("ps-mou-")) return HardwareCategory.MOUSE;
+        if (code.startsWith("ps-pad-")) return HardwareCategory.MOUSEPAD;
+        if (code.startsWith("ps-hs-")) return HardwareCategory.HEADSET;
+        if (code.startsWith("ps-spk-")) return HardwareCategory.SPEAKER;
+        if (code.startsWith("ps-cam-")) return HardwareCategory.WEBCAM;
+        return categoryFromName(p.getConfigSummary());
+    }
+
+    private static HardwareCategory categoryFromName(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String f = " " + normalizeForMatch(raw) + " ";
+        if (f.contains(" lot chuot ") || f.contains(" mousepad ")) return HardwareCategory.MOUSEPAD;
+        if (f.contains(" card man hinh ") || f.contains(" card do hoa ") || f.contains(" vga ")) return HardwareCategory.VGA;
+        if (f.contains(" tan nhiet ") || f.contains(" quat may tinh ") || f.contains(" fan case ")) return HardwareCategory.COOLING;
+        if (f.contains(" nguon may tinh ") || f.contains(" psu ")) return HardwareCategory.PSU;
+        if (f.contains(" vo case ") || f.contains(" case ")) return HardwareCategory.CASE;
+        if (f.contains(" mainboard ")) return HardwareCategory.MAINBOARD;
+        if (f.contains(" the nho ") || f.contains(" usb ")) return HardwareCategory.FLASH_STORAGE;
+        if (f.contains(" hdd ")) return HardwareCategory.HDD;
+        if (f.contains(" ssd ")) return HardwareCategory.SSD;
+        if (f.contains(" ram ")) return HardwareCategory.RAM;
+        if (f.contains(" cpu ")) return HardwareCategory.CPU;
+        if (f.contains(" laptop ")) return HardwareCategory.LAPTOP;
+        if (f.contains(" pc gaming ") || f.contains(" may bo ")) return HardwareCategory.PC_BUILD;
+        if (f.contains(" man hinh ")) return HardwareCategory.MONITOR;
+        if (f.contains(" ban phim ")) return HardwareCategory.KEYBOARD;
+        if (f.contains(" chuot ")) return HardwareCategory.MOUSE;
+        if (f.contains(" tai nghe ")) return HardwareCategory.HEADSET;
+        if (f.contains(" loa ")) return HardwareCategory.SPEAKER;
+        if (f.contains(" webcam ")) return HardwareCategory.WEBCAM;
+        return null;
     }
 
     private static boolean containsAny(String haystack, String... needles) {

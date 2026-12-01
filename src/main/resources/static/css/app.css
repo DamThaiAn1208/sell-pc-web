@@ -804,15 +804,25 @@ summary{padding-block:10px}
 /* Product page bottom buy bar: keep the footer's last row clear of it. */
 .sticky-buy:not([hidden])+.site-footer{padding-bottom:84px}
 /* Header search suggestions. */
-.search-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);overflow:hidden}
+.search-suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);max-height:78vh;overflow-y:auto}
 .search-suggest[hidden]{display:none}
-.search-suggest a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px;color:var(--ink);font-size:13px}
+.search-suggest-label{padding:8px 14px 4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#fafbfe;border-top:1px solid var(--border)}
+.search-suggest-label:first-child{border-top:0}
+.search-suggest a{display:flex;align-items:center;gap:10px;padding:8px 14px;color:var(--ink);font-size:13px;text-decoration:none}
 .search-suggest a:hover,.search-suggest a:focus{background:var(--blue-light);outline:none}
-.search-suggest img{width:40px;height:40px;object-fit:contain}
-.search-suggest span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.search-suggest strong{color:var(--blue);white-space:nowrap}
+.search-suggest a.search-suggest-product{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px}
+.search-suggest img{width:44px;height:44px;object-fit:contain;border-radius:6px;background:#fff;border:1px solid var(--border);padding:2px}
+.search-suggest-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.search-suggest-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.search-suggest-name mark{background:#dce7ff;color:var(--blue);border-radius:3px;padding:0 2px;font-weight:600}
+.search-suggest-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.search-suggest-price{color:var(--blue);white-space:nowrap;font-size:13px}
+.search-suggest-tag{display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);flex:none}
+.search-suggest-tag.is-category{padding:2px 8px;border-radius:999px;background:var(--blue-light);color:var(--blue);font-weight:600}
+.search-suggest-kw-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .search-suggest .search-suggest-all{display:block;text-align:center;border-top:1px solid var(--border);color:var(--blue);font-weight:600;padding:10px 14px;margin:0;font-size:13px}
 p.search-suggest-all{color:var(--muted)}
+@media(max-width:640px){.search-suggest a.search-suggest-product{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.search-suggest img{width:38px;height:38px}}
 /* Product page purchase policies. */
 .policy-list{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;border:1px solid var(--border);border-radius:10px;background:#fff}
 .policy-list a{display:flex;align-items:center;gap:10px;min-height:36px;color:var(--ink);font-size:13px;font-weight:500}
