@@ -224,6 +224,17 @@ public class CatalogService {
     }
 
     public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
+        // Giá viết trong câu tìm được đổi thành bộ lọc; ô lọc giá khách tự chọn thì được ưu tiên.
+        QueryPrice written=q==null?null:QueryPrice.parse(q);
+        if(written==null || !written.found()){
+            return filteredSearch(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page,fastMode);
+        }
+        boolean chosen=minPrice!=null || maxPrice!=null;
+        return filteredSearch(written.remainingQuery(),categoryId,brand,chosen?minPrice:written.min(),chosen?maxPrice:written.max(),
+                cpu,ram,gpu,sort,page,fastMode);
+    }
+
+    private SemanticSearchResult filteredSearch(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
         if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         Set<Long> ids=visibleCategoryIds(categoryId);
