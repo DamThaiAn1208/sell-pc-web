@@ -303,7 +303,15 @@ public class VectorSearchService {
                 : computeQueryEmbedding(query);
         float[] localQueryVec = LOCAL_MODEL.equals(queryEmb.modelName()) ? queryEmb.vector() : null;
 
-        Set<HardwareCategory> queryCategories = detectQueryCategories(query);
+        Set<HardwareCategory> detected = detectQueryCategories(query);
+        // "máy chơi game", "máy tính" là cách nói chung: không có máy bộ nào để chọn thì vẫn gợi ý linh kiện.
+        Set<HardwareCategory> queryCategories = isGenericMachine(query)
+                && candidates.stream().noneMatch(p -> detected.contains(detectProductCategory(p)))
+                ? Set.of() : detected;
+        // Vector tại máy chỉ hiểu các chủ đề đã khai báo. Câu không nêu loại hàng, không chạm chủ đề nào
+        // thì chỉ khớp ngẫu nhiên theo mặt chữ, nên phải trùng phần lớn các từ mới được tính.
+        boolean needsWordMatch = queryCategories.isEmpty() && LOCAL_MODEL.equals(queryEmb.modelName())
+                && !touchesConcept(queryEmb.vector());
         List<ScoredProduct> results = new ArrayList<>();
 
         for (Product product : candidates) {
@@ -321,6 +329,7 @@ public class VectorSearchService {
 
             double cosine = Math.max(0.0, cosineSimilarity(qVec, prodVec));
             double lexical = lexicalMatchScore(query, product);
+            if (needsWordMatch && lexical < 0.65) continue;
 
             double categoryAlignment = 1.0;
             if (!queryCategories.isEmpty()) {
@@ -800,11 +809,14 @@ public class VectorSearchService {
             "rat", "can", "muon", "tim", "mua", "nao", "chua", "xem", "docs"
     );
 
+    private static final Pattern VIETNAMESE_TO = Pattern.compile("(?<!\\p{L})đến(?!\\p{L})");
+
     public float[] computeLocalEmbedding(String rawText, boolean isDocument) {
         float[] vec = new float[LOCAL_DIMENSIONS];
         if (rawText == null || rawText.isBlank()) return vec;
 
-        String lower = normalizeText(rawText);
+        // Bỏ chữ "đến" trước khi bỏ dấu, kẻo nó thành "den" và bị tính là màu đen.
+        String lower = VIETNAMESE_TO.matcher(normalizeText(rawText)).replaceAll(" ");
         String folded = foldDiacritics(lower);
         String paddedFolded = " " + normalizeForMatch(folded) + " ";
         String paddedLower = " " + normalizeForMatch(lower) + " ";
@@ -892,47 +904,69 @@ public class VectorSearchService {
         return dot / (Math.sqrt(normA) * Math.sqrt(normB));
     }
 
+    /**
+     * Khớp theo từ nguyên vẹn: "in" không được tính là có trong "gaming", "ghế" không có trong "nghe".
+     * Chỉ từ đang gõ dở (câu một từ, hoặc từ cuối từ 3 ký tự) mới được khớp phần đầu.
+     */
     private double lexicalMatchScore(String rawQuery, Product p) {
-        String qFolded = foldDiacritics(normalizeText(rawQuery));
-        String nameFolded = foldDiacritics(normalizeText(p.getName()));
-        String codeFolded = foldDiacritics(normalizeText(p.getCode()));
-        String brandFolded = foldDiacritics(normalizeText(p.getBrand()));
-        String summaryFolded = foldDiacritics(normalizeText(p.getConfigSummary()));
-        String catFolded = p.getCategory() != null ? foldDiacritics(normalizeText(p.getCategory().getName())) : "";
-        StringBuilder specSb = new StringBuilder();
-        for (Map.Entry<CategoryAttribute, String> spec : p.getSpecs()) {
-            if (spec.getValue() != null && !spec.getValue().isBlank()) {
-                specSb.append(' ').append(foldDiacritics(normalizeText(spec.getValue())));
-            }
-        }
+        List<String> queryWords = words(rawQuery);
+        if (queryWords.isEmpty()) return 0.0;
+        String phrase = String.join(" ", queryWords);
+        boolean singleWord = queryWords.size() == 1;
+        boolean lastMayBePartial = singleWord || queryWords.get(queryWords.size() - 1).length() >= 3;
 
-        if (nameFolded.contains(qFolded) || codeFolded.contains(qFolded)) {
+        String name = String.join(" ", words(p.getName()));
+        String code = String.join(" ", words(p.getCode()));
+        if (containsPhrase(name, phrase, lastMayBePartial) || containsPhrase(code, phrase, lastMayBePartial)) {
             return 1.0;
         }
-        if (summaryFolded.contains(qFolded) || brandFolded.equals(qFolded)) {
+        String brand = String.join(" ", words(p.getBrand()));
+        String summary = String.join(" ", words(p.getConfigSummary()));
+        if (containsPhrase(summary, phrase, lastMayBePartial) || brand.equals(phrase)) {
             return 0.85;
         }
-        List<String> qTokens = tokenize(qFolded).stream()
-                .filter(t -> !STOP_WORDS.contains(t) && (t.length() >= 2 || qFolded.length() <= 2))
+        List<String> qTokens = queryWords.stream()
+                .filter(t -> !STOP_WORDS.contains(t) && (t.length() >= 2 || singleWord))
                 .toList();
         if (qTokens.isEmpty()) return 0.0;
 
-        String combined = nameFolded + " " + codeFolded + " " + brandFolded + " " + summaryFolded + " " + catFolded + specSb;
-        List<String> targetWords = tokenize(combined);
+        Set<String> targetWords = new HashSet<>(words(p.getName() + " " + p.getCode() + " " + brand + " " + summary));
+        if (p.getCategory() != null) targetWords.addAll(words(p.getCategory().getName()));
+        for (Map.Entry<CategoryAttribute, String> spec : p.getSpecs()) {
+            targetWords.addAll(words(spec.getValue()));
+        }
 
         double matchedScore = 0.0;
         for (String qt : qTokens) {
-            if (combined.contains(qt)) {
+            if (targetWords.contains(qt)) {
                 matchedScore += 1.0;
-            } else if (qt.length() >= 2 || qFolded.length() <= 2) {
-                boolean prefixHit = targetWords.stream().anyMatch(w -> w.startsWith(qt));
-                if (prefixHit) {
-                    matchedScore += 0.85;
-                }
+            } else if ((qt.length() >= 3 || singleWord) && targetWords.stream().anyMatch(w -> w.startsWith(qt))) {
+                matchedScore += 0.85;
             }
         }
         return matchedScore / qTokens.size();
     }
+
+    /** Các từ đã bỏ dấu; dấu chấm chỉ giữ khi nằm giữa hai chữ số ("24.5"); "rtx5060" tách như "rtx 5060". */
+    private static List<String> words(String text) {
+        String normalized = normalizeForMatch(text).replaceAll("(?<!\\d)\\.|\\.(?!\\d)", " ")
+                .replaceAll("(?<=[a-z]{3})(?=\\d{3})", " ").trim();
+        return normalized.isEmpty() ? List.of() : Arrays.asList(normalized.split("\\s+"));
+    }
+
+    private static boolean containsPhrase(String text, String phrase, boolean lastMayBePartial) {
+        return (" " + text + " ").contains(" " + phrase + (lastMayBePartial ? "" : " "));
+    }
+
+    private static boolean touchesConcept(float[] queryVector) {
+        for (int i = 0; i < Math.min(CONCEPT_DIMENSIONS, queryVector.length); i++) {
+            if (queryVector[i] != 0f) return true;
+        }
+        return false;
+    }
+
+    /** Từ nối đứng giữa thứ cần mua và thứ nó đi kèm: "nguồn <cho> rtx 5060", "main <hợp với> ryzen 7". */
+    private static final Pattern PURPOSE = Pattern.compile(" (?:cho|hop voi|di voi|lap voi|dung voi|tuong thich voi) ");
 
     /**
      * Detects explicit hardware/product categories requested in a user query,
@@ -940,7 +974,28 @@ public class VectorSearchService {
      * are never confused with "màn hình" or "chuột".
      */
     public Set<HardwareCategory> detectQueryCategories(String query) {
-        String masked = " " + normalizeForMatch(query) + " ";
+        String text = " " + normalizeForMatch(query) + " ";
+        Matcher purpose = PURPOSE.matcher(text);
+        if (purpose.find()) {
+            // Chỉ phần đứng trước từ nối là thứ khách cần; nếu phần đó không nêu loại nào thì xét cả câu.
+            Set<HardwareCategory> wanted = categoriesIn(text.substring(0, purpose.start() + 1));
+            if (!wanted.isEmpty()) return wanted;
+        }
+        return categoriesIn(text);
+    }
+
+    private static final String[] GAMING_MACHINE = {
+            " may choi game ", " may chien game ", " may gaming ", " dan may ", " cau hinh choi game "
+    };
+
+    private static boolean isGenericMachine(String query) {
+        String text = " " + normalizeForMatch(query) + " ";
+        return maskIfPresent(text, GAMING_MACHINE) || text.contains(" may tinh ");
+    }
+
+    /** {@code text} đã chuẩn hóa và có dấu cách ở hai đầu. */
+    private Set<HardwareCategory> categoriesIn(String text) {
+        String masked = text;
         EnumSet<HardwareCategory> types = EnumSet.noneOf(HardwareCategory.class);
 
         if (maskIfPresent(masked, " card man hinh ", " card do hoa ", " card roi ", " vga ", " gpu ", " geforce ", " radeon ")) {
@@ -983,9 +1038,9 @@ public class VectorSearchService {
             types.add(HardwareCategory.PC_BUILD);
             masked = maskReplace(masked, " pc gaming ", " may bo ", " may tinh de ban ", " may tinh ban ", " thung pc ", " bo pc ");
         }
-        if (maskIfPresent(masked, " mainboard ", " bo mach chu ", " main may tinh ")) {
+        if (maskIfPresent(masked, " mainboard ", " bo mach chu ", " main may tinh ", " main ")) {
             types.add(HardwareCategory.MAINBOARD);
-            masked = maskReplace(masked, " mainboard ", " bo mach chu ", " main may tinh ");
+            masked = maskReplace(masked, " mainboard ", " bo mach chu ", " main may tinh ", " main ");
         }
         if (maskIfPresent(masked, " nguon may tinh ", " bo nguon ", " psu ", " nguon ")) {
             types.add(HardwareCategory.PSU);
@@ -1029,6 +1084,19 @@ public class VectorSearchService {
         }
         if (types.contains(HardwareCategory.PC_BUILD)) {
             return EnumSet.of(HardwareCategory.PC_BUILD);
+        }
+        // "main ryzen 7" là tìm bo mạch cho chip đó, trừ khi khách gõ rõ cả "cpu".
+        if (types.contains(HardwareCategory.MAINBOARD) && !text.contains(" cpu ")) {
+            types.remove(HardwareCategory.CPU);
+        }
+        // Cách nói chung chung chỉ được tính khi câu không nêu linh kiện hay thiết bị nào ("ram pc" vẫn là RAM).
+        if (types.isEmpty()) {
+            if (maskIfPresent(text, GAMING_MACHINE) || text.contains(" pc ")) {
+                types.add(HardwareCategory.PC_BUILD);
+            } else if (text.contains(" may tinh ")) {
+                types.add(HardwareCategory.LAPTOP);
+                types.add(HardwareCategory.PC_BUILD);
+            }
         }
         return types;
     }
