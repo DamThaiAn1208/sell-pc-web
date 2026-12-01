@@ -12,6 +12,8 @@ import iuh.fit.webpc.repository.*;
 import iuh.fit.webpc.service.VectorSearchService.ScoredProduct;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.*;
@@ -34,6 +36,19 @@ public class CatalogService {
             boolean semanticActive,
             String activeModel,
             long indexedVectors) {}
+
+    public record SearchSuggestion(String label, String url, String type) {}
+
+    private static final List<String> POPULAR_SEMANTIC_QUERIES = List.of(
+            "máy chơi game mượt",
+            "laptop mỏng nhẹ học tập văn phòng",
+            "ổ cứng tốc độ cao làm đồ họa",
+            "màn hình chơi game tần số quét cao",
+            "card màn hình dựng phim 3D",
+            "bộ nhớ đa nhiệm mở nhiều tab",
+            "bàn phím cơ không dây",
+            "chip tiết kiệm điện mát mẻ"
+    );
 
     public CatalogService(ProductRepository products, CategoryRepository categories,
                           ObjectProvider<VectorSearchService> vectorSearch) {
@@ -174,6 +189,10 @@ public class CatalogService {
     }
 
     public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
+        return searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page,false);
+    }
+
+    public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
         if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
         if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
         Set<Long> ids=visibleCategoryIds(categoryId);
@@ -199,7 +218,7 @@ public class CatalogService {
         boolean hasQuery = q != null && !q.isBlank();
         if (hasQuery && vs != null) {
             List<Product> candidates = products.findAll(baseFilter);
-            List<ScoredProduct> scored = new ArrayList<>(vs.search(q, candidates));
+            List<ScoredProduct> scored = new ArrayList<>(vs.search(q, candidates, fastMode));
             applySecondarySort(scored, sort);
 
             Map<Long, Integer> scoreMap = new LinkedHashMap<>();
@@ -222,6 +241,77 @@ public class CatalogService {
             return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
         }) : baseFilter;
         return new SemanticSearchResult(products.findAll(filter,PageRequest.of(safePage,PAGE_SIZE,ordering)),Map.of(),false,modelName,indexedCount);
+    }
+
+    /** Returns up to 5 category, category+brand, or popular semantic search suggestions. */
+    public List<SearchSuggestion> suggestQueries(String rawQuery) {
+        if (rawQuery == null || rawQuery.isBlank()) {
+            return POPULAR_SEMANTIC_QUERIES.stream()
+                    .limit(5)
+                    .map(q -> new SearchSuggestion(q, "/products?q=" + urlEncode(q), "query"))
+                    .toList();
+        }
+        String qFolded = VectorSearchService.foldDiacritics(rawQuery.trim().toLowerCase(Locale.ROOT));
+        List<String> tokens = Arrays.stream(qFolded.split("\\s+")).filter(s -> !s.isBlank()).toList();
+        if (tokens.isEmpty()) return List.of();
+
+        Map<String, SearchSuggestion> result = new LinkedHashMap<>();
+
+        // 1. Visible category suggestions (up to 2)
+        int catCount = 0;
+        for (Category c : categories()) {
+            if (catCount >= 2) break;
+            String cFolded = VectorSearchService.foldDiacritics(c.getName().toLowerCase(Locale.ROOT));
+            if (matchesAllTokens(cFolded, qFolded, tokens)) {
+                addSuggestion(result, new SearchSuggestion(c.getName(), "/products?categoryId=" + c.getId(), "category"));
+                catCount++;
+            }
+        }
+
+        // 2. Category + brand combinations from active products (up to 2)
+        List<Product> active = products.findAll((root, query, cb) -> cb.isTrue(root.get("active")));
+        Set<String> seenCatBrand = new HashSet<>();
+        int brandCount = 0;
+        for (Product p : active) {
+            if (brandCount >= 2) break;
+            if (p.getCategory() == null || !visible(p.getCategory()) || p.getBrand() == null || p.getBrand().isBlank()) continue;
+            String label = p.getCategory().getName() + " " + p.getBrand().trim();
+            String key = label.toLowerCase(Locale.ROOT);
+            if (!seenCatBrand.add(key)) continue;
+            String folded = VectorSearchService.foldDiacritics(key);
+            if (matchesAllTokens(folded, qFolded, tokens)) {
+                String url = "/products?categoryId=" + p.getCategory().getId() + "&brand=" + urlEncode(p.getBrand().trim());
+                addSuggestion(result, new SearchSuggestion(label, url, "category"));
+                brandCount++;
+            }
+        }
+
+        // 3. Popular natural-language semantic queries
+        for (String pq : POPULAR_SEMANTIC_QUERIES) {
+            if (result.size() >= 5) break;
+            String folded = VectorSearchService.foldDiacritics(pq.toLowerCase(Locale.ROOT));
+            if (matchesAllTokens(folded, qFolded, tokens)) {
+                addSuggestion(result, new SearchSuggestion(pq, "/products?q=" + urlEncode(pq), "query"));
+            }
+        }
+
+        return result.values().stream().limit(5).toList();
+    }
+
+    private static boolean matchesAllTokens(String candidateFolded, String qFolded, List<String> tokens) {
+        if (candidateFolded.contains(qFolded)) return true;
+        for (String tok : tokens) {
+            if (!candidateFolded.contains(tok)) return false;
+        }
+        return true;
+    }
+
+    private static void addSuggestion(Map<String, SearchSuggestion> map, SearchSuggestion suggestion) {
+        map.putIfAbsent(suggestion.label().toLowerCase(Locale.ROOT), suggestion);
+    }
+
+    private static String urlEncode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     /**
