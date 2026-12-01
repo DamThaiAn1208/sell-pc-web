@@ -198,7 +198,7 @@
             <!-- A bare number ("4", "16") means nothing without its label, so those chips keep the label. -->
             <ul class="spec-chips" th:if="${!#lists.isEmpty(product.specs)}">
                 <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}">
-                    <i th:replace="~{fragments/layout :: icon(${spec.key.icon})}"></i>
+                    <i th:replace="~{fragments/layout :: icon(${spec.key.iconFor(spec.value)})}"></i>
                     <span th:text="${spec.value matches '[0-9]+' ? spec.key.label + ': ' + spec.value : spec.value}"></span></li>
             </ul>
             <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
