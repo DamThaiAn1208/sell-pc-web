@@ -73,6 +73,24 @@ Mặc định local dùng `app.mail-mode=console`: yêu cầu quên mật khẩu
 
 Thông tin chuyển khoản lấy từ `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`, `BANK_DEMO`. Mặc định là **thông tin minh họa**, giao diện có nhãn rõ. Đây là chuyển khoản và hoàn tiền thủ công, chưa tích hợp API ngân hàng/cổng thanh toán.
 
+## Trợ lý tư vấn (chat box)
+
+Nút tin nhắn tư vấn (góc dưới bên phải) chỉ hiện ở trang cửa hàng khi đã cấu hình cả khóa và model; khách mới vào thấy lời chào và chấm đỏ báo tin nhắn. Chat box gọi API kiểu OpenAI (`POST {base-url}/chat/completions`). Thêm vào `.local/application-local.properties`, không đưa khóa lên Git:
+
+```properties
+app.ai.chat.base-url=https://danglamgiau.com/v1
+app.ai.chat.api-key=
+app.ai.chat.model=
+```
+
+Tên model phải đúng với danh sách của nhà cung cấp (`GET {base-url}/models`). Có thể dùng biến môi trường `AI_CHAT_BASE_URL`, `AI_CHAT_API_KEY`, `AI_CHAT_MODEL`, `AI_CHAT_DAILY_LIMIT`.
+
+- Mỗi câu hỏi, server tìm sản phẩm đang bán (hiểu các cụm giá như “dưới 15 triệu”, “tầm 20tr”) rồi gửi danh sách đó kèm chính sách mua hàng cho model. Giá và tình trạng trên thẻ sản phẩm lấy từ database.
+- Gửi ra ngoài: câu hỏi, vài lượt hội thoại gần nhất và thông tin sản phẩm. Không gửi tài khoản hay đơn hàng; email và số điện thoại dạng thường gặp trong câu hỏi được che trước khi gửi.
+- Giới hạn: 500 ký tự mỗi câu; 6 câu mỗi phút cho một phiên; 10 câu mỗi phút và 50 câu mỗi ngày cho một địa chỉ IP; 50 câu mỗi ngày cho một tài khoản; 300 câu mỗi ngày cho cả cửa hàng. Đổi các số này bằng `app.ai.chat.*` (xem `application.properties`). Bộ đếm đặt lại khi khởi động lại server. Hội thoại chỉ nằm trong session.
+- Giới hạn theo IP chặn việc đổi trình duyệt hoặc xóa cookie, nhưng không chặn được người đổi mạng/VPN, và nhiều người chung một mạng bị tính chung. Khi chạy sau reverse proxy, đặt `server.forward-headers-strategy=native` để server đọc đúng IP của khách.
+- Nhà cung cấp là bên thứ ba đọc được nội dung gửi đi, và câu trả lời của AI có thể sai.
+
 ## Cấu trúc và dữ liệu
 
 ```text

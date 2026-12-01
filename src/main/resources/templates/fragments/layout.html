@@ -16,6 +16,9 @@
         <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
         <script defer th:src="@{/js/toastify.js}"></script>
         <script defer th:src="@{/js/app.js}"></script>
+        <!-- Chat box chỉ xuất hiện khi đã cấu hình khóa và model cho trợ lý. -->
+        <meta th:if="${chatEnabled == true and _csrf != null}" name="chat-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}">
+        <script defer th:if="${chatEnabled == true}" th:src="@{/js/chat.js}"></script>
     </head>
     <body>
         <svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="@{'/images/icons.svg'} + '#' + ${name}"></use></svg>
