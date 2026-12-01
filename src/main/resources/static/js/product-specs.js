@@ -22,4 +22,20 @@
 
   select.addEventListener("change", show);
   show();
+
+  const upload = document.querySelector("#imageUpload");
+  const preview = document.querySelector(".image-preview");
+  let previewUrl = null;
+  if (upload && preview) {
+    upload.addEventListener("change", () => {
+      const file = upload.files && upload.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      const img = document.createElement("img");
+      img.src = previewUrl;
+      img.alt = "Xem trước ảnh mới";
+      preview.replaceChildren(img);
+    });
+  }
 })();

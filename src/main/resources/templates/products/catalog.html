@@ -95,7 +95,7 @@
                                         <select id="brand-filter" name="brand">
                                             <option value="">Tất cả thương hiệu</option>
                                             <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"
-                                                th:selected="${b == brand}"></option>
+                                                th:selected="${brand != null and b.equalsIgnoreCase(brand)}"></option>
                                         </select>
                                     </div>
                                     <div class="field">

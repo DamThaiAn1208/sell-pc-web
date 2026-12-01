@@ -1,0 +1,309 @@
+package iuh.fit.webpc;
+
+import iuh.fit.webpc.entity.Category;
+import iuh.fit.webpc.entity.CategoryAttribute;
+import iuh.fit.webpc.entity.Product;
+import iuh.fit.webpc.repository.CategoryRepository;
+import iuh.fit.webpc.repository.ProductEmbeddingRepository;
+import iuh.fit.webpc.repository.ProductRepository;
+import iuh.fit.webpc.service.AdminService;
+import iuh.fit.webpc.service.CatalogService;
+import jakarta.persistence.EntityManager;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:catalog-admin-product-test;MODE=MariaDB;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.flyway.enabled=false",
+        "app.seed-demo=true",
+        "app.demo.admin-password=Admin@123456",
+        "app.demo.customer-password=Customer@123456",
+        "app.mail-mode=console",
+        "app.ai.gemini.api-key="
+})
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
+@DirtiesContext
+class CatalogAndAdminProductTests {
+    @TempDir
+    static Path tempUploadDir;
+
+    @DynamicPropertySource
+    static void uploadProperties(DynamicPropertyRegistry registry) {
+        registry.add("app.upload-dir", () -> tempUploadDir.toAbsolutePath().toString());
+    }
+
+    @Autowired MockMvc mvc;
+    @Autowired CatalogService catalog;
+    @Autowired AdminService admin;
+    @Autowired ProductRepository products;
+    @Autowired CategoryRepository categories;
+    @Autowired ProductEmbeddingRepository embeddings;
+    @Autowired EntityManager em;
+    @Autowired PlatformTransactionManager txManager;
+
+    @Test
+    void storefrontSearchFilterSortPaginationAndDetailWorkEndToEnd() throws Exception {
+        // 1. Home page renders featured products
+        String homeHtml = mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(homeHtml).contains("Lựa chọn cho góc máy của bạn", "AMD Ryzen");
+
+        // 2. Parent category filter includes child categories; leaf category filter scopes to leaf
+        Category parentCore = categories.findAll().stream()
+                .filter(c -> c.getParent() == null && c.getName().equals("Main, CPU, VGA"))
+                .findFirst().orElseThrow();
+        Category leafCpu = categories.findAll().stream()
+                .filter(c -> c.getName().equals("CPU"))
+                .findFirst().orElseThrow();
+
+        Page<Product> coreProducts = catalog.search(null, parentCore.getId(), null, null, null, null, null, null, "newest", 0);
+        Page<Product> cpuProducts = catalog.search(null, leafCpu.getId(), null, null, null, null, null, null, "newest", 0);
+        assertThat(coreProducts.getTotalElements()).isGreaterThan(cpuProducts.getTotalElements());
+        assertThat(cpuProducts.getContent()).allSatisfy(p -> assertThat(p.getCategory().getId()).isEqualTo(leafCpu.getId()));
+
+        // 3. Case-insensitive brand deduplication & filtering ("ASUS" vs "Asus")
+        TransactionTemplate tx = new TransactionTemplate(txManager);
+        tx.executeWithoutResult(status -> {
+            saveExtraProduct("TEST-ASUS-UPPER", "VGA ASUS Test", leafCpu, "ASUS", new BigDecimal("6000000.00"), true);
+            saveExtraProduct("TEST-ASUS-MIXED", "VGA Asus Test", leafCpu, "Asus", new BigDecimal("7000000.00"), true);
+            saveExtraProduct("TEST-INACTIVE-01", "Sản phẩm ngừng kinh doanh", leafCpu, "AMD", new BigDecimal("1000000.00"), false);
+        });
+
+        assertThat(catalog.brands().stream().filter(b -> b.equalsIgnoreCase("asus")).count()).isEqualTo(1);
+        MvcResult brandResult = mvc.perform(get("/products").param("brand", "asus"))
+                .andExpect(status().isOk())
+                .andReturn();
+        @SuppressWarnings("unchecked")
+        Page<Product> brandPage = (Page<Product>) brandResult.getModelAndView().getModel().get("page");
+        assertThat(brandPage.getContent()).extracting(Product::getCode)
+                .containsExactlyInAnyOrder("TEST-ASUS-UPPER", "TEST-ASUS-MIXED");
+
+        // 4. Price range filter & invalid price guards
+        Page<Product> priceFiltered = catalog.search(null, null, null, new BigDecimal("3000000"), new BigDecimal("6000000"), null, null, null, "priceAsc", 0);
+        assertThat(priceFiltered.getContent()).isNotEmpty()
+                .allSatisfy(p -> assertThat(p.getPrice()).isBetween(new BigDecimal("3000000"), new BigDecimal("6000000")));
+
+        mvc.perform(get("/products").param("minPrice", "-100"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("error"));
+        mvc.perform(get("/products").param("minPrice", "10000000").param("maxPrice", "5000000"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("error"));
+
+        // 5. Sorting (priceAsc, priceDesc, name)
+        List<Product> asc = catalog.search(null, null, null, null, null, null, null, null, "priceAsc", 0).getContent();
+        assertThat(asc).isSortedAccordingTo(Comparator.comparing(Product::getPrice));
+        List<Product> desc = catalog.search(null, null, null, null, null, null, null, null, "priceDesc", 0).getContent();
+        assertThat(desc).isSortedAccordingTo(Comparator.comparing(Product::getPrice).reversed());
+        List<Product> byName = catalog.search(null, null, null, null, null, null, null, null, "name", 0).getContent();
+        assertThat(byName).isSortedAccordingTo(Comparator.comparing(Product::getName, String.CASE_INSENSITIVE_ORDER));
+
+        // 6. Out-of-range page clamping (both standard and semantic paths)
+        MvcResult clampedMvc = mvc.perform(get("/products").param("page", "99"))
+                .andExpect(status().isOk())
+                .andReturn();
+        @SuppressWarnings("unchecked")
+        Page<Product> clampedPage = (Page<Product>) clampedMvc.getModelAndView().getModel().get("page");
+        assertThat(clampedPage.getNumber()).isEqualTo(clampedPage.getTotalPages() - 1);
+        assertThat(clampedPage.getContent()).isNotEmpty();
+
+        var clampedSemantic = catalog.searchSemantic("chip amd", null, null, null, null, null, null, null, "semantic", 99);
+        assertThat(clampedSemantic.page().getNumber()).isEqualTo(clampedSemantic.page().getTotalPages() - 1);
+        assertThat(clampedSemantic.page().getContent()).isNotEmpty();
+
+        // 7. Product detail (active -> 200 with breadcrumbs/related; inactive or missing -> 404)
+        Product r5 = products.findByCode("CPU-AMD-R5-7600X").orElseThrow();
+        String detailHtml = mvc.perform(get("/products/" + r5.getId()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("product", "categoryTrail", "relatedProducts"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(detailHtml).contains(r5.getName(), "Trang chủ", "CPU", "AMD");
+
+        Product inactive = products.findByCode("TEST-INACTIVE-01").orElseThrow();
+        mvc.perform(get("/products/" + inactive.getId())).andExpect(status().isNotFound());
+        mvc.perform(get("/products/999999")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void adminCanCreateEditUploadImageAndDeleteProductWithRoundPrices() throws Exception {
+        MockHttpSession adminSession = loginAsAdmin();
+        Category ssdCat = categories.findAll().stream()
+                .filter(c -> c.getName().equals("SSD"))
+                .findFirst().orElseThrow();
+        CategoryAttribute capacityAttr = admin.attributesByCategory().get(ssdCat.getId()).stream()
+                .filter(a -> a.getCode().equals("capacity"))
+                .findFirst().orElseThrow();
+
+        // 1. Create product with round price (5490000) & valid PNG upload
+        byte[] pngBytes = createImageBytes("png", Color.BLUE);
+        MockMultipartFile pngUpload = new MockMultipartFile("imageUpload", "ssd.png", "image/png", pngBytes);
+
+        mvc.perform(multipart("/admin/products/save").file(pngUpload).with(csrf()).session(adminSession)
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", "SSD Test Giá Chẵn 2TB")
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("brand", "Samsung")
+                        .param("configSummary", "SSD · 2TB · NVMe")
+                        .param("price", "5490000")
+                        .param("description", "SSD kiểm thử lưu giá chẵn và upload ảnh")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "5")
+                        .param("attributes[" + capacityAttr.getId() + "]", "2TB"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/products"));
+
+        Product created = products.findByCode("ADMIN-SSD-ROUND").orElseThrow();
+        assertThat(created.getPrice()).isEqualByComparingTo("5490000.00");
+        assertThat(created.getImageUrl()).startsWith("/uploads/").endsWith(".png");
+        String uploadedFilename = created.getImageUrl().substring("/uploads/".length());
+        assertThat(Files.isRegularFile(tempUploadDir.resolve(uploadedFilename))).isTrue();
+        assertThat(embeddings.findById(created.getId())).isPresent();
+
+        // 2. Edit product with round price (5000000), updated spec, and JPEG upload
+        String oldHash = embeddings.findById(created.getId()).orElseThrow().getContentHash();
+        byte[] jpgBytes = createImageBytes("jpg", Color.GREEN);
+        MockMultipartFile jpgUpload = new MockMultipartFile("imageUpload", "ssd.jpg", "image/jpeg", jpgBytes);
+
+        mvc.perform(multipart("/admin/products/save").file(jpgUpload).with(csrf()).session(adminSession)
+                        .param("id", created.getId().toString())
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", "SSD Test Giá Chẵn 4TB Đã Sửa")
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("brand", "Samsung")
+                        .param("configSummary", "SSD · 4TB · NVMe PCIe 5.0")
+                        .param("price", "5000000")
+                        .param("description", "Mô tả mới sau khi cập nhật")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "10")
+                        .param("imageUrl", created.getImageUrl())
+                        .param("attributes[" + capacityAttr.getId() + "]", "4TB"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/products"));
+
+        Product updated = products.findById(created.getId()).orElseThrow();
+        assertThat(updated.getName()).isEqualTo("SSD Test Giá Chẵn 4TB Đã Sửa");
+        assertThat(updated.getPrice()).isEqualByComparingTo("5000000.00");
+        assertThat(updated.getImageUrl()).startsWith("/uploads/").isNotEqualTo(created.getImageUrl());
+        assertThat(updated.getSpecs().stream().filter(e -> e.getKey().getCode().equals("capacity"))
+                .map(e -> e.getValue()).findFirst()).contains("4TB");
+        assertThat(embeddings.findById(updated.getId()).orElseThrow().getContentHash()).isNotEqualTo(oldHash);
+
+        // 3. Reject corrupt PNG bytes & unsupported MIME type without overwriting image
+        String validImageBeforeReject = updated.getImageUrl();
+        MockMultipartFile fakePng = new MockMultipartFile("imageUpload", "fake.png", "image/png", "not-an-image".getBytes(StandardCharsets.UTF_8));
+        mvc.perform(multipart("/admin/products/save").file(fakePng).with(csrf()).session(adminSession)
+                        .param("id", updated.getId().toString())
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", updated.getName())
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("price", "1234500")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "5")
+                        .param("imageUrl", validImageBeforeReject))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("error"));
+        assertThat(products.findById(updated.getId()).orElseThrow().getImageUrl()).isEqualTo(validImageBeforeReject);
+
+        MockMultipartFile pdfFile = new MockMultipartFile("imageUpload", "doc.pdf", "application/pdf", "%PDF-1.4".getBytes(StandardCharsets.UTF_8));
+        mvc.perform(multipart("/admin/products/save").file(pdfFile).with(csrf()).session(adminSession)
+                        .param("id", updated.getId().toString())
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", updated.getName())
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("price", "1234500")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "5")
+                        .param("imageUrl", validImageBeforeReject))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("error"));
+
+        // 4. Delete unused product succeeds & deletes embedding; product with history cannot be deleted
+        mvc.perform(post("/admin/products/" + updated.getId() + "/delete").with(csrf()).session(adminSession))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attributeExists("success"));
+        assertThat(products.findById(updated.getId())).isEmpty();
+        assertThat(embeddings.findById(updated.getId())).isEmpty();
+
+        Product usedProduct = products.findByCode("CPU-AMD-R5-7600X").orElseThrow();
+        mvc.perform(post("/admin/products/" + usedProduct.getId() + "/delete").with(csrf()).session(adminSession))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attributeExists("error"));
+        assertThat(products.findById(usedProduct.getId())).isPresent();
+    }
+
+    private MockHttpSession loginAsAdmin() throws Exception {
+        MvcResult result = mvc.perform(post("/login").with(csrf())
+                        .param("username", "admin")
+                        .param("password", "Admin@123456"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        return (MockHttpSession) result.getRequest().getSession(false);
+    }
+
+    private void saveExtraProduct(String code, String name, Category cat, String brand, BigDecimal price, boolean active) {
+        Product p = new Product();
+        p.setCode(code);
+        p.setName(name);
+        p.setCategory(cat);
+        p.setBrand(brand);
+        p.setConfigSummary(cat.getName() + " · " + brand);
+        p.setDescription(name);
+        p.setPrice(price);
+        p.setPurchasePrice(price.multiply(new BigDecimal("0.80")));
+        p.setStock(5);
+        p.setLowStockThreshold(2);
+        p.setActive(active);
+        p.setImageUrl("/images/product-pc.svg");
+        products.saveAndFlush(p);
+    }
+
+    private static byte[] createImageBytes(String format, Color color) throws Exception {
+        BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setColor(color);
+        g.fillRect(0, 0, 16, 16);
+        g.dispose();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(img, format, out);
+        return out.toByteArray();
+    }
+}
+
