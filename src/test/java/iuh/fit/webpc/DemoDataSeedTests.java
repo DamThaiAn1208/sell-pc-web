@@ -40,7 +40,7 @@ class DemoDataSeedTests {
         String html = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(html).contains("shelf-grid", "brand-strip", "site-footer").contains("</html>");
+        assertThat(html).contains("shelf-grid", "brand-showcase", "site-footer").contains("</html>");
     }
 
     @Test
@@ -109,9 +109,10 @@ class DemoDataSeedTests {
 
     @Test
     void everyHomeBannerImageExists() throws Exception {
-        var images = java.util.regex.Pattern.compile("@\\{(/images/products/[^}]+)}")
-                .matcher(Files.readString(Path.of("src/main/resources/templates/home.html"))).results().map(m -> m.group(1)).toList();
-        assertThat(images).hasSize(3).allSatisfy(i -> assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + i))).as(i).isTrue());
+        var images = java.util.regex.Pattern.compile("'(/images/banners/[^']+)'")
+                .matcher(Files.readString(Path.of("src/main/resources/db/migration/V6__home_banners.sql"))
+                        + Files.readString(Path.of("src/main/resources/db/migration/V7__home_promo_banners.sql"))).results().map(m -> m.group(1)).toList();
+        assertThat(images).hasSize(7).allSatisfy(i -> assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + i))).as(i).isTrue());
     }
 
     @Test
@@ -133,6 +134,9 @@ class DemoDataSeedTests {
         assertThat(home.shelves()).extracting(s -> s.category().getName()).containsExactly("VGA", "CPU", "RAM", "SSD");
         for (var shelf : home.shelves()) {
             assertThat(shelf.products()).hasSizeBetween(1, 5);
+            assertThat(shelf.byBrand().keySet()).containsExactlyElementsOf(shelf.brands());
+            shelf.byBrand().forEach((brand, picks) -> assertThat(picks).hasSizeBetween(1, 5)
+                    .allSatisfy(p -> assertThat(p.getBrand()).isEqualToIgnoringCase(brand)));
             for (String brand : shelf.brands())
                 assertThat(catalog.search(null, shelf.category().getId(), brand, null, null, null, null, null, "newest", 0)).isNotEmpty();
         }

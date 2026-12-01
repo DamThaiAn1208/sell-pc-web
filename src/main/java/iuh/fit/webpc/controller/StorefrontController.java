@@ -21,12 +21,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class StorefrontController {
     private final CatalogService catalog;private final CartService carts;private final AccountService accounts;private final OrderService orders;private final iuh.fit.webpc.config.MoneyFormatter money;
     private final ProductShoppingLinks shoppingLinks;
+    private final BannerService banners;
     public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders,
-                                iuh.fit.webpc.config.MoneyFormatter money,ProductShoppingLinks shoppingLinks){
+                                iuh.fit.webpc.config.MoneyFormatter money,ProductShoppingLinks shoppingLinks,BannerService banners){
+        this.banners=banners;
         this.money=money;this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;this.shoppingLinks=shoppingLinks;
     }
     @InitBinder void directFields(WebDataBinder binder){binder.initDirectFieldAccess();}
-    @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("home",catalog.homeSections());model.addAttribute("activeNav","home");return "home";}
+    @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("home",catalog.homeSections());model.addAttribute("banners",banners.visible());model.addAttribute("activeNav","home");return "home";}
     @GetMapping("/products")
     public String products(@RequestParam(required=false)String q,@RequestParam(required=false)Long categoryId,@RequestParam(required=false)String brand,
         @RequestParam(required=false)BigDecimal minPrice,@RequestParam(required=false)BigDecimal maxPrice,@RequestParam(required=false)String cpu,@RequestParam(required=false)String ram,@RequestParam(required=false)String gpu,

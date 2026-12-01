@@ -122,7 +122,8 @@ public class CatalogService {
         return counts;
     }
 
-    public record Shelf(Category category, List<String> brands, List<Product> products) {}
+    /** One home row: the default products plus what each brand tab shows in their place. */
+    public record Shelf(Category category, List<String> brands, List<Product> products, Map<String, List<Product>> byBrand) {}
     public record HomeSections(List<Shelf> shelves, List<String> brands) {}
     private static final List<String> SHELF_NAMES=List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");
 
@@ -132,10 +133,16 @@ public class CatalogService {
         List<Category> all=categories();
         List<Shelf> shelves=SHELF_NAMES.stream().flatMap(name->all.stream().filter(c->c.getName().equals(name)).limit(1)).map(c->{
             List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(a->a.getId().equals(c.getId()))).toList();
-            // in stock first, then newest
-            return new Shelf(c,topBrands(own,5),own.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList());
+            List<String> brands=topBrands(own,5);
+            Map<String,List<Product>> byBrand=new LinkedHashMap<>();
+            for(String brand:brands)byBrand.put(brand,shelfPicks(own.stream().filter(p->brand.equalsIgnoreCase(p.getBrand())).toList()));
+            return new Shelf(c,brands,shelfPicks(own),byBrand);
         }).filter(s->!s.products().isEmpty()).limit(4).toList();
         return new HomeSections(shelves,topBrands(active,12));
+    }
+    /** Five products for a row: in stock first, then newest. */
+    private static List<Product> shelfPicks(List<Product> list){
+        return list.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList();
     }
     private static List<String> topBrands(List<Product> list,int limit){
         return list.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank())

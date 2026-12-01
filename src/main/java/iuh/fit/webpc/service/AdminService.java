@@ -237,7 +237,7 @@ public class AdminService {
         return path;
     }
 
-    private String storeImage(MultipartFile upload) {
+    String storeImage(MultipartFile upload) {
         if (upload.getSize() > 5 * 1024 * 1024) throw new BusinessException("Ảnh không được lớn hơn 5 MB.");
         String contentType = upload.getContentType();
         if (!Set.of("image/png", "image/jpeg", "image/gif").contains(contentType == null ? "" : contentType))

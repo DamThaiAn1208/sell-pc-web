@@ -131,8 +131,8 @@
             </div>
             <div class="container footer-bottom">
                 <span>© 2026 PCSPACE · Đồ án Công nghệ Web, ĐH Công nghiệp TP.HCM (IUH)</span>
-                <a href="#top" class="back-to-top">Về đầu trang <i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
             </div>
+            <a href="#" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang"><i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
         </footer>
         <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
             <div th:if="${success != null}" class="notice notice-success" role="status">
@@ -186,6 +186,7 @@
                 <a th:href="@{/admin/categories}" th:classappend="${activePage == 'categories' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('layers')}"></i>Loại sản phẩm</a>
                 <a th:href="@{/admin/receipts}" th:classappend="${activePage == 'receipts' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('truck')}"></i>Nhập hàng</a>
                 <a th:href="@{/admin/stock}" th:classappend="${activePage == 'stock' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('box')}"></i>Tồn kho</a>
+                <a th:href="@{/admin/banners}" th:classappend="${activePage == 'banners' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('image')}"></i>Banner</a>
                 <a th:href="@{/admin/accounts}" th:classappend="${activePage == 'accounts' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('user')}"></i>Tài khoản</a>
                 <a th:href="@{/admin/reports}" th:classappend="${activePage == 'reports' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('chart')}"></i>Doanh thu</a>
             </nav>
@@ -221,19 +222,10 @@
         <header th:fragment="authHeader" class="auth-header" id="top">
             <a th:replace="~{fragments/layout :: brand}"></a>
         </header>
-        <aside th:fragment="authStory" class="auth-story">
-            <span class="eyebrow">BẮT ĐẦU TỪ MỘT CHIẾC PC.</span>
-            <h2>
-                Không gian mới.
-                <br>
-                Khả năng mới.
-            </h2>
-            <p>
-                PC và linh kiện cho học tập, làm việc
-                <br>
-                và những trận game bạn yêu thích.
-            </p>
-            <img th:src="@{/images/auth-pc.svg}" alt="Máy tính PCSPACE">
+        <aside th:fragment="authSide" class="auth-side">
+            <a th:replace="~{fragments/layout :: brand}"></a>
+            <p class="auth-slogan">Góc máy của bạn,<br>bắt đầu từ đây.</p>
+            <img th:src="@{/images/products/cutout/amd-radeon-rx-7600-xt.webp}" alt="" width="954" height="559">
         </aside>
         <div th:fragment="orderItems(order)" class="table-wrap">
             <table>

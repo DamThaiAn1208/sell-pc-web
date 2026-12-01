@@ -28,7 +28,7 @@ document.querySelectorAll("[data-quantity]").forEach(control => {
     if (control.dataset.autosubmit === "true") control.closest("form").requestSubmit();
   }));
 });
-document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => { const input = document.getElementById(button.dataset.passwordToggle); const visible = input.type === "password"; input.type = visible ? "text" : "password"; button.textContent = visible ? "Ẩn" : "Hiện"; button.setAttribute("aria-pressed", String(visible)); }));
+document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => { const input = document.getElementById(button.dataset.passwordToggle); const visible = input.type === "password"; input.type = visible ? "text" : "password"; const use = button.querySelector("use"); use.setAttribute("href", use.getAttribute("href").replace(/#.*/, visible ? "#eye-off" : "#eye")); button.setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"); button.setAttribute("aria-pressed", String(visible)); }));
 document.querySelectorAll(".product-gallery").forEach(gallery => {
   const image = gallery.querySelector("[data-main-image]");
   const thumbnails = gallery.querySelectorAll("[data-gallery-src]");
@@ -105,9 +105,37 @@ document.querySelectorAll("[data-carousel]").forEach(root => {
   render();
   showPause();
 });
+// Brand marquee: motion this long needs a pause control.
+document.querySelectorAll("[data-marquee]").forEach(root => {
+  const button = root.querySelector("[data-marquee-pause]");
+  button.addEventListener("click", () => {
+    const paused = root.classList.toggle("is-paused");
+    const use = button.querySelector("use");
+    use.setAttribute("href", use.getAttribute("href").replace(/#.*/, paused ? "#play" : "#pause"));
+    button.setAttribute("aria-pressed", String(paused));
+    button.setAttribute("aria-label", paused ? "Cho dải thương hiệu chạy tiếp" : "Tạm dừng dải thương hiệu");
+  });
+});
+// Home rows: a brand tab shows that brand's products in place and points "Xem tất cả" at it.
+document.querySelectorAll("[data-shelf]").forEach(shelf => {
+  const group = shelf.querySelector("[data-shelf-tabs]"), all = shelf.querySelector("[data-shelf-all]");
+  const tabs = [...group.querySelectorAll("[data-shelf-tab]")];
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    tabs.forEach(other => other.setAttribute("aria-pressed", String(other === tab)));
+    shelf.querySelectorAll("[data-shelf-panel]").forEach(panel => { panel.hidden = panel.dataset.shelfPanel !== tab.dataset.shelfTab; });
+    all.href = tab.dataset.href;
+  }));
+  group.hidden = false;
+});
 // Phones start with the filter panel closed so the results show first.
 document.querySelectorAll(".filter-disclosure").forEach(panel => { if (window.matchMedia("(max-width: 640px)").matches) panel.removeAttribute("open"); });
 // Product page: the bottom buy bar shows whenever the main buy buttons are off screen (on phones they start below the image).
+const backToTop = document.querySelector(".back-to-top");
+if (backToTop) {
+  const toggleBackToTop = () => backToTop.classList.toggle("show", window.scrollY > 400);
+  window.addEventListener("scroll", toggleBackToTop, { passive: true });
+  toggleBackToTop();
+}
 const buyForm = document.querySelector("[data-buy-form]"), stickyBuy = document.querySelector("[data-sticky-buy]");
 if (buyForm && stickyBuy) new IntersectionObserver(([entry]) => { stickyBuy.hidden = entry.isIntersecting; }).observe(buyForm);
 // Header search: live semantic + keyword/category suggestions; Enter still opens the full results page.
