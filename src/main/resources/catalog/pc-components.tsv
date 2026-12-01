@@ -1,0 +1,31 @@
+code	component	expected	name	sku	url
+# Đối chiếu theo cấu hình công bố của từng bộ máy. Dòng thiếu model cụ thể giữ nguyên thông số gốc.
+# PS-PC-01 https://phongvu.vn/pc-phong-vu-gaming-apollo-m041--s260705614?selectPromotionId=3195303
+PS-PC-01	cpu	AMD Ryzen 5 5500	AMD Ryzen 5 5500	PS-CPU-15	https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html
+PS-PC-01	gpu	GeForce RTX 3050	GeForce RTX 3050 6 GB		https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-PC-01	storage	512GB SSD	Patriot P320 512 GB (P320P512GM28)		https://www.patriotmemory.com/products/p320-pcie-m-2-internal-ssd
+# PS-PC-02 https://phongvu.vn/pc-phong-vu-gaming-apollo-tm037--s260602155?selectPromotionId=3589413
+PS-PC-02	cpu	Intel Core i5-12400F	Intel Core i5-12400F	PS-CPU-16	https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html
+PS-PC-02	gpu	GeForce RTX 3050 6GB	ASUS Dual GeForce RTX 3050 OC Edition 6 GB	PS-VGA-01	https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx3050-o6g/techspec/
+PS-PC-02	storage	1TB SSD	KIOXIA EXCERIA PLUS G3 1 TB (LSD10Z001TG8)		https://apac.kioxia.com/en-apac/personal/ssd/exceria-plus-g3-nvme-ssd.html
+# PS-PC-03 https://phongvu.vn/pc-phong-vu-gaming-cupid-tm043--s260705616?selectPromotionId=3592348
+PS-PC-03	cpu	Intel Core i5-12400F	Intel Core i5-12400F	PS-CPU-16	https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html
+PS-PC-03	gpu	GeForce RTX 3050	GeForce RTX 3050 6 GB		https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-PC-03	storage	500GB SSD	MSI SPATIUM M371 NVMe 500 GB		https://www.msi.com/Storage/SPATIUM-M371-NVMe-M.2
+# PS-PC-04 https://phongvu.vn/pc-phong-vu-gaming-apollo-tm039--s260704302?selectPromotionId=3592349
+PS-PC-04	cpu	AMD Ryzen 7 5700X	AMD Ryzen 7 5700X	PS-CPU-08	https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-7-5700x.html
+PS-PC-04	gpu	GeForce RTX 3050	GeForce RTX 3050 6 GB		https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/
+PS-PC-04	storage	1TB SSD	KIOXIA EXCERIA PLUS G3 1 TB (LSD10Z001TG8)		https://apac.kioxia.com/en-apac/personal/ssd/exceria-plus-g3-nvme-ssd.html
+# PS-PC-05 https://phongvu.vn/pc-pv-gaming-cupid-tm033--s260401755
+PS-PC-05	cpu	AMD Ryzen 5 7500F	AMD Ryzen 5 7500F	PS-CPU-07	https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7500f.html
+PS-PC-05	ram	1 x 16GB	ADATA XPG Lancer Blade RGB 16 GB DDR5-6000 CL36 (AX5U6000C3616G-SLABRBK)	PS-RAM-05	https://www.xpg.com/index.php/bd/xpg/dram-modules-lancer-blade-rgb-ddr5?tab=spec
+PS-PC-05	gpu	GeForce RTX 3050	MSI GeForce RTX 3050 VENTUS 2X E 6G OC		https://www.msi.com/Graphics-Card/GeForce-RTX-3050-VENTUS-2X-E-6G-OC
+PS-PC-05	storage	1TB SSD	KIOXIA EXCERIA PLUS G3 1 TB (LSD10Z001TG8)		https://apac.kioxia.com/en-apac/personal/ssd/exceria-plus-g3-nvme-ssd.html
+# PS-PC-06 https://phongvu.vn/pc-phong-vu-gaming-hera-th022--s260804991?selectPromotionId=3520932
+PS-PC-06	cpu	Intel Core Ultra 7 270K Plus	Intel Core Ultra 7 270K Plus	PS-CPU-01	https://www.intel.com/content/www/us/en/products/sku/245692/intel-core-ultra-7-processor-270k-plus-36m-cache-up-to-5-50-ghz/specifications.html
+PS-PC-06	gpu	GeForce RTX 3060	GeForce RTX 3060 12 GB		https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/
+PS-PC-06	storage	1TB SSD	KIOXIA EXCERIA PLUS G3 1 TB (LSD10Z001TG8)		https://apac.kioxia.com/en-apac/personal/ssd/exceria-plus-g3-nvme-ssd.html
+# PS-PC-07 https://phongvu.vn/pc-phong-vu-gaming-hera-th021--s260600233?selectPromotionId=3241800
+PS-PC-07	cpu	Intel Core Ultra 7 270K Plus	Intel Core Ultra 7 270K Plus	PS-CPU-01	https://www.intel.com/content/www/us/en/products/sku/245692/intel-core-ultra-7-processor-270k-plus-36m-cache-up-to-5-50-ghz/specifications.html
+PS-PC-07	gpu	GeForce RTX 5060 Ti 16GB	GeForce RTX 5060 Ti 16 GB		https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/
+PS-PC-07	storage	1TB SSD	WD Green SN3000 1 TB (WDS100T5G0E)	PS-SSD-21	https://www.sandisk.com/products/ssd/internal-ssd/wd-green-sn3000-nvme-ssd

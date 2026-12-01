@@ -62,6 +62,14 @@ public class Product {
     @Column(length = 500, nullable = true)
     private String imageUrl;
 
+    @Column(length = 1000)
+    private String manufacturerUrl;
+
+    @ElementCollection
+    @CollectionTable(name = "product_component_links", joinColumns = @JoinColumn(name = "product_id"))
+    @MapKeyColumn(name = "component_code", length = 40)
+    private Map<String, ProductComponentReference> componentReferences = new HashMap<>();
+
     @ElementCollection
     @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
     @OrderColumn(name = "sort_order")

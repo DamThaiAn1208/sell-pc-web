@@ -17,13 +17,13 @@ public final class CategoryAttributeDefaults {
     private static Spec text(String code, String label) { return new Spec(code, label, "TEXT"); }
     private static Spec number(String code, String label) { return new Spec(code, label, "NUMBER"); }
 
-    private static List<Spec> specsFor(String categoryName) {
-        String name = categoryName.trim().toUpperCase(Locale.ROOT);
-        if (name.startsWith("PC ")) {
+    private static List<Spec> specsFor(Category category) {
+        if (category.isPcBuild()) {
             return List.of(text("cpu", "CPU"), text("ram", "RAM"), text("gpu", "VGA"), text("storage", "Ổ lưu trữ"),
                     text("mainboard", "Bo mạch chủ"), text("psu", "Nguồn"), text("case", "Vỏ máy"),
-                    text("cooler", "Tản nhiệt"), text("os", "Hệ điều hành"));
+                    text("cooler", "Tản nhiệt"), text("os", "Hệ điều hành"), text("fan", "Quạt máy tính"));
         }
+        String name = category.getName().trim().toUpperCase(Locale.ROOT);
         return switch (name) {
             case "CPU" -> List.of(text("socket", "Socket"), number("cores", "Số nhân"), number("threads", "Số luồng"),
                     text("base_clock", "Xung cơ bản"), text("boost_clock", "Xung tối đa"), text("cache", "Bộ nhớ đệm"),
@@ -101,7 +101,7 @@ public final class CategoryAttributeDefaults {
                 .setParameter("c", category).getResultList().stream()
                 .collect(Collectors.toMap(CategoryAttribute::getCode, Function.identity()));
         int order = 0;
-        for (Spec spec : specsFor(category.getName())) {
+        for (Spec spec : specsFor(category)) {
             order++;
             CategoryAttribute attribute = existing.get(spec.code());
             if (attribute != null) {

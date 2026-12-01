@@ -67,7 +67,7 @@ public class CatalogService {
 
     /** Visible categories that have active products, directly or through a descendant. */
     public List<Category> categories(){
-        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
+        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
         Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
         Set<Long> withProducts=new HashSet<>();
         for(Category c:active){
@@ -84,7 +84,7 @@ public class CatalogService {
             if(Objects.equals(parent,parentId)){tree.add(c);appendChildren(c.getId(),all,tree);}
         }
     }
-    private boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
+    static boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
     /** One in-stock product per category for variety, topped up with the newest products. */
     public List<Product> featured(){
         Map<Long,Product> picks=new LinkedHashMap<>();
@@ -156,7 +156,7 @@ public class CatalogService {
      */
     // shortcut: loads all active products on each page view; cache or aggregate in SQL when the catalog grows large.
     public List<MenuGroup> menu(){
-        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(this::visible).toList();
+        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
         List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active")));
         return all.stream().filter(c->c.getParent()==null).map(root->{
             List<Category> children=all.stream().filter(c->c.getParent()!=null && c.getParent().getId().equals(root.getId())).toList();
@@ -188,7 +188,7 @@ public class CatalogService {
 
     public Category category(Long id) {
         if (id == null) return null;
-        return categories.findById(id).filter(this::visible).orElse(null);
+        return categories.findById(id).filter(CatalogService::visible).orElse(null);
     }
 
     /** Recommends related products using semantic vector similarity when available. */

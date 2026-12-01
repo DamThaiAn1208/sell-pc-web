@@ -31,6 +31,7 @@
                                     <select id="categoryId" name="categoryId" required>
                                         <option value="">Chọn loại sản phẩm</option>
                                         <option th:each="c : ${categories}" th:value="${c.id}"
+                                            th:attr="data-pc-build=${c.pcBuild}"
                                             th:selected="${form.categoryId == c.id}" th:text="${c.name}"></option>
                                     </select>
                                 </div>
@@ -38,6 +39,13 @@
                                     <label for="brand">Thương hiệu</label>
                                     <input id="brand" name="brand" th:value="${form.brand}" maxlength="100">
                                 </div>
+                            </div>
+                            <div class="field" data-manufacturer-url>
+                                <label for="manufacturerUrl">Trang chính thức của hãng</label>
+                                <input id="manufacturerUrl" name="manufacturerUrl" type="url" maxlength="1000"
+                                    th:value="${form.manufacturerUrl}"
+                                    th:placeholder="${catalogManufacturerUrl ?: 'https://'}">
+                                <small>Để trống để dùng liên kết có sẵn trong catalog.</small>
                             </div>
                             <div class="stack-sm">
                                 <h4>Thông số kỹ thuật</h4>
@@ -49,6 +57,16 @@
                                         <input th:id="${'spec-' + a.id}" th:name="${'attributes[' + a.id + ']'}"
                                             th:type="${a.dataType == 'NUMBER' ? 'number' : 'text'}" min="0"
                                             th:value="${form.attributes.get(a.id)}" maxlength="500">
+                                        <details class="component-link-editor" th:if="${a.category.pcBuild and componentKeys.contains(a.code)}"
+                                            th:open="${form.componentProductCodes.get(a.code) != null or form.componentManufacturerUrls.get(a.code) != null}">
+                                            <summary>Liên kết mua linh kiện</summary>
+                                            <label th:for="${'component-code-' + a.id}">Mã sản phẩm tại PCSPACE</label>
+                                            <input th:id="${'component-code-' + a.id}" th:name="${'componentProductCodes[' + a.code + ']'}"
+                                                th:value="${form.componentProductCodes.get(a.code)}" maxlength="64">
+                                            <label th:for="${'component-url-' + a.id}">Trang hãng dự phòng</label>
+                                            <input type="url" th:id="${'component-url-' + a.id}" th:name="${'componentManufacturerUrls[' + a.code + ']'}"
+                                                th:value="${form.componentManufacturerUrls.get(a.code)}" maxlength="1000" placeholder="https://">
+                                        </details>
                                     </div>
                                 </div>
                             </div>

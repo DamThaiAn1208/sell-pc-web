@@ -68,8 +68,12 @@
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
-                        <a class="product-spec-link" href="#thong-so"
-                            th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">Xem thông số kỹ thuật</a>
+                        <div class="row wrap" th:if="${manufacturerUrl != null or !#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">
+                            <a class="product-spec-link" href="#thong-so"
+                                th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">Xem thông số kỹ thuật</a>
+                            <a class="product-spec-link" th:if="${manufacturerUrl != null}" th:href="${manufacturerUrl}"
+                                data-manufacturer-link target="_blank" rel="noopener noreferrer">Trang chính thức của hãng</a>
+                        </div>
                         <ul class="policy-list" aria-label="Chính sách mua hàng">
                             <li><a th:href="@{/chinh-sach#bao-hanh}"><i th:replace="~{fragments/layout :: icon('shield')}"></i>Bảo hành chính hãng</a></li>
                             <li><a th:href="@{/chinh-sach#doi-tra}"><i th:replace="~{fragments/layout :: icon('return')}"></i>Đổi mới 7 ngày nếu lỗi</a></li>
@@ -90,7 +94,16 @@
                         </tr>
                         <tr th:each="spec : ${product.specs}">
                             <th scope="row" th:text="${spec.key.label}"></th>
-                            <td th:text="${spec.value}"></td>
+                            <td th:with="destination=${componentDestinations.get(spec.key.code)}">
+                                <th:block th:if="${destination == null}" th:text="${spec.value}"></th:block>
+                                <th:block th:if="${destination != null}">
+                                    <a class="product-spec-link" th:if="${destination.productId != null}"
+                                        th:href="@{/products/{id}(id=${destination.productId})}" th:text="${destination.name}"></a>
+                                    <a class="product-spec-link" th:if="${destination.manufacturerUrl != null}" th:href="${destination.manufacturerUrl}"
+                                        th:text="${destination.name}" target="_blank" rel="noopener noreferrer"
+                                        th:attr="aria-label=${destination.name + ' (trang hãng, mở tab mới)'}"></a>
+                                </th:block>
+                            </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(product.specs) and !#strings.isEmpty(product.configSummary)}">
                             <th scope="row">Cấu hình</th>

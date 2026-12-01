@@ -5,6 +5,7 @@ import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.BusinessException;
 import iuh.fit.webpc.repository.*;
 import iuh.fit.webpc.service.AdminService;
+import iuh.fit.webpc.service.ProductShoppingLinks;
 import iuh.fit.webpc.service.ReportService;
 import jakarta.persistence.EntityManager;
 import java.io.ByteArrayInputStream;
@@ -25,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.*;
 
 @DataJpaTest(properties = {"spring.flyway.enabled=false", "spring.jpa.hibernate.ddl-auto=create-drop", "app.seed-demo=false"})
-@Import({AdminService.class, ReportService.class})
+@Import({AdminService.class, ReportService.class, ProductShoppingLinks.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class AdminBusinessRulesTests {
     @Autowired AdminService admin;

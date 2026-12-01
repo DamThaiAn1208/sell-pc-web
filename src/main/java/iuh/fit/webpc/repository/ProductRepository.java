@@ -4,11 +4,13 @@ import iuh.fit.webpc.entity.*;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
     Optional<Product> findByCode(String code);
+    List<Product> findAllByCodeIn(Collection<String> codes);
     boolean existsByCategoryId(Long categoryId);
     Optional<Product> findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(Long categoryId, int stock);
 

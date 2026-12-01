@@ -154,6 +154,9 @@ small,.small{font-size:12px}
 .gallery-thumbs img{max-height:56px;object-fit:contain}
 .gallery-thumbs button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-light)}
 .product-spec-link{color:var(--blue);align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.component-link-editor{display:grid;gap:6px;margin-top:4px;font-size:.875rem}
+.component-link-editor summary{cursor:pointer;color:var(--blue)}
+.component-link-editor:not([open])>:not(summary){display:none}
 .product-specs{scroll-margin-top:var(--header-height, 110px)}
 .product-spec-table{border-collapse:collapse;width:100%;table-layout:fixed}
 .product-spec-table th,.product-spec-table td{border-top:1px solid var(--border);text-align:left;vertical-align:top;padding:12px;overflow-wrap:anywhere}

@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Entity
 @Table(name = "categories")
@@ -32,5 +33,12 @@ public class Category {
     @Column(nullable = false)
     private boolean active = true;
 
+    public boolean isPcBuild() {
+        for (Category category = this; category != null; category = category.getParent()) {
+            String name = category.getName().strip().toUpperCase(Locale.ROOT);
+            if (name.equals("PC") || name.startsWith("PC ")) return true;
+        }
+        return false;
+    }
 }
 

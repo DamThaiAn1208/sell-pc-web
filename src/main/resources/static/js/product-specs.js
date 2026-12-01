@@ -4,9 +4,15 @@
   const select = document.querySelector("#categoryId");
   const groups = [...document.querySelectorAll("[data-spec-category]")];
   const empty = document.querySelector("[data-spec-empty]");
+  const manufacturerField = document.querySelector("[data-manufacturer-url]");
   if (!select) return;
 
   function show() {
+    const pcBuild = select.selectedOptions[0]?.dataset.pcBuild === "true";
+    if (manufacturerField) {
+      manufacturerField.hidden = pcBuild;
+      manufacturerField.querySelector("input").disabled = pcBuild;
+    }
     let found = false;
     groups.forEach(group => {
       const active = group.dataset.specCategory === select.value;

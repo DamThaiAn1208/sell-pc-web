@@ -20,7 +20,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class StorefrontController {
     private final CatalogService catalog;private final CartService carts;private final AccountService accounts;private final OrderService orders;private final iuh.fit.webpc.config.MoneyFormatter money;
-    public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders,iuh.fit.webpc.config.MoneyFormatter money){this.money=money;this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;}
+    private final ProductShoppingLinks shoppingLinks;
+    public StorefrontController(CatalogService catalog,CartService carts,AccountService accounts,OrderService orders,
+                                iuh.fit.webpc.config.MoneyFormatter money,ProductShoppingLinks shoppingLinks){
+        this.money=money;this.catalog=catalog;this.carts=carts;this.accounts=accounts;this.orders=orders;this.shoppingLinks=shoppingLinks;
+    }
     @InitBinder void directFields(WebDataBinder binder){binder.initDirectFieldAccess();}
     @GetMapping("/") public String home(Model model){model.addAttribute("products",catalog.featured());model.addAttribute("home",catalog.homeSections());model.addAttribute("activeNav","home");return "home";}
     @GetMapping("/products")
@@ -115,6 +119,8 @@ public class StorefrontController {
     @GetMapping("/products/{id}")public String product(@PathVariable Long id,Model model){
         Product p=catalog.product(id);
         model.addAttribute("product",p);
+        model.addAttribute("manufacturerUrl",shoppingLinks.manufacturerUrl(p));
+        model.addAttribute("componentDestinations",shoppingLinks.components(p));
         String about=p.getDescription()==null||p.getDescription().isBlank()?p.getName():p.getDescription();
         model.addAttribute("pageDescription",about.length()>160?about.substring(0,157)+"...":about);
         model.addAttribute("ogImage",p.getImageUrl());

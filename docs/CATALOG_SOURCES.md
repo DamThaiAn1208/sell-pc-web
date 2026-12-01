@@ -16,6 +16,8 @@ Với VGA, nguồn hệ thống khuyến nghị và công suất card là hai tr
 
 File TSV có ba cột `code`, `attribute`, `value`. Cột `previous` tùy chọn lưu đúng giá trị seed cũ để áp dụng cập nhật có điều kiện. Ảnh tĩnh nằm trong `src/main/resources/static/images/products/`. Bản mở rộng lưu ảnh dưới thư mục `shop/`, còn ảnh mới của Samsung 990 EVO và 990 PRO dùng gallery chính thức.
 
+Các tệp `manufacturer-*.tsv` chứa đường dẫn chính hãng cho sản phẩm bán lẻ theo SKU. `pc-components.tsv` lưu liên kết linh kiện của các bộ PC mẫu và giá trị cấu hình tương ứng. Trang chi tiết ưu tiên mở sản phẩm đúng model còn hàng, sau đó dùng trang hãng đã đối chiếu nếu có. Khi cấu hình chỉ ghi dung lượng hoặc thiếu thông tin nhận diện, tên linh kiện hiển thị dưới dạng văn bản. Quản trị viên có thể nhập URL hãng hoặc gắn mã sản phẩm tại PCSPACE trong form sản phẩm.
+
 ## Bảy sản phẩm khởi tạo
 
 Ảnh AMD nền trắng được lưu ngày **03/11/2026**. Bảng sau ghi nguồn ảnh gốc. Dữ liệu TSV ở trên chứa các thông số đã đối chiếu lại.
