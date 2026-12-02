@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('Bạn chưa có quyền truy cập')}"></head>
-    <body>
+    <body hx-boost="true">
         <header th:replace="~{fragments/layout :: authHeader}"></header>
         <main id="main" class="error-page">
             <div class="error-code">403</div>

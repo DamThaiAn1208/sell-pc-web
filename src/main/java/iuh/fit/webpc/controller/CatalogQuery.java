@@ -29,6 +29,12 @@ public record CatalogQuery(Map<String, String> params) {
 
     /** Another category: brand and hardware filters belong to the old one, search, price and sort stay. */
     public String category(Long id) {
-        return url("categoryId", id, "brand", null, "cpu", null, "ram", null, "gpu", null);
+        return url("categoryId", id, "brand", null, "cpu", null, "ram", null, "gpu", null,
+                "wattage", null, "efficiency", null);
+    }
+
+    public String withoutFilters() {
+        return url("brand", null, "cpu", null, "ram", null, "gpu", null, "minPrice", null, "maxPrice", null,
+                "wattage", null, "efficiency", null);
     }
 }

@@ -219,6 +219,10 @@ class HttpSecurityIntegrationTests {
     @Test
     void checkoutKeyIsSessionBoundConsumedOnSuccessAndSafeOnRetry() throws Exception {
         MockHttpSession session = login(buyer, new MockHttpSession(), OLD_PASSWORD);
+        mvc.perform(get("/checkout").session(session)).andExpect(status().isOk())
+                .andExpect(model().attributeDoesNotExist("checkoutForm"));
+        assertThat(session.getAttribute("checkoutKey")).isNull();
+
         mvc.perform(post("/cart/add").with(csrf()).session(session)
                         .param("productId", product.getId().toString()).param("quantity", "2"))
                 .andExpect(status().is3xxRedirection());
@@ -227,11 +231,15 @@ class HttpSecurityIntegrationTests {
         assertThat(key).isNotBlank();
 
         String forgedKey = UUID.randomUUID().toString();
-        mvc.perform(checkoutPost(session, forgedKey)).andExpect(status().isOk())
+        String formattedPhone = "+84 (912) 345-678";
+        mvc.perform(checkoutPost(session, forgedKey, formattedPhone)).andExpect(status().isOk())
                 .andExpect(model().attributeExists("error"));
+        mvc.perform(checkoutPost(session, key, "---------")).andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("checkoutForm", "phone"));
         assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId())).isEmpty();
+        assertThat(session.getAttribute("checkoutKey")).isEqualTo(key);
 
-        MvcResult placed = mvc.perform(checkoutPost(session, key))
+        MvcResult placed = mvc.perform(checkoutPost(session, key, formattedPhone))
                 .andExpect(status().is3xxRedirection()).andReturn();
         String target = placed.getResponse().getRedirectedUrl();
         assertThat(target).startsWith("/orders/");
@@ -239,9 +247,10 @@ class HttpSecurityIntegrationTests {
         assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(8);
         assertThat(cartItems.findByAccountId(buyer.getId())).isEmpty();
 
-        mvc.perform(checkoutPost(session, key)).andExpect(status().is3xxRedirection())
+        mvc.perform(checkoutPost(session, key, formattedPhone)).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl(target));
-        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId())).hasSize(1);
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(buyer.getId()))
+                .singleElement().extracting(CustomerOrder::getPhone).isEqualTo("+84912345678");
         assertThat(products.findById(product.getId()).orElseThrow().getStock()).isEqualTo(8);
     }
 
@@ -255,7 +264,8 @@ class HttpSecurityIntegrationTests {
 
         mvc.perform(post("/reset-password").with(csrf())
                         .param("token", raw).param("password", NEW_PASSWORD).param("confirmPassword", NEW_PASSWORD))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?reset"));
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?reset"))
+                .andExpect(flash().attribute("success", "Đã đặt lại mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới."));
 
         assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.getId()).orElseThrow().getPasswordHash())).isTrue();
         assertThat(resetTokens.findByTokenHash(hash(raw)).orElseThrow().getUsedAt()).isNotNull();
@@ -302,7 +312,8 @@ class HttpSecurityIntegrationTests {
         mvc.perform(post("/account/password").with(csrf()).session(session)
                         .param("currentPassword", OLD_PASSWORD).param("newPassword", NEW_PASSWORD)
                         .param("confirmPassword", NEW_PASSWORD))
-                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?changed"));
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login?changed"))
+                .andExpect(flash().attribute("success", "Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới."));
         assertThat(session.isInvalid()).isTrue();
         assertThat(passwords.matches(NEW_PASSWORD, accounts.findById(buyer.getId()).orElseThrow().getPasswordHash())).isTrue();
     }
@@ -318,9 +329,33 @@ class HttpSecurityIntegrationTests {
         assertThat(session.isInvalid()).isTrue();
     }
 
-    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checkoutPost(MockHttpSession session, String key) {
+    @Test
+    void rememberMeCookieSignsInWithoutASessionUntilThePasswordChanges() throws Exception {
+        var plain = mvc.perform(post("/login").with(csrf()).param("username", buyer.getUsername()).param("password", OLD_PASSWORD))
+                .andExpect(status().is3xxRedirection()).andReturn();
+        assertThat(plain.getResponse().getCookie("remember-me")).isNull();
+
+        var remembered = mvc.perform(post("/login").with(csrf()).param("username", buyer.getUsername())
+                .param("password", OLD_PASSWORD).param("remember-me", "on")).andReturn();
+        var cookie = remembered.getResponse().getCookie("remember-me");
+        assertThat(cookie).isNotNull();
+        assertThat(cookie.isHttpOnly()).isTrue();
+        assertThat(cookie.getMaxAge()).isEqualTo(14 * 24 * 60 * 60);
+
+        mvc.perform(get("/account/profile").cookie(cookie)).andExpect(status().isOk());
+
+        var logout = mvc.perform(post("/logout").with(csrf()).cookie(cookie)).andReturn();
+        assertThat(logout.getResponse().getCookie("remember-me").getMaxAge()).isZero();
+
+        tx.executeWithoutResult(status -> accounts.findById(buyer.getId()).orElseThrow()
+                .setPasswordHash(passwords.encode(NEW_PASSWORD)));
+        mvc.perform(get("/account/profile").cookie(cookie))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checkoutPost(MockHttpSession session, String key, String phone) {
         return post("/checkout").with(csrf()).session(session)
-                .param("recipient", buyer.getFullName()).param("phone", "0912345678")
+                .param("recipient", buyer.getFullName()).param("phone", phone)
                 .param("address", "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh")
                 .param("paymentMethod", "COD").param("requestKey", key).param("total", "1");
     }

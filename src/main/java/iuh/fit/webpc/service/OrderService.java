@@ -1,5 +1,6 @@
 package iuh.fit.webpc.service;
 
+import iuh.fit.webpc.dto.AccountForms;
 import iuh.fit.webpc.dto.AccountForms.CheckoutForm;
 import iuh.fit.webpc.entity.*;
 import iuh.fit.webpc.exception.*;
@@ -28,12 +29,18 @@ public class OrderService {
         CustomerOrder existing=orders.findByRequestKey(form.requestKey).orElse(null);
         if(existing!=null){checkOwner(existing,account);return existing;}
         if(form.requestKey==null || !form.requestKey.matches("[a-fA-F0-9-]{36}"))throw new BusinessException("Phiên đặt hàng không hợp lệ. Vui lòng tải lại trang.");
+        if (form.phone == null || !form.phone.matches(AccountForms.PHONE_FORMAT)) {
+            throw new BusinessException(AccountForms.INVALID_PHONE);
+        }
         List<CartItem> lines=new ArrayList<>(cart.findByAccountId(account.getId()));
         if(lines.isEmpty())throw new BusinessException("Giỏ hàng đang trống.");
         lines.sort(Comparator.comparing(i->i.getProduct().getId()));
         CustomerOrder order=new CustomerOrder();order.setAccount(account);order.setRequestKey(form.requestKey);
         order.setCode("DH"+UUID.randomUUID().toString().replace("-","").substring(0,12).toUpperCase(Locale.ROOT));
-        order.setRecipient(form.recipient.trim());order.setPhone(form.phone.trim());order.setAddress(form.address.trim());order.setNote(form.note==null?"":form.note.trim());
+        order.setRecipient(form.recipient.trim());
+        order.setPhone(form.phone.replaceAll("[ ().-]", ""));
+        order.setAddress(form.address.trim());
+        order.setNote(form.note == null ? "" : form.note.trim());
         order.setPaymentMethod(Objects.requireNonNull(form.paymentMethod));order.setPaymentStatus(PaymentStatus.UNPAID);order.setStatus(OrderStatus.PENDING);
         order.setCreatedAt(LocalDateTime.now(clock));order.setTotal(BigDecimal.ZERO);
         for(CartItem line:lines){

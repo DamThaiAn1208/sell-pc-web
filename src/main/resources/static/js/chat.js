@@ -1,8 +1,9 @@
 // Chat box tư vấn: chỉ hiện ở các trang cửa hàng (có footer). Mọi nội dung được gán bằng textContent.
 (() => {
+ const base = new URL(document.currentScript.src).pathname.replace(/js\/chat\.js$/, "");
+ window.onPage(() => {
   const token = document.querySelector('meta[name="chat-csrf"]');
   if (!token || !document.querySelector(".site-footer")) return;
-  const base = new URL(document.currentScript.src).pathname.replace(/js\/chat\.js$/, "");
   const endpoint = base + "api/chat";
   const OPEN_KEY = "pcspace-chat-open";
   const UNREAD_KEY = "pcspace-chat-unread";
@@ -66,6 +67,7 @@
   log.setAttribute("role", "log");
   log.setAttribute("aria-live", "polite");
   const form = element("form", "chat-form");
+  form.setAttribute("hx-boost", "false");
   const input = element("input");
   input.type = "text";
   input.maxLength = 500;
@@ -184,4 +186,5 @@
       }, 1200);
     }
   }
+ });
 })();

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head(${product.name})}"></head>
-    <body>
+    <body hx-boost="true">
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main stack">
             <div>
@@ -68,12 +68,13 @@
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
-                        <div class="row wrap">
+                        <div class="product-links">
                             <button th:replace="~{fragments/layout :: compareToggle(${product})}"></button>
-                            <a class="product-spec-link" href="#thong-so"
-                                th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">Xem thông số kỹ thuật</a>
-                            <a class="product-spec-link" th:if="${manufacturerUrl != null}" th:href="${manufacturerUrl}"
-                                data-manufacturer-link target="_blank" rel="noopener noreferrer">Trang chính thức của hãng</a>
+                            <a href="#thong-so" th:if="${!#lists.isEmpty(product.specs) or !#strings.isEmpty(product.configSummary)}">
+                                <i th:replace="~{fragments/layout :: icon('list')}"></i><span>Thông số kỹ thuật</span></a>
+                            <a th:if="${manufacturerUrl != null}" th:href="${manufacturerUrl}"
+                                data-manufacturer-link target="_blank" rel="noopener noreferrer" aria-label="Trang chính thức của hãng (mở tab mới)">
+                                <i th:replace="~{fragments/layout :: icon('external')}"></i><span>Trang của hãng</span></a>
                         </div>
                         <ul class="policy-list" aria-label="Chính sách mua hàng">
                             <li><a th:href="@{/chinh-sach#bao-hanh}"><i th:replace="~{fragments/layout :: icon('shield')}"></i>Bảo hành chính hãng</a></li>

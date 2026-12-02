@@ -1,35 +1,48 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('Đặt hàng')}"></head>
-    <body>
+    <body hx-boost="true">
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
-        <main id="main" class="container main">
+        <main id="main" class="container main" th:with="emptyCart=${#lists.isEmpty(cart.lines)}">
             <div class="page-heading">
                 <h1>Đặt hàng</h1>
-                <p>Giỏ hàng <i th:replace="~{fragments/layout :: icon('chevron-right')}"></i> Thông tin giao hàng &amp; thanh toán <i th:replace="~{fragments/layout :: icon('chevron-right')}"></i> Hoàn tất</p>
+                <p th:unless="${emptyCart}">Giỏ hàng <i th:replace="~{fragments/layout :: icon('chevron-right')}"></i> Thông tin giao hàng &amp; thanh toán <i th:replace="~{fragments/layout :: icon('chevron-right')}"></i> Hoàn tất</p>
             </div>
             <div th:replace="~{fragments/layout :: flash}"></div>
-            <div class="content-aside">
+            <section class="empty-state" th:if="${emptyCart}">
+                <i th:replace="~{fragments/layout :: icon('cart')}"></i>
+                <h2>Giỏ hàng đang trống</h2>
+                <p>Thêm sản phẩm vào giỏ để tiếp tục đặt hàng.</p>
+                <a class="btn" th:href="@{/products}">Xem sản phẩm</a>
+            </section>
+            <div class="card checkout-mobile-total" th:unless="${emptyCart}">
+                <span th:text="${'Tổng thanh toán · ' + cart.count + ' sản phẩm'}"></span>
+                <strong class="price" th:text="${@money.format(cart.total)}"></strong>
+            </div>
+            <div class="content-aside" th:unless="${emptyCart}">
                 <form id="checkout-form" class="stack" th:action="@{/checkout}" method="post">
                     <input type="hidden" name="requestKey" th:value="${checkoutForm.requestKey}">
                     <section class="card stack">
                         <h3>1. Thông tin giao hàng</h3>
-                        <div class="field">
+                        <div class="field" th:with="invalid=${fieldErrors != null and fieldErrors.containsKey('recipient')}">
                             <label for="recipient">Người nhận</label>
-                            <input id="recipient" name="recipient" th:value="${checkoutForm.recipient}" maxlength="120"
-                                autocomplete="name" required>
+                            <input id="recipient" name="recipient" th:value="${checkoutForm.recipient}" maxlength="160"
+                                autocomplete="name" required
+                                th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'recipient-error' : null}">
                             <span th:replace="~{fragments/layout :: fieldError('recipient')}"></span>
                         </div>
-                        <div class="field">
+                        <div class="field" th:with="invalid=${fieldErrors != null and fieldErrors.containsKey('phone')}">
                             <label for="phone">Số điện thoại</label>
                             <input id="phone" name="phone" type="tel" th:value="${checkoutForm.phone}" maxlength="20"
-                                autocomplete="tel" required>
+                                autocomplete="tel" required
+                                th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'phone-error' : null}">
                             <span th:replace="~{fragments/layout :: fieldError('phone')}"></span>
                         </div>
-                        <div class="field">
+                        <div class="field" th:with="invalid=${fieldErrors != null and fieldErrors.containsKey('address')}">
                             <label for="address">Địa chỉ giao hàng</label>
                             <input id="address" name="address" th:value="${checkoutForm.address}" maxlength="500"
-                                autocomplete="street-address" required>
+                                autocomplete="street-address" required
+                                th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${invalid ? 'address-error' : null}">
                             <span th:replace="~{fragments/layout :: fieldError('address')}"></span>
                         </div>
                         <div class="field">
@@ -75,8 +88,7 @@
                     <hr class="divider">
                     <strong>Tổng thanh toán</strong>
                     <p class="total-price" th:text="${@money.format(cart.total)}"></p>
-                    <button class="btn btn-block" type="submit" form="checkout-form"
-                        th:disabled="${#lists.isEmpty(cart.lines)}">Xác nhận đặt hàng</button>
+                    <button class="btn btn-block" type="submit" form="checkout-form">Xác nhận đặt hàng</button>
                     <a class="btn btn-secondary btn-block" th:href="@{/cart}">Quay lại giỏ hàng</a>
                     <small class="muted">Thông tin và tình trạng hàng được kiểm tra lại khi xác nhận.</small>
                 </aside>

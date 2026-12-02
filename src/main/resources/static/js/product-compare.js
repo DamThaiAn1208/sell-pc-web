@@ -1,4 +1,4 @@
-(() => {
+window.onPage(signal => {
   const tray = document.querySelector("[data-compare-tray]");
   if (!tray) return;
 
@@ -136,7 +136,8 @@
       const active = selected.some(product => product.id === button.dataset.productId);
       button.hidden = false;
       button.setAttribute("aria-pressed", String(active));
-      button.querySelector("[data-compare-toggle-label]").textContent = active ? "Đã chọn" : "So sánh";
+      button.querySelector("[data-compare-toggle-label]").textContent = !active ? "So sánh"
+          : button.parentElement.classList.contains("product-links") ? "Đang so sánh" : "Đã chọn";
     }
   }
 
@@ -223,20 +224,22 @@
   }
 
   toggleTray.addEventListener("click", () => { collapsed = !collapsed; renderSelection(); });
-  narrow.addEventListener("change", () => { collapsed = narrow.matches; renderSelection(); });
-  new ResizeObserver(() => document.documentElement.style.setProperty("--compare-dock", tray.offsetHeight + "px")).observe(tray);
+  narrow.addEventListener("change", () => { collapsed = narrow.matches; renderSelection(); }, { signal });
+  const dockSize = new ResizeObserver(() => document.documentElement.style.setProperty("--compare-dock", tray.offsetHeight + "px"));
+  dockSize.observe(tray);
+  signal.addEventListener("abort", () => dockSize.disconnect());
   window.addEventListener("storage", event => {
     if (event.key === storageKey || event.key === null) {
       selected = loadSelection();
       renderSelection();
     }
-  });
+  }, { signal });
   window.addEventListener("pageshow", event => {
     if (event.persisted) {
       selected = loadSelection();
       renderSelection();
     }
-  });
+  }, { signal });
   tray.querySelector("[data-compare-clear]").addEventListener("click", () => {
     const firstSelectedToggle = toggles.find(button => button.getAttribute("aria-pressed") === "true");
     saveSelection([]);
@@ -261,7 +264,7 @@
 
   function showProducts(products) {
     if (ownPage) saveSelection(products);
-    location.assign(compareUrl(products).href);
+    window.visit(compareUrl(products).href);
   }
 
   comparePage.querySelector("[data-compare-add-products]")?.addEventListener("click", event => {
@@ -288,6 +291,27 @@
     updateRows();
   }
 
+  const scroll = comparePage.querySelector("[data-compare-scroll]");
+  const scrollTools = comparePage.querySelector("[data-compare-scroll-tools]");
+  if (scroll && scrollTools) {
+    const back = scrollTools.querySelector("[data-compare-scroll-back]");
+    const forward = scrollTools.querySelector("[data-compare-scroll-forward]");
+    const column = scroll.querySelector("thead th:nth-child(2)");
+    const updateScroll = () => {
+      const end = scroll.scrollWidth - scroll.clientWidth;
+      scrollTools.hidden = end <= 1;
+      back.disabled = scroll.scrollLeft <= 1;
+      forward.disabled = scroll.scrollLeft >= end - 1;
+    };
+    back.addEventListener("click", () => scroll.scrollBy({left: -column.offsetWidth}));
+    forward.addEventListener("click", () => scroll.scrollBy({left: column.offsetWidth}));
+    scroll.addEventListener("scroll", updateScroll, {passive: true});
+    const tableSize = new ResizeObserver(updateScroll);
+    tableSize.observe(scroll);
+    signal.addEventListener("abort", () => tableSize.disconnect());
+    updateScroll();
+  }
+
   const copy = comparePage.querySelector("[data-compare-copy]");
   if (copy) {
     copy.hidden = false;
@@ -307,4 +331,4 @@
       }
     });
   }
-})();
+});

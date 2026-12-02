@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('So sánh sản phẩm')}"></head>
-    <body>
+    <body hx-boost="true">
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main compare-page" data-compare-page
             th:with="itemCount=${#lists.size(comparison.products)}">
             <div class="compare-title">
                 <h1>So sánh sản phẩm</h1>
                 <div class="compare-page-actions">
-                    <a class="btn btn-secondary" data-compare-add-products th:if="${itemCount < 4}"
+                    <a class="btn btn-secondary" hx-boost="false" data-compare-add-products th:if="${itemCount < 4}"
                         th:href="${comparison.categoryId == null} ? @{/products} : @{/products(categoryId=${comparison.categoryId})}">
                         <i th:replace="~{fragments/layout :: icon('plus')}"></i>Thêm sản phẩm
                     </a>
@@ -27,13 +27,24 @@
                 <p class="muted" th:text="${itemCount == 0 ? 'Chọn ít nhất 2 sản phẩm cùng loại.' : 'Chọn thêm một sản phẩm cùng loại.'}"></p>
             </div>
             <section class="compare-section" aria-label="Thông số kỹ thuật" th:if="${itemCount >= 2}">
-                <div class="compare-table-tools" th:if="${!#lists.isEmpty(comparison.rows)}">
-                    <p class="compare-legend"><span aria-hidden="true"></span>Ô tô xanh là số liệu hơn, không phải đánh giá tổng thể.</p>
-                    <label class="compare-filter checkbox" data-compare-filter hidden>
+                <div class="compare-table-tools">
+                    <p class="compare-legend">Màu xanh đánh dấu lợi thế ở từng thông số.</p>
+                    <label class="compare-filter checkbox" data-compare-filter hidden th:if="${!#lists.isEmpty(comparison.rows)}">
                         <input type="checkbox" data-compare-differences>Chỉ hiện khác biệt
                     </label>
+                    <div class="compare-scroll-tools" role="group" aria-label="Cuộn các cột so sánh" hidden data-compare-scroll-tools>
+                        <span>Xem các cột</span>
+                        <button type="button" class="compare-scroll-button" data-compare-scroll-back
+                            aria-label="Cột trước" aria-controls="compare-scroll">
+                            <i th:replace="~{fragments/layout :: icon('chevron-left')}"></i>
+                        </button>
+                        <button type="button" class="compare-scroll-button" data-compare-scroll-forward
+                            aria-label="Cột tiếp theo" aria-controls="compare-scroll">
+                            <i th:replace="~{fragments/layout :: icon('chevron-right')}"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="compare-scroll" role="region" aria-label="Bảng so sánh thông số" tabindex="0" data-compare-scroll>
+                <div id="compare-scroll" class="compare-scroll" role="region" aria-label="Bảng so sánh thông số" tabindex="0" data-compare-scroll>
                     <table class="compare-table" data-compare-table th:attr="data-product-count=${itemCount}">
                         <thead>
                             <tr>
@@ -48,10 +59,10 @@
                                 <th scope="row" th:text="${row.label}"></th>
                                 <td th:each="value, column : ${row.values}" th:with="wins=${row.badges.get(column.index)}"
                                     th:classappend="${value == null ? 'compare-missing' : (#lists.isEmpty(wins) ? '' : 'compare-better')}">
-                                    <span th:text="${value == null ? 'Chưa có dữ liệu' : value}"></span>
-                                    <ul class="compare-wins" th:if="${!#lists.isEmpty(wins)}">
-                                        <li th:each="win : ${wins}" th:text="${win}"></li>
-                                    </ul>
+                                    <div class="compare-value">
+                                        <span th:text="${value == null ? 'Chưa có dữ liệu' : value}"></span>
+                                        <span class="compare-wins" th:each="win : ${wins}" th:text="${win}"></span>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>

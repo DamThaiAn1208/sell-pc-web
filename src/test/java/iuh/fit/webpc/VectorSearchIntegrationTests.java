@@ -18,9 +18,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -161,6 +163,71 @@ class VectorSearchIntegrationTests {
         // Missing required param q returns 400
         mvc.perform(get("/api/vector-search"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional
+    void modelQueriesKeepOnlyWholeNameMatchesInCatalogAndAutocomplete() throws Exception {
+        Category monitor = findOrCreateCat("Màn hình", null, 11);
+        createProduct("SEARCH-MON-9900", "Màn hình Samsung 9900 24 inch", monitor, "Samsung",
+                "Màn hình Samsung", new BigDecimal("3090000"), Map.of());
+        Category cooler = findOrCreateCat("Tản nhiệt", null, 19);
+        createProduct("SEARCH-COOL-990", "Tản nhiệt Segotep A990", cooler, "Segotep",
+                "Tản nhiệt 990 · Dùng cho Samsung", new BigDecimal("309000"), Map.of());
+        Category ssd = products.findByCode("SSD-SAM-990PRO-1TB").orElseThrow().getCategory();
+        createProduct("SEARCH-SSD-MPN", "SSD hãng A tham chiếu", ssd, "Hãng A",
+                "Ổ cứng SSD", new BigDecimal("1040000"), Map.of("model_number", "XZ9-4200E"));
+
+        var catalogResult = mvc.perform(get("/products").param("q", "Samsung 990"))
+                .andExpect(status().isOk()).andReturn();
+        var model = catalogResult.getModelAndView().getModel();
+        assertThat(model.get("brands")).isEqualTo(List.of("Samsung"));
+        assertThat(((Page<?>) model.get("page")).getContent().stream().map(Product.class::cast))
+                .extracting(Product::getCode).containsExactlyInAnyOrder("SSD-SAM-990EVO-1TB", "SSD-SAM-990PRO-1TB");
+
+        mvc.perform(get("/api/vector-search").param("q", "Samsung   990").param("fast", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMatches").value(2))
+                .andExpect(jsonPath("$.results[0].brand").value("Samsung"))
+                .andExpect(jsonPath("$.results[1].brand").value("Samsung"));
+        mvc.perform(get("/api/vector-search").param("q", "xz9-4200e").param("fast", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMatches").value(1))
+                .andExpect(jsonPath("$.results[0].code").value("SEARCH-SSD-MPN"));
+        assertThat(catalog.searchSemantic("ssd-sam-990pro-1tb", null, null, null, null, null, null, null,
+                "semantic", 0).page().getContent()).extracting(Product::getCode).containsExactly("SSD-SAM-990PRO-1TB");
+    }
+
+    @Test
+    @Transactional
+    void modelNumbersAndSingleWordsNeedEvidenceBeyondVectorSimilarity() throws Exception {
+        Category gpu = products.findByCode("VGA-AMD-RX7600XT").orElseThrow().getCategory();
+        createProduct("SEARCH-GPU-COMPACT", "Card đồ họa GeForce RTX3050Ti", gpu, "Hãng A",
+                "GPU", new BigDecimal("4000000"), Map.of());
+        createProduct("SEARCH-GPU-BASE", "Card đồ họa GeForce RTX 3050 Edition 9999", gpu, "Hãng B",
+                "GPU", new BigDecimal("3500000"), Map.of());
+
+        for (String query : List.of("RTX 9999", "ZOTAC RTX 9999 NOEXIST", "rtx3050super", "qzzpcspacenonexistent",
+                "xqxqxqvzxzxq")) {
+            mvc.perform(get("/products").param("q", query)).andExpect(status().isOk())
+                    .andExpect(result -> assertThat(((Page<?>) result.getModelAndView().getModel().get("page")).getTotalElements())
+                            .as("catalog results for %s", query).isZero());
+            mvc.perform(get("/api/vector-search").param("q", query).param("fast", "true"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalMatches").value(0));
+        }
+
+        for (String query : List.of("RTX 3050 Ti", "rtx3050ti")) {
+            mvc.perform(get("/api/vector-search").param("q", query).param("fast", "true"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalMatches").value(1))
+                    .andExpect(jsonPath("$.results[0].code").value("SEARCH-GPU-COMPACT"));
+        }
+
+        mvc.perform(get("/api/vector-search").param("q", "ryzne").param("fast", "true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.results").isNotEmpty())
+                .andExpect(jsonPath("$.results[0].name").value(org.hamcrest.Matchers.containsString("Ryzen")));
+        assertThat(catalog.searchSemantic("7800X3D hay 9700X", null, null, null, null, null, null, null,
+                "semantic", 0).page().getContent()).extracting(Product::getCode)
+                .containsExactlyInAnyOrder("CPU-AMD-R7-7800X3D", "CPU-AMD-R7-9700X");
     }
 
     private void seedMultiCategoryProducts() {

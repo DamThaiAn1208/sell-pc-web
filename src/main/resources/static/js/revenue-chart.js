@@ -1,6 +1,6 @@
 // Biểu đồ doanh thu ở trang tổng quan: 3 kiểu, đổi bằng nút bấm.
 // Số liệu lấy từ các cột do server dựng sẵn; nếu không chạy JavaScript thì vẫn thấy biểu đồ cột cũ.
-(() => {
+window.onPage(signal => {
   const root = document.querySelector("[data-revenue-chart]");
   if (!root) return;
   const rows = [...root.querySelectorAll(".chart-column")].map(column => ({
@@ -97,7 +97,9 @@
   document.querySelector("[data-chart-toggle]").hidden = false;
   draw();
   let drawnWidth = root.clientWidth;
-  new ResizeObserver(() => {
+  const chartSize = new ResizeObserver(() => {
     if (root.clientWidth !== drawnWidth) { drawnWidth = root.clientWidth; draw(); }
-  }).observe(root);
-})();
+  });
+  chartSize.observe(root);
+  signal.addEventListener("abort", () => chartSize.disconnect());
+});

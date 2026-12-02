@@ -37,6 +37,15 @@
     display: none;
 }
 
+.product-links .compare-toggle[aria-pressed="true"] {
+    background: var(--blue-light);
+    color: var(--blue);
+}
+
+.product-links .compare-toggle[aria-pressed="true"]::before {
+    content: "✓";
+}
+
 .compare-remove {
     display: grid;
     place-items: center;
@@ -95,12 +104,53 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0 16px;
+    gap: 4px 16px;
+    margin-bottom: 8px;
 }
 
 .compare-filter {
-    margin-bottom: 10px;
+    min-height: 36px;
     color: var(--muted);
+}
+
+.compare-legend {
+    display: none;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.compare-section:has([data-compare-row]:not([hidden]) .compare-better) .compare-legend {
+    display: block;
+}
+
+.compare-scroll-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.compare-scroll-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctl);
+    background: var(--surface);
+    color: var(--blue);
+}
+
+.compare-scroll-button:enabled:hover {
+    background: var(--blue-light);
+}
+
+.compare-scroll-button:disabled {
+    cursor: default;
+    opacity: .45;
 }
 
 .compare-scroll {
@@ -172,6 +222,23 @@
 .compare-table .compare-missing {
     color: var(--muted);
     font-size: 12px;
+}
+
+.compare-table .compare-better {
+    background: var(--green-light);
+}
+
+.compare-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+}
+
+.compare-wins {
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .compare-product {
@@ -545,4 +612,13 @@
     .sticky-buy:not([hidden])~.site-footer .compare-dock {
         bottom: 65px;
     }
+}
+
+.product-links .compare-toggle .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.product-links .compare-toggle[aria-pressed="true"] .icon {
+    display: none;
 }
