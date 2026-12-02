@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('Loại sản phẩm')}"></head>
-    <body class="admin-shell">
+    <body class="admin-shell" hx-boost="true">
         <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
         <div class="admin-workspace">
             <header th:replace="~{fragments/layout :: adminTopbar}"></header>

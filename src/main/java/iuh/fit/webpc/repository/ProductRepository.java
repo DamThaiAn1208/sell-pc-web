@@ -9,6 +9,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+    interface BrandOption {
+        String getBrand();
+    }
+
     Optional<Product> findByCode(String code);
     List<Product> findAllByCodeIn(Collection<String> codes);
     boolean existsByCategoryId(Long categoryId);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head('Lập phiếu nhập hàng')}"></head>
-    <body class="admin-shell">
+    <body class="admin-shell" hx-boost="true">
         <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
         <div class="admin-workspace">
             <header th:replace="~{fragments/layout :: adminTopbar}"></header>
@@ -160,6 +160,5 @@
                 </template>
             </main>
         </div>
-        <script defer th:src="@{/js/receipt-form.js}"></script>
     </body>
 </html>

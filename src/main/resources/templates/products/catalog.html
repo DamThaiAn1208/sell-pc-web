@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
     <head th:replace="~{fragments/layout :: head(${#strings.isEmpty(q) ? 'PC & linh kiện máy tính' : 'Tìm “' + q + '”'})}"></head>
-    <body>
+    <body hx-boost="true">
         <header th:replace="~{fragments/layout :: siteHeader}"></header>
         <main id="main" class="container main">
             <!-- Cây thư mục Breadcrumbs chuẩn CellphoneS khi lọc theo danh mục hoặc hãng -->
@@ -25,7 +25,7 @@
             </nav>
             <div class="page-heading" th:if="${!#strings.isEmpty(q)}">
                 <h1 th:text="${'Kết quả tìm kiếm cho “' + q + '”'}"></h1>
-                <p><a th:href="@{/products}">Xóa tìm kiếm <i th:replace="~{fragments/layout :: icon('close')}"></i></a></p>
+                <p><a th:href="@{${clearSearchUrl}}">Xóa tìm kiếm <i th:replace="~{fragments/layout :: icon('close')}"></i></a></p>
             </div>
             <div class="page-heading" th:if="${#strings.isEmpty(q)}">
                 <h1 th:if="${selectedCategory != null and (brand != null and !brand.isBlank())}"
@@ -37,10 +37,7 @@
                 <h1 th:if="${selectedCategory == null and (brand == null or brand.isBlank())}">
                     PC &amp; linh kiện máy tính
                 </h1>
-                <p>
-                    Chọn cấu hình phù hợp với cách bạn học, làm việc và giải trí. Bạn có thể tìm bằng cách mô tả nhu cầu.
-                </p>
-                <div class="semantic-suggestions">
+                <div class="semantic-suggestions" th:if="${categoryId == null and applied.isEmpty()}">
                     <span class="muted small">Gợi ý tìm kiếm:</span>
                     <a class="semantic-chip" th:href="@{/products(q='máy chơi game mượt')}">máy chơi game mượt</a>
                     <a class="semantic-chip" th:href="@{/products(q='laptop mỏng nhẹ học tập văn phòng')}">laptop mỏng nhẹ học tập văn phòng</a>
@@ -52,24 +49,125 @@
                 </div>
             </div>
             <div th:replace="~{fragments/layout :: flash}"></div>
-            <div class="catalog-layout">
-                <aside class="card catalog-filter" aria-label="Bộ lọc sản phẩm">
-                    <details class="filter-disclosure" open>
-                        <summary><span th:text="${'Bộ lọc' + (applied.isEmpty() ? '' : ' (' + applied.size() + ')')}">Bộ lọc</span><i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
-                        <div class="filter-panel">
-                            <details class="filter-section" open>
-                                <summary>Danh mục<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
-                                <!-- A drill-down list: only the chosen group shows its children, so the panel stays short. -->
+            <div class="catalog-layout" th:with="sortOptions=${#strings.isEmpty(q) ? {'newest','priceAsc','priceDesc','name'} : {'semantic','newest','priceAsc','priceDesc','name'}}">
+                <div class="catalog-mobile-toolbar">
+                    <button class="catalog-filter-open" type="button" aria-haspopup="dialog" aria-controls="catalog-filter-dialog" data-filter-open>
+                        <i th:replace="~{fragments/layout :: icon('list')}"></i>
+                        Bộ lọc <span data-filter-count th:hidden="${applied.isEmpty()}" th:text="${'(' + applied.size() + ')'}"></span>
+                    </button>
+                    <label class="catalog-sort-select">
+                        <span class="sr-only">Sắp xếp sản phẩm</span>
+                        <select data-filter-sort>
+                            <option th:each="s : ${sortOptions}" th:value="@{${filter.url('sort', s)}}" th:selected="${s == sort}"
+                                th:text="${s == 'semantic' ? 'Phù hợp nhất' : s == 'newest' ? 'Mới nhất' : s == 'priceAsc' ? 'Giá tăng dần' : s == 'priceDesc' ? 'Giá giảm dần' : 'Tên A–Z'}"></option>
+                        </select>
+                    </label>
+                </div>
+                <aside class="card catalog-filter" aria-label="Bộ lọc sản phẩm" data-filter-sidebar>
+                    <h2 class="catalog-filter-title">Bộ lọc</h2>
+                    <div th:fragment="filterPanel" class="catalog-filter-panel" data-filter-panel
+                        th:with="categoryLeaf=${selectedCategory != null and !categories.?[parent != null].![parent.id].contains(categoryId)}"
+                        th:attr="data-result-count=${page.totalElements},data-applied-count=${applied.size()},data-clear-filters-url=@{${clearFiltersUrl}}">
+                        <th:block th:if="${!categoryLeaf}">
+                            <th:block th:replace="~{products/catalog :: categoryFilter}"></th:block>
+                        </th:block>
+                        <details class="catalog-filter-section brand-filter" open data-filter-section="brand" th:if="${!brands.isEmpty()}">
+                            <summary>Thương hiệu<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
+                            <div class="catalog-brand-options">
+                                <th:block th:each="b, it : ${brands}">
+                                    <th:block th:if="${it.index < 10}">
+                                        <a th:fragment="brandOption(b)" th:with="on=${brand != null and b.equalsIgnoreCase(brand)},logo=${brandLogos.get(b)}"
+                                            th:href="@{${filter.url('brand', on ? null : b)}}" th:attr="aria-current=${on ? 'true' : null}" data-filter-choice>
+                                            <img th:if="${logo != null}" th:src="@{${logo}}" alt="" width="20" height="18" data-brand-logo>
+                                            <span th:text="${b}"></span>
+                                        </a>
+                                    </th:block>
+                                </th:block>
+                            </div>
+                            <details class="catalog-brand-more" th:if="${brands.size() > 10}" th:open="${showMoreBrands}">
+                                <summary th:text="${'Xem thêm ' + (brands.size() - 10) + ' hãng'}"></summary>
+                                <div class="catalog-brand-options">
+                                    <th:block th:each="b, it : ${brands}">
+                                        <th:block th:if="${it.index >= 10}">
+                                            <a th:replace="~{products/catalog :: brandOption(${b})}"></a>
+                                        </th:block>
+                                    </th:block>
+                                </div>
+                            </details>
+                        </details>
+                        <details class="catalog-filter-section" open data-filter-section="price">
+                            <summary>Khoảng giá<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
+                            <div class="catalog-filter-options">
+                                <a th:each="r : ${priceRanges}" th:with="on=${minPrice == r.min and maxPrice == r.max}"
+                                    th:href="@{${filter.url('minPrice', on ? null : r.min, 'maxPrice', on ? null : r.max)}}"
+                                    th:attr="aria-current=${on ? 'true' : null},aria-label=${r.label}"
+                                    th:title="${r.label}" th:text="${r.shortLabel}" data-filter-choice></a>
+                            </div>
+                            <form th:action="@{/products}" method="get" class="catalog-filter-form" data-filter-form data-filter-price>
+                                <input th:each="entry : ${filter.params}" th:if="${entry.key != 'minPrice' and entry.key != 'maxPrice'}"
+                                    type="hidden" th:name="${entry.key}" th:value="${entry.value}">
+                                <div class="catalog-price-slider" data-price-slider hidden>
+                                    <input type="range" step="1" th:min="${priceSliderMin}" th:max="${priceSliderMax}" aria-label="Giá thấp nhất" data-price-min>
+                                    <input type="range" step="1" th:min="${priceSliderMin}" th:max="${priceSliderMax}" aria-label="Giá cao nhất" data-price-max>
+                                </div>
+                                <div class="catalog-price-limits">
+                                    <label for="catalog-price-from">Từ (₫)
+                                        <input id="catalog-price-from" type="text" inputmode="numeric" maxlength="22" data-money name="minPrice"
+                                            th:value="${priceFrom ?: minPrice}" aria-describedby="catalog-price-error"
+                                            th:attr="aria-invalid=${priceError != null ? 'true' : null}">
+                                    </label>
+                                    <label for="catalog-price-to">Đến (₫)
+                                        <input id="catalog-price-to" type="text" inputmode="numeric" maxlength="22" data-money name="maxPrice"
+                                            th:value="${priceTo ?: maxPrice}" aria-describedby="catalog-price-error"
+                                            th:attr="aria-invalid=${priceError != null ? 'true' : null}">
+                                    </label>
+                                </div>
+                                <p id="catalog-price-error" class="catalog-filter-error" role="alert" data-filter-error data-filter-price-error
+                                    th:hidden="${priceError == null}" th:text="${priceError}"></p>
+                                <button class="catalog-filter-submit" type="submit">Áp dụng giá</button>
+                            </form>
+                        </details>
+                        <details class="catalog-filter-section" open data-filter-section="wattage" th:if="${wattageOptions != null and !wattageOptions.isEmpty()}">
+                            <summary>Công suất<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
+                            <div class="catalog-filter-options">
+                                <a th:each="option : ${wattageOptions}" th:with="on=${option.equalsIgnoreCase(wattage)}"
+                                    th:href="@{${filter.url('wattage', on ? null : option)}}" th:attr="aria-current=${on ? 'true' : null}"
+                                    th:text="${option}" data-filter-choice></a>
+                            </div>
+                        </details>
+                        <details class="catalog-filter-section" open data-filter-section="efficiency" th:if="${efficiencyOptions != null and !efficiencyOptions.isEmpty()}">
+                            <summary>Hiệu suất<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
+                            <div class="catalog-filter-options">
+                                <a th:each="option : ${efficiencyOptions}" th:with="on=${option.equalsIgnoreCase(efficiency)}"
+                                    th:href="@{${filter.url('efficiency', on ? null : option)}}" th:attr="aria-current=${on ? 'true' : null}"
+                                    th:text="${option}" data-filter-choice></a>
+                            </div>
+                        </details>
+                        <details class="catalog-filter-section" th:open="${cpu != null or ram != null or gpu != null}" data-filter-section="hardware" th:if="${hardwareFields}">
+                            <summary>Cấu hình<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
+                            <form th:action="@{/products}" method="get" class="catalog-filter-form" data-filter-form>
+                                <input th:each="entry : ${filter.params}" th:if="${entry.key != 'cpu' and entry.key != 'ram' and entry.key != 'gpu'}"
+                                    type="hidden" th:name="${entry.key}" th:value="${entry.value}">
+                                <label for="cpu-filter">CPU<input id="cpu-filter" name="cpu" th:value="${cpu}" placeholder="Intel, AMD…"></label>
+                                <label for="ram-filter">RAM<input id="ram-filter" name="ram" th:value="${ram}" placeholder="16GB, 32GB…"></label>
+                                <label for="gpu-filter">VGA<input id="gpu-filter" name="gpu" th:value="${gpu}" placeholder="RTX 4060…"></label>
+                                <button class="catalog-filter-submit" type="submit">Áp dụng cấu hình</button>
+                            </form>
+                        </details>
+                        <th:block th:if="${categoryLeaf}">
+                            <details class="catalog-filter-section catalog-category-filter" data-filter-section="category"
+                                th:fragment="categoryFilter" th:open="${!categoryLeaf and #strings.isEmpty(q)}">
+                                <summary><span th:text="${selectedCategory == null ? 'Danh mục' : 'Đổi danh mục'}"></span><i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
                                 <ul class="category-list">
-                                    <li th:if="${selectedCategory != null}"><a class="category-back" th:href="@{${filter.category(null)}}"><i th:replace="~{fragments/layout :: icon('chevron-left')}"></i>Tất cả sản phẩm</a></li>
+                                    <li th:if="${selectedCategory != null}"><a class="category-back" th:href="@{${filter.category(null)}}" data-filter-choice><i th:replace="~{fragments/layout :: icon('chevron-left')}"></i>Tất cả sản phẩm</a></li>
                                     <th:block th:each="root : ${categories}">
                                         <li th:if="${root.parent == null and (selectedCategory == null or trailIds.contains(root.id))}">
-                                            <a th:href="@{${filter.category(root.id)}}" th:attr="aria-current=${root.id == categoryId ? 'true' : null}">
+                                            <a th:href="@{${filter.category(root.id)}}" th:attr="aria-current=${root.id == categoryId ? 'true' : null}" data-filter-choice>
                                                 <span th:text="${root.name}"></span><small th:if="${categoryCounts.containsKey(root.id)}" th:text="${categoryCounts.get(root.id)}"></small></a>
                                             <ul th:if="${selectedCategory != null}">
                                                 <th:block th:each="child : ${categories}">
                                                     <li th:if="${child.parent != null and child.parent.id == root.id}">
-                                                        <a th:href="@{${filter.category(child.id)}}" th:attr="aria-current=${child.id == categoryId ? 'true' : null}">
+                                                        <a th:href="@{${filter.category(child.id)}}" th:attr="aria-current=${child.id == categoryId ? 'true' : null}" data-filter-choice>
                                                             <span th:text="${child.name}"></span><small th:if="${categoryCounts.containsKey(child.id)}" th:text="${categoryCounts.get(child.id)}"></small></a>
                                                     </li>
                                                 </th:block>
@@ -78,65 +176,35 @@
                                     </th:block>
                                 </ul>
                             </details>
-                            <details class="filter-section" open th:if="${!brands.isEmpty()}">
-                                <summary>Thương hiệu<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
-                                <div class="filter-chips">
-                                    <th:block th:each="b, it : ${brands}">
-                                        <a th:if="${it.index < 10}" th:with="on=${brand != null and b.equalsIgnoreCase(brand)}" th:href="@{${filter.url('brand', on ? null : b)}}"
-                                            th:attr="aria-current=${on ? 'true' : null}" th:text="${b}"></a>
-                                    </th:block>
-                                </div>
-                                <details class="filter-more" th:if="${brands.size() > 10}" th:open="${brand != null and brands.indexOf(brand) >= 10}">
-                                    <summary th:text="${'Xem thêm ' + (brands.size() - 10) + ' thương hiệu'}"></summary>
-                                    <div class="filter-chips">
-                                        <th:block th:each="b, it : ${brands}">
-                                            <a th:if="${it.index >= 10}" th:with="on=${brand != null and b.equalsIgnoreCase(brand)}" th:href="@{${filter.url('brand', on ? null : b)}}"
-                                                th:attr="aria-current=${on ? 'true' : null}" th:text="${b}"></a>
-                                        </th:block>
-                                    </div>
-                                </details>
-                            </details>
-                            <details class="filter-section" open>
-                                <summary>Khoảng giá<i th:replace="~{fragments/layout :: icon('chevron-down')}"></i></summary>
-                                <div class="filter-chips">
-                                    <a th:each="r : ${priceRanges}" th:with="on=${minPrice == r.min and maxPrice == r.max}"
-                                        th:href="@{${filter.url('minPrice', on ? null : r.min, 'maxPrice', on ? null : r.max)}}"
-                                        th:attr="aria-current=${on ? 'true' : null}" th:text="${r.label}"></a>
-                                </div>
-                            </details>
-                            <form th:action="@{/products}" method="get" class="filter-form">
-                                <input type="hidden" name="q" th:value="${q}" th:disabled="${#strings.isEmpty(q)}">
-                                <input type="hidden" name="categoryId" th:value="${categoryId}" th:disabled="${categoryId == null}">
-                                <input type="hidden" name="brand" th:value="${brand}" th:disabled="${#strings.isEmpty(brand)}">
-                                <input type="hidden" name="sort" th:value="${sort}">
-                                <fieldset class="price-inputs">
-                                    <legend>Hoặc nhập giá</legend>
-                                    <input type="text" inputmode="numeric" maxlength="22" data-money name="minPrice" th:value="${minPrice}" placeholder="Từ" aria-label="Giá từ">
-                                    <span aria-hidden="true">–</span>
-                                    <input type="text" inputmode="numeric" maxlength="22" data-money name="maxPrice" th:value="${maxPrice}" placeholder="Đến" aria-label="Giá đến">
-                                </fieldset>
-                                <div class="stack-sm" th:if="${hardwareFields}">
-                                    <div class="field"><label for="cpu-filter">CPU</label><input id="cpu-filter" name="cpu" th:value="${cpu}" placeholder="Intel, AMD…"></div>
-                                    <div class="field"><label for="ram-filter">RAM</label><input id="ram-filter" name="ram" th:value="${ram}" placeholder="16GB, 32GB…"></div>
-                                    <div class="field"><label for="gpu-filter">VGA</label><input id="gpu-filter" name="gpu" th:value="${gpu}" placeholder="RTX 4060…"></div>
-                                </div>
-                                <button class="btn btn-secondary btn-block" type="submit">Áp dụng</button>
-                            </form>
-                        </div>
-                    </details>
+                        </th:block>
+                    </div>
                 </aside>
+                <dialog id="catalog-filter-dialog" class="catalog-filter-dialog" aria-labelledby="catalog-filter-title" data-filter-dialog>
+                    <header class="catalog-filter-dialog-header">
+                        <h2 id="catalog-filter-title">Bộ lọc</h2>
+                        <button class="catalog-filter-close" type="button" aria-label="Đóng bộ lọc" data-filter-close>
+                            <i th:replace="~{fragments/layout :: icon('close')}"></i>
+                        </button>
+                    </header>
+                    <div class="catalog-filter-dialog-body" data-filter-dialog-body></div>
+                    <footer class="catalog-filter-dialog-footer">
+                        <p class="catalog-filter-status" role="status" data-filter-status hidden></p>
+                        <a class="btn btn-secondary" th:href="@{${clearFiltersUrl}}" data-filter-reset>Xóa bộ lọc</a>
+                        <button class="btn" type="button" data-filter-apply th:text="${'Xem ' + page.totalElements + ' sản phẩm'}"></button>
+                    </footer>
+                </dialog>
                 <section class="catalog-results">
                     <div class="applied-filters" th:if="${!applied.isEmpty()}" role="group" aria-label="Đang lọc theo">
                         <a class="applied-chip" th:each="f : ${applied}" th:href="@{${f.url}}" th:attr="aria-label=${'Bỏ lọc ' + f.label}">
                             <span th:text="${f.label}"></span><i th:replace="~{fragments/layout :: icon('close')}"></i></a>
-                        <a class="applied-clear" th:href="${#strings.isEmpty(q)} ? @{/products} : @{/products(q=${q})}">Xóa tất cả</a>
+                        <a class="applied-clear" th:href="@{${clearFiltersUrl}}">Xóa bộ lọc</a>
                     </div>
                     <div class="results-toolbar">
-                        <strong th:text="${page.totalElements + ' sản phẩm'}"></strong>
+                        <strong data-filter-result-count th:text="${page.totalElements + ' sản phẩm'}"></strong>
                         <nav class="sort-tabs" aria-label="Sắp xếp sản phẩm">
                             <span class="muted small">Sắp xếp:</span>
-                            <a th:each="s : ${#strings.isEmpty(q) ? {'newest','priceAsc','priceDesc','name'} : {'semantic','newest','priceAsc','priceDesc','name'}}"
-                                th:href="${'?sort=' + s}" th:attr="data-sort=${s},aria-current=${s == sort ? 'true' : null}"
+                            <a th:each="s : ${sortOptions}"
+                                th:href="@{${filter.url('sort', s)}}" th:attr="aria-current=${s == sort ? 'true' : null}"
                                 th:text="${s == 'semantic' ? 'Phù hợp nhất' : s == 'newest' ? 'Mới nhất' : s == 'priceAsc' ? 'Giá tăng dần' : s == 'priceDesc' ? 'Giá giảm dần' : 'Tên A–Z'}"></a>
                         </nav>
                     </div>

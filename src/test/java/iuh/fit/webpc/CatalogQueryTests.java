@@ -32,4 +32,15 @@ class CatalogQueryTests {
     void removingEverythingLeadsToThePlainCatalog() {
         assertThat(new CatalogQuery(Map.of("brand", "ASUS")).url("brand", null)).isEqualTo("/products");
     }
+
+    @Test
+    void resettingFiltersKeepsSearchCategoryAndSort() {
+        var params = new LinkedHashMap<>(query().params());
+        params.put("sort", "priceAsc");
+        params.put("wattage", "750 W");
+        params.put("efficiency", "80 PLUS Gold");
+        var filters = new CatalogQuery(params);
+        assertThat(filters.withoutFilters()).isEqualTo("/products?q=b%C3%A0n+ph%C3%ADm&categoryId=5&sort=priceAsc");
+        assertThat(filters.category(7L)).doesNotContain("wattage", "efficiency");
+    }
 }
