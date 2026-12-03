@@ -179,12 +179,63 @@ public class StorefrontController {
         return "products/detail";
     }
     @GetMapping("/chinh-sach")public String policy(){return "policy";}
-    @GetMapping("/cart")public String cart(Authentication auth,HttpSession session,Model model){var cart=carts.view(auth,session);model.addAttribute("cart",cart);model.addAttribute("suggestions",cart.lines().isEmpty()?catalog.featured():List.of());notice(session,model);return "cart";}
-    @PostMapping("/cart/add")public String add(@RequestParam Long productId,@RequestParam(defaultValue="1")int quantity,@RequestParam(defaultValue="false")boolean buyNow,Authentication auth,HttpSession session,RedirectAttributes redirect){
-        try{carts.add(auth,session,productId,quantity);if(buyNow)return "redirect:/checkout";redirect.addFlashAttribute("success","Đã thêm sản phẩm vào giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/products/"+productId;
+
+    @GetMapping("/cart")
+    public String cart(Authentication auth, HttpSession session, Model model) {
+        var cart = carts.view(auth, session);
+        model.addAttribute("cart", cart);
+        model.addAttribute("suggestions", cart.lines().isEmpty() ? catalog.featured() : List.of());
+        notice(session, model);
+        return "cart";
     }
-    @PostMapping("/cart/update")public String update(@RequestParam Long productId,@RequestParam int quantity,Authentication auth,HttpSession session,RedirectAttributes redirect){try{carts.update(auth,session,productId,quantity);redirect.addFlashAttribute("success","Đã cập nhật giỏ hàng.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/cart";}
-    @PostMapping("/cart/remove")public String remove(@RequestParam Long productId,Authentication auth,HttpSession session,RedirectAttributes redirect){carts.remove(auth,session,productId);redirect.addFlashAttribute("success","Đã xóa sản phẩm khỏi giỏ hàng.");return "redirect:/cart";}
+
+    @PostMapping("/cart/add")
+    public String add(
+            @RequestParam Long productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            @RequestParam(defaultValue = "false") boolean buyNow,
+            Authentication auth,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        try {
+            carts.add(auth, session, productId, quantity);
+            if (buyNow) {
+                return "redirect:/checkout";
+            }
+            redirect.addFlashAttribute("success", "Đã thêm sản phẩm vào giỏ hàng.");
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/products/" + productId;
+    }
+
+    @PostMapping("/cart/update")
+    public String update(
+            @RequestParam Long productId,
+            @RequestParam int quantity,
+            Authentication auth,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        try {
+            carts.update(auth, session, productId, quantity);
+            redirect.addFlashAttribute("success", "Đã cập nhật giỏ hàng.");
+        } catch (BusinessException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/cart/remove")
+    public String remove(
+            @RequestParam Long productId,
+            Authentication auth,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        carts.remove(auth, session, productId);
+        redirect.addFlashAttribute("success", "Đã xóa sản phẩm khỏi giỏ hàng.");
+        return "redirect:/cart";
+    }
+
     @GetMapping("/checkout")
     public String checkout(Authentication auth, HttpSession session, Model model) {
         UserAccount account = accounts.require(auth);
@@ -222,5 +273,12 @@ public class StorefrontController {
     @GetMapping("/orders")public String orders(@RequestParam(required=false)OrderStatus status,Authentication auth,Model model){List<CustomerOrder> list=orders.listForCustomer(accounts.require(auth));if(status!=null)list=list.stream().filter(o->o.getStatus()==status).toList();model.addAttribute("orders",list);model.addAttribute("status",status);model.addAttribute("statuses",OrderStatus.values());return "orders/list";}
     @GetMapping("/orders/{id}")public String order(@PathVariable Long id,Authentication auth,Model model){model.addAttribute("order",orders.findForCustomer(id,accounts.require(auth)));return "orders/detail";}
     @PostMapping("/orders/{id}/cancel")public String cancel(@PathVariable Long id,@RequestParam(defaultValue="")String reason,Authentication auth,RedirectAttributes redirect){try{orders.cancelByCustomer(id,accounts.require(auth),reason);redirect.addFlashAttribute("success","Đã hủy đơn và hoàn lại tồn kho.");}catch(BusinessException e){redirect.addFlashAttribute("error",e.getMessage());}return "redirect:/orders/"+id;}
-    private void notice(HttpSession session,Model model){Object notice=session.getAttribute("cartMergeNotice");if(notice!=null){model.addAttribute("success",notice);session.removeAttribute("cartMergeNotice");}}
+
+    private void notice(HttpSession session, Model model) {
+        Object notice = session.getAttribute("cartMergeNotice");
+        if (notice != null) {
+            model.addAttribute("success", notice);
+            session.removeAttribute("cartMergeNotice");
+        }
+    }
 }
