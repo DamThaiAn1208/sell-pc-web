@@ -9,10 +9,9 @@
                 <div>
                     <div class="page-heading">
                         <h1>Banner trang chủ</h1>
-                        <p>Các poster đang bật sẽ lần lượt chạy ở đầu trang chủ, theo thứ tự từ nhỏ đến lớn.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
-                    <a class="btn" href="#banner-form"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Thêm banner</a>
+                    <a class="btn" th:href="@{/admin/banners(new=1)}" data-dialog-open="banner-dialog"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Thêm banner</a>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -39,7 +38,7 @@
                                 </td>
                                 <td>
                                     <div class="row">
-                                        <a th:href="@{/admin/banners(edit=${b.id})} + '#banner-form'">Sửa</a>
+                                        <a th:href="@{/admin/banners(edit=${b.id})}">Sửa</a>
                                         <form th:action="@{/admin/banners/{id}/delete(id=${b.id})}" method="post"
                                             data-confirm="Banner sẽ bị gỡ khỏi trang chủ và không khôi phục được.">
                                             <button class="text-button danger" type="submit">Xóa</button>
@@ -53,26 +52,29 @@
                         </tbody>
                     </table>
                 </div>
-                <section class="card stack" id="banner-form">
-                    <h3 th:text="${form.id == null ? 'Thêm banner' : 'Sửa banner'}"></h3>
+                <dialog class="modal form-dialog" id="banner-dialog" data-form-dialog aria-labelledby="banner-dialog-title"
+                    th:attr="data-mode=${form.id == null ? 'new' : 'edit'},data-open=${form.id != null or #strings.endsWith(requestPath, '/save')}">
+                    <div class="form-dialog-head">
+                        <h3 id="banner-dialog-title" th:text="${form.id == null ? 'Thêm banner' : 'Sửa banner'}"></h3>
+                        <button type="button" class="notice-close" data-dialog-close aria-label="Đóng"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
+                    </div>
+                    <div class="notice notice-error" role="alert" th:if="${error != null and #strings.endsWith(requestPath, '/save')}" th:text="${error}"></div>
                     <form th:action="@{/admin/banners/save}" method="post" enctype="multipart/form-data" class="stack">
                         <input type="hidden" name="id" th:value="${form.id}">
                         <div class="form-grid">
                             <div class="field">
                                 <label for="title">Tiêu đề *</label>
                                 <input id="title" name="title" th:value="${form.title}" maxlength="150" required>
-                                <small>Không hiện trên poster, dùng làm mô tả ảnh.</small>
                             </div>
                             <div class="field">
                                 <label for="link">Link khi bấm vào</label>
                                 <input id="link" name="link" th:value="${form.link}" maxlength="500" placeholder="/products?categoryId=11">
-                                <small>Bắt đầu bằng / hoặc https://. Để trống nếu poster không bấm được.</small>
                             </div>
                             <div class="field">
                                 <label for="imageUpload" th:text="${form.id == null ? 'Ảnh poster *' : 'Thay ảnh poster'}">Ảnh poster</label>
                                 <input id="imageUpload" name="imageUpload" type="file" accept="image/png,image/jpeg,image/gif"
                                     th:required="${form.id == null}">
-                                <small>PNG, JPEG hoặc GIF, tối đa 5 MB. Nên dùng 3840×960 (tỉ lệ 4:1) để nét trên màn hình độ phân giải cao; đặt chữ và hình chính ở nửa giữa vì điện thoại cắt hai bên.</small>
+                                <small>Nên dùng 3840×960 (4:1), tối đa 5 MB.</small>
                             </div>
                             <div class="field">
                                 <label for="sortOrder">Thứ tự hiển thị</label>
@@ -88,10 +90,10 @@
                         </div>
                         <div class="row">
                             <button class="btn" type="submit">Lưu banner</button>
-                            <a class="btn btn-secondary" th:href="@{/admin/banners}">Hủy</a>
+                            <button type="button" class="btn btn-secondary" data-dialog-close>Hủy</button>
                         </div>
                     </form>
-                </section>
+                </dialog>
             </main>
         </div>
     </body>

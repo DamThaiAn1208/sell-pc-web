@@ -123,7 +123,7 @@ public class AuthController {
             try {
                 reset.requestReset(form.getEmail());
                 model.addAttribute("sent", true);
-                model.addAttribute("success", "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi. Ở chế độ local, kiểm tra log máy chủ.");
+                model.addAttribute("success", "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi.");
             } catch (MailException e) {
                 model.addAttribute("error", "Không thể kết nối máy chủ email. Vui lòng thử lại sau.");
             } catch (BusinessException e) {

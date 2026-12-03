@@ -540,10 +540,7 @@ td small{display:block;margin-top:3px}
 .semantic-suggestions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .semantic-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);color:var(--ink);font-size:12px;font-weight:500;transition:border-color .15s,background .15s,color .15s}
 .semantic-chip:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
-.semantic-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:10px;background:var(--blue-light);border:1px solid #c9d8ff;color:var(--ink);font-size:13px}
-.semantic-banner strong{color:var(--blue)}
 .catalog-results{min-width:0}
-.semantic-banner>div{min-width:0;overflow-wrap:anywhere}
 /* Ba ô số liệu ở trang tổng quan: mỗi ô một màu và một biểu tượng */
 .metric-revenue{--accent:var(--green);--accent-light:var(--green-light)}
 .metric-pending{--accent:var(--blue);--accent-light:var(--blue-light)}
@@ -619,7 +616,7 @@ td small{display:block;margin-top:3px}
 summary{padding-block:10px}
 .btn,.btn-sm{min-height:44px}
 .semantic-chip,.threshold-form input,.account-dropdown a,.account-dropdown button,.results-toolbar select,summary{min-height:40px}
-.brand,.semantic-banner a{display:inline-flex;align-items:center;min-height:40px}
+.brand{display:inline-flex;align-items:center;min-height:40px}
 .quantity-control button{width:44px;height:44px}
 .quantity-control input{min-height:44px}
 }
@@ -979,3 +976,16 @@ body.has-chat:has(.sticky-buy:not([hidden])) .site-footer{padding-bottom:152px}
 html.is-loading::before{content:"";position:fixed;left:0;top:0;z-index:100;width:100%;height:3px;background:var(--blue);transform-origin:left;animation:page-loading 8s cubic-bezier(.1,.7,.2,1) forwards}
 @keyframes page-loading{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
 @media(prefers-reduced-motion:reduce){html.is-loading::before{animation:none;transform:scaleX(.5)}}
+/* Product form: current gallery with a remove tick under each picture, and the files just picked. */
+.gallery-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.gallery-edit[hidden]{display:none}
+.gallery-edit li{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.gallery-edit img{width:100%;aspect-ratio:1;object-fit:contain}
+.gallery-edit .checkbox{gap:6px;font-size:12px}
+.gallery-edit li:has(input:checked) img{opacity:.35}
+/* Add/edit popup on admin list pages. */
+.form-dialog{max-width:720px;max-height:calc(100vh - 48px);overflow:auto}
+.form-dialog::backdrop{background:#101d3a80}
+.form-dialog .form-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.form-dialog .form-dialog-head h3{margin:0}
+.form-dialog .notice{margin-bottom:16px}

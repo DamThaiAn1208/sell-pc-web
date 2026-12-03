@@ -55,7 +55,7 @@ class DemoDataSeedTests {
         assertThat(all).allSatisfy(p -> {
             assertThat(p.getImageUrl()).startsWith("/images/products/");
             assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + p.getImageUrl()))).as(p.getCode()).isTrue();
-            assertThat(p.getDescription()).contains("giá tham khảo");
+            assertThat(p.getDescription()).isNotBlank().doesNotContain("bản demo");
         });
         assertThat(all.stream().map(Product::getImageUrl).distinct().count()).isEqualTo(all.size());
     }

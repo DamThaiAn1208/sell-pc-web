@@ -188,7 +188,7 @@ public class ReportService {
             doc.close();
             return out.toByteArray();
         } catch (Exception ex) {
-        throw new BusinessException("Không thể xuất PDF. Kiểm tra font tiếng Việt trong cấu hình hoặc thử xuất Excel.");
+        throw new BusinessException("Không thể xuất PDF. Vui lòng thử xuất Excel.");
         }
     }
 

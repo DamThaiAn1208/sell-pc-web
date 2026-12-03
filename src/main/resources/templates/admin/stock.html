@@ -9,7 +9,6 @@
                 <div>
                     <div class="page-heading">
                         <h1>Tồn kho</h1>
-                        <p>Theo dõi số lượng và cảnh báo để chủ động nhập hàng.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
                     <form th:action="@{/admin/stock}" method="get" class="filter-toolbar">
@@ -78,13 +77,6 @@
                         </table>
                     </div>
                     <nav th:replace="~{fragments/layout :: pagination(${products})}"></nav>
-                </div>
-                <div class="notice">
-                    <i th:replace="~{fragments/layout :: icon('alert')}"></i>
-                    <div>
-                        <strong>Số lượng tồn được quản lý qua chứng từ</strong>
-                        <p class="small">Bạn có thể thay đổi ngưỡng cảnh báo hoặc lập phiếu nhập hàng tại đây.</p>
-                    </div>
                 </div>
                 <section class="stack-sm">
                     <h3>Biến động tồn kho gần đây</h3>

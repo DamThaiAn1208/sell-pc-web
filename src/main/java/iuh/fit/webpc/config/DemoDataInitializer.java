@@ -97,7 +97,6 @@ public class DemoDataInitializer implements ApplicationRunner {
     private record Catalog(Product r5, Product r7x3d, Product r9700, Product gpu, Product evo, Product pro, Product ram) {
     }
 
-    private static final String PRICE_NOTE = " Giá bán là giá tham khảo dùng cho bản demo, chưa được đối chiếu với giá thị trường hiện tại.";
     private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất.";
 
     private static final String LEGACY_ROOT = "Linh kiện máy tính";
@@ -157,31 +156,31 @@ public class DemoDataInitializer implements ApplicationRunner {
             product("CPU-AMD-R5-7600X", "AMD Ryzen 5 7600X", cpu, "AMD",
                     "CPU · 6 nhân 12 luồng · Socket AM5 · L3 32MB · TDP 105W", "5490000",
                     "/images/products/amd-ryzen-5-7600x.jpg", 5,
-                    "Bộ xử lý AMD Ryzen 5 7600X: 12 luồng, bộ nhớ đệm L3 32MB, TDP mặc định 105W, socket AM5, hỗ trợ RAM DDR5, có đồ họa tích hợp AMD Radeon." + SPEC_NOTE + PRICE_NOTE),
+                    "Bộ xử lý AMD Ryzen 5 7600X: 12 luồng, bộ nhớ đệm L3 32MB, TDP mặc định 105W, socket AM5, hỗ trợ RAM DDR5, có đồ họa tích hợp AMD Radeon." + SPEC_NOTE),
             product("CPU-AMD-R7-7800X3D", "AMD Ryzen 7 7800X3D", cpu, "AMD",
                     "CPU · 8 nhân 16 luồng · Socket AM5 · L3 96MB · TDP 120W", "11990000",
                     "/images/products/amd-ryzen-7-7800x3d.jpg", 5,
-                    "Bộ xử lý AMD Ryzen 7 7800X3D với công nghệ 3D V-Cache: 16 luồng, bộ nhớ đệm L3 96MB, TDP mặc định 120W, socket AM5, hỗ trợ RAM DDR5." + SPEC_NOTE + PRICE_NOTE),
+                    "Bộ xử lý AMD Ryzen 7 7800X3D với công nghệ 3D V-Cache: 16 luồng, bộ nhớ đệm L3 96MB, TDP mặc định 120W, socket AM5, hỗ trợ RAM DDR5." + SPEC_NOTE),
             product("CPU-AMD-R7-9700X", "AMD Ryzen 7 9700X", cpu, "AMD",
                     "CPU · 8 nhân 16 luồng · Socket AM5 · L3 32MB · TDP 65W", "9490000",
                     "/images/products/amd-ryzen-7-9700x.jpg", 5,
-                    "Bộ xử lý AMD Ryzen 7 9700X dòng 9000: 16 luồng, bộ nhớ đệm L3 32MB, TDP mặc định 65W, socket AM5, hỗ trợ RAM DDR5." + SPEC_NOTE + PRICE_NOTE),
+                    "Bộ xử lý AMD Ryzen 7 9700X dòng 9000: 16 luồng, bộ nhớ đệm L3 32MB, TDP mặc định 65W, socket AM5, hỗ trợ RAM DDR5." + SPEC_NOTE),
             product("VGA-AMD-RX7600XT", "AMD Radeon RX 7600 XT 16GB", vga, "AMD",
                     "VGA · 16GB GDDR6 · 128-bit · 2048 Stream Processor · 32 Compute Unit", "8990000",
                     "/images/products/amd-radeon-rx-7600-xt.jpg", 5,
-                    "Card đồ họa AMD Radeon RX 7600 XT: 16GB GDDR6, giao tiếp bộ nhớ 128-bit, 2048 Stream Processor, 32 Compute Unit. Ảnh là thiết kế tham chiếu của AMD; mẫu của hãng đối tác có thể khác ngoại hình." + SPEC_NOTE + PRICE_NOTE),
+                    "Card đồ họa AMD Radeon RX 7600 XT: 16GB GDDR6, giao tiếp bộ nhớ 128-bit, 2048 Stream Processor, 32 Compute Unit. Ảnh là thiết kế tham chiếu của AMD; mẫu của hãng đối tác có thể khác ngoại hình." + SPEC_NOTE),
             product("SSD-SAM-990EVO-1TB", "Samsung 990 EVO NVMe M.2 1TB (MZ-V9E1T0BW)", ssd, "Samsung",
                     "SSD · 1TB · PCIe 4.0 x4 / 5.0 x2 · NVMe 2.0 · M.2 2280", "2590000",
                     "/images/products/samsung-990-evo-1tb.webp", 5,
-                    "SSD Samsung 990 EVO dung lượng 1TB, chuẩn M.2 NVMe, giao tiếp PCIe 4.0 x4 / 5.0 x2, NVMe 2.0." + SPEC_NOTE + PRICE_NOTE),
+                    "SSD Samsung 990 EVO dung lượng 1TB, chuẩn M.2 NVMe, giao tiếp PCIe 4.0 x4 / 5.0 x2, NVMe 2.0." + SPEC_NOTE),
             product("SSD-SAM-990PRO-1TB", "Samsung 990 PRO NVMe M.2 1TB (MZ-V9P1T0BW)", ssd, "Samsung",
                     "SSD · 1TB · PCIe 4.0 · NVMe · M.2 2280", "3990000",
                     "/images/products/samsung-990-pro-1tb.webp", 5,
-                    "SSD Samsung 990 PRO dung lượng 1TB, chuẩn M.2 NVMe, giao tiếp PCIe 4.0." + SPEC_NOTE + PRICE_NOTE),
+                    "SSD Samsung 990 PRO dung lượng 1TB, chuẩn M.2 NVMe, giao tiếp PCIe 4.0." + SPEC_NOTE),
             product("RAM-COR-VENG-D5-32G-5600", "Corsair Vengeance DDR5 32GB (2x16GB) 5600MT/s CL36 (CMK32GX5M2B5600C36)", ram, "Corsair",
                     "RAM · DDR5 · 2x16GB · 5600MT/s · CL36", "2990000",
                     "/images/products/corsair-vengeance-ddr5-32gb.webp", 5,
-                    "Bộ nhớ Corsair Vengeance DDR5 kit 2x16GB (32GB), tốc độ kiểm thử 5600MT/s, độ trễ CL36. Ảnh minh họa dòng Vengeance DDR5 màu đen." + SPEC_NOTE + PRICE_NOTE));
+                    "Bộ nhớ Corsair Vengeance DDR5 kit 2x16GB (32GB), tốc độ kiểm thử 5600MT/s, độ trễ CL36. Ảnh minh họa dòng Vengeance DDR5 màu đen." + SPEC_NOTE));
     }
 
     private Map<Product, Integer> openingStock(Catalog c) {

@@ -9,7 +9,6 @@
                 <div>
                     <div class="page-heading">
                         <h1>Tổng quan</h1>
-                        <p>Xin chào, quản trị viên.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
                     <section class="metric-grid">
@@ -42,7 +41,6 @@
                             <button type="button" data-chart-type="bar">Thanh ngang</button>
                         </div>
                     </div>
-                    <p class="small muted" style="margin-top:8px">Dữ liệu từ đơn hàng hoàn tất · Đơn vị: đồng</p>
                     <div class="chart" data-revenue-chart aria-label="Biểu đồ doanh thu 7 ngày gần đây">
                         <div class="chart-column" th:each="row : ${trendRows}" th:attr="data-label=${row.label},data-value=${row.revenue}">
                             <span class="chart-value" th:text="${@money.format(row.revenue)}"></span>

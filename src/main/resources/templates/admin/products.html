@@ -8,21 +8,8 @@
             <main id="main" class="admin-main">
                 <div class="page-heading">
                     <h1>Sản phẩm</h1>
-                    <p>Quản lý PC và linh kiện trong cửa hàng.</p>
                 </div>
                 <div th:replace="~{fragments/layout :: flash}"></div>
-                <div th:if="${vectorStats != null}" class="semantic-banner">
-                    <div>
-                        <strong>Vector Database (Semantic Index):</strong>
-                        <span th:text="${vectorStats.indexedCount + ' / ' + vectorStats.totalProducts + ' sản phẩm đã mã hóa vector'}"></span>
-                        ·
-                        <small class="muted"
-                            th:text="${'Model: ' + vectorStats.activeModel + ' (' + vectorStats.dimensions + ' chiều)'}"></small>
-                    </div>
-                    <form th:action="@{/admin/products/reindex-vectors}" method="post">
-                        <button class="btn btn-secondary btn-sm" type="submit"><i th:replace="~{fragments/layout :: icon('refresh')}"></i> Đồng bộ lại Vector DB</button>
-                    </form>
-                </div>
                 <form class="filter-toolbar" th:action="@{/admin/products}" method="get">
                     <div class="field search-field">
                         <label for="q">Tìm kiếm</label>

@@ -142,7 +142,7 @@ public class AdminService {
     }
 
     @Transactional
-    public Product saveProduct(ProductForm f, MultipartFile image) {
+    public Product saveProduct(ProductForm f, MultipartFile image, List<MultipartFile> gallery, List<String> removeImages) {
         String code = f.getCode() == null || f.getCode().isBlank()
                 ? (f.getId() == null ? "PC" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT) : product(f.getId()).getCode())
                 : required(f.getCode(), "Mã sản phẩm", 40).toUpperCase(Locale.ROOT);
@@ -180,20 +180,20 @@ public class AdminService {
         applyComponentLinks(p, f);
         if (p.getPurchasePrice() == null)
             p.setPurchasePrice(BigDecimal.ZERO);
-        p.setImageUrl(localImagePath(f.getImageUrl() == null || f.getImageUrl().isBlank() ? "/images/product-pc.svg" : f.getImageUrl()));
-        List<String> additional = new ArrayList<>();
-        if (f.getAdditionalImages() != null && !f.getAdditionalImages().isBlank()) {
-            for (String item : f.getAdditionalImages().split("[\\r\\n]+")) {
-                if (!item.isBlank())
-                    additional.add(localImagePath(item));
-            }
-        }
-        if (additional.size() > 10)
+        List<MultipartFile> uploads = gallery == null ? List.of() : gallery.stream().filter(file -> file != null && !file.isEmpty()).toList();
+        List<String> images = new ArrayList<>(p.getImages());
+        if (removeImages != null)
+            images.removeAll(removeImages);
+        if (images.size() + uploads.size() > 10)
             throw new BusinessException("Tối đa 10 ảnh bổ sung cho một sản phẩm.");
         if (image != null && !image.isEmpty())
             p.setImageUrl(storeImage(image));
+        else if (p.getImageUrl() == null)
+            p.setImageUrl("/images/product-pc.svg");
+        for (MultipartFile upload : uploads)
+            images.add(storeImage(upload));
         p.getImages().clear();
-        p.getImages().addAll(additional.stream().distinct().toList());
+        p.getImages().addAll(images);
         Product saved = products.saveAndFlush(p);
         vectorSearch.ifAvailable(vs -> vs.indexProduct(saved));
         return saved;
@@ -260,15 +260,6 @@ public class AdminService {
     public Map<Long, List<CategoryAttribute>> attributesByCategory() {
         return em.createQuery("select a from CategoryAttribute a order by a.category.id, a.sortOrder, a.id", CategoryAttribute.class)
                 .getResultStream().collect(Collectors.groupingBy(a -> a.getCategory().getId(), LinkedHashMap::new, Collectors.toList()));
-    }
-
-    private String localImagePath(String value) {
-        String path = value.trim();
-        if (!(path.startsWith("/images/") || path.startsWith("/uploads/")) || path.contains("..") || path.contains("\\")
- || !path.matches("/[A-Za-z0-9/_ .-]+")) {
-            throw new BusinessException("Ảnh phải là đường dẫn /images/ hoặc /uploads/ hợp lệ trong ứng dụng.");
-        }
-        return path;
     }
 
     String storeImage(MultipartFile upload) {

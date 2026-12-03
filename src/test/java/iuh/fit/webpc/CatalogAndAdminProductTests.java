@@ -383,6 +383,38 @@ class CatalogAndAdminProductTests {
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("error"));
 
+        // 3b. Several gallery pictures arrive in one multipart request; a ticked one is dropped, the cover stays
+        MockMultipartFile first = new MockMultipartFile("galleryUploads", "a.png", "image/png", createImageBytes("png", Color.RED));
+        MockMultipartFile second = new MockMultipartFile("galleryUploads", "b.jpg", "image/jpeg", createImageBytes("jpg", Color.ORANGE));
+        mvc.perform(multipart("/admin/products/save").file(first).file(second).with(csrf()).session(adminSession)
+                        .param("id", updated.getId().toString())
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", updated.getName())
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("price", "5000000")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "5"))
+                .andExpect(status().is3xxRedirection());
+        TransactionTemplate readTx = new TransactionTemplate(txManager);
+        List<String> gallery = readTx.execute(status -> List.copyOf(products.findById(updated.getId()).orElseThrow().getImages()));
+        assertThat(gallery).hasSize(2).allSatisfy(url -> {
+            assertThat(url).startsWith("/uploads/");
+            assertThat(Files.isRegularFile(tempUploadDir.resolve(url.substring("/uploads/".length())))).isTrue();
+        });
+        mvc.perform(multipart("/admin/products/save").with(csrf()).session(adminSession)
+                        .param("id", updated.getId().toString())
+                        .param("code", "ADMIN-SSD-ROUND")
+                        .param("name", updated.getName())
+                        .param("categoryId", ssdCat.getId().toString())
+                        .param("price", "5000000")
+                        .param("active", "true")
+                        .param("lowStockThreshold", "5")
+                        .param("removeImages", gallery.get(0)))
+                .andExpect(status().is3xxRedirection());
+        List<String> remaining = readTx.execute(status -> List.copyOf(products.findById(updated.getId()).orElseThrow().getImages()));
+        assertThat(remaining).containsExactly(gallery.get(1));
+        assertThat(products.findById(updated.getId()).orElseThrow().getImageUrl()).isEqualTo(validImageBeforeReject);
+
         // 4. Delete unused product succeeds & deletes embedding; product with history cannot be deleted
         mvc.perform(post("/admin/products/" + updated.getId() + "/delete").with(csrf()).session(adminSession))
                 .andExpect(status().is3xxRedirection())

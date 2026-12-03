@@ -44,4 +44,23 @@ window.onPage(signal => {
       preview.replaceChildren(img);
     });
   }
+
+  const galleryInput = document.querySelector("#galleryUploads");
+  const galleryPreview = document.querySelector("[data-gallery-preview]");
+  let galleryUrls = [];
+  if (galleryInput && galleryPreview) {
+    galleryInput.addEventListener("change", () => {
+      galleryUrls.forEach(URL.revokeObjectURL);
+      galleryUrls = [...galleryInput.files].filter(file => file.type.startsWith("image/")).map(file => URL.createObjectURL(file));
+      galleryPreview.replaceChildren(...galleryUrls.map(url => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Ảnh mới sẽ thêm";
+        const item = document.createElement("li");
+        item.append(img);
+        return item;
+      }));
+      galleryPreview.hidden = !galleryUrls.length;
+    });
+  }
 });

@@ -67,7 +67,7 @@ public class PasswordResetService {
             mail.send(message);
         }
         else
-            throw new BusinessException("Chế độ gửi email chưa được cấu hình.");
+            throw new BusinessException("Chưa gửi được email đặt lại mật khẩu. Vui lòng thử lại sau.");
     }
 
     @Transactional(readOnly = true)
