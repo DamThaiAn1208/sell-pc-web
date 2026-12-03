@@ -25,7 +25,8 @@ public class ChatModelClient {
     private static final Logger log = LoggerFactory.getLogger(ChatModelClient.class);
     private static final int MAX_ANSWER_TOKENS = 1500;
 
-    public record Message(String role, String content) {}
+    public record Message(String role, String content) {
+    }
 
     public static class UnavailableException extends RuntimeException {
         UnavailableException(String message) {
@@ -93,20 +94,24 @@ public class ChatModelClient {
         StringBuilder answer = new StringBuilder();
         boolean finished = false;
         for (String line : (Iterable<String>) text.lines()::iterator) {
-            if (!line.startsWith("data:")) continue;
+            if (!line.startsWith("data:"))
+                continue;
             String data = line.substring(5).trim();
             if (data.equals("[DONE]")) {
                 finished = true;
                 break;
             }
-            if (data.isEmpty()) continue;
+            if (data.isEmpty())
+                continue;
             JsonNode choice = mapper.readTree(data).path("choices").path(0);
             JsonNode part = choice.has("delta") ? choice.path("delta") : choice.path("message");
             answer.append(part.path("content").asText(""));
-            if (choice.hasNonNull("finish_reason")) finished = true;
+            if (choice.hasNonNull("finish_reason"))
+                finished = true;
         }
         // Stream bị đứt giữa chừng thì không đưa câu trả lời cụt cho khách.
-        if (!finished) throw new IOException("stream kết thúc khi câu trả lời chưa xong");
+        if (!finished)
+            throw new IOException("stream kết thúc khi câu trả lời chưa xong");
         return answer.toString();
     }
 
@@ -118,7 +123,8 @@ public class ChatModelClient {
     }
 
     private static String shorten(String text) {
-        if (text == null) return "";
+        if (text == null)
+            return "";
         String flat = text.replaceAll("\\s+", " ").trim();
         return flat.length() > 300 ? flat.substring(0, 300) : flat;
     }

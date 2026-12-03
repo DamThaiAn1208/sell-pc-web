@@ -17,6 +17,7 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations(Path.of(uploadDir).toAbsolutePath().normalize().toUri().toString());
     }
+
     @Bean LocaleResolver localeResolver() { return new FixedLocaleResolver(Locale.forLanguageTag("vi-VN")); }
     @Bean java.time.Clock applicationClock() { return java.time.Clock.system(java.time.ZoneId.of("Asia/Ho_Chi_Minh")); }
 }

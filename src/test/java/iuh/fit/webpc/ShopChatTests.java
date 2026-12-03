@@ -62,7 +62,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 class ShopChatTests {
-    record Call(String path, String authorization, String body) {}
+    record Call(String path, String authorization, String body) {
+    }
 
     private static final List<Call> calls = new CopyOnWriteArrayList<>();
     private static volatile int stubStatus = 200;
@@ -239,7 +240,8 @@ class ShopChatTests {
     @Test
     void limitsQuestionsPerSession() throws Exception {
         MockHttpSession session = new MockHttpSession();
-        for (int i = 0; i < 3; i++) ask(session, "xin chào").andExpect(status().isOk());
+        for (int i = 0; i < 3; i++)
+            ask(session, "xin chào").andExpect(status().isOk());
         ask(session, "xin chào").andExpect(status().isTooManyRequests());
         assertThat(calls).hasSize(3);
     }

@@ -8,7 +8,12 @@ public enum OrderStatus {
     CANCELLED("Đã hủy");
 
     private final String label;
-    OrderStatus(String label) { this.label = label; }
-    public String getLabel() { return label; }
+    OrderStatus(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }
 

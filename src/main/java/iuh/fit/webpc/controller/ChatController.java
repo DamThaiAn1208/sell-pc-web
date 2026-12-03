@@ -26,10 +26,12 @@ public class ChatController {
     private static final int MAX_LENGTH = 500;
     private static final String STATE = "shopChat";
 
-    public record ChatRequest(String message) {}
+    public record ChatRequest(String message) {
+    }
 
     /** Trạng thái trong session: hội thoại gần nhất và thời điểm các lượt hỏi (để giới hạn tốc độ). */
-    private record ChatState(ArrayList<Entry> history, ArrayList<Long> requestTimes) implements Serializable {}
+    private record ChatState(ArrayList<Entry> history, ArrayList<Long> requestTimes) implements Serializable {
+    }
 
     private final ShopChatService chat;
     private final ChatModelClient model;

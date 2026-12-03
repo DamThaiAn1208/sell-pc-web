@@ -40,7 +40,8 @@ final class BrandFilterLogos {
             Map.entry("teamgroup", "teamgroup.svg"),
             Map.entry("thermaltake", "thermaltake.png"));
 
-    private BrandFilterLogos() {}
+    private BrandFilterLogos() {
+    }
 
     static Map<String, String> urlsFor(List<String> brands) {
         Map<String, String> logos = new HashMap<>();

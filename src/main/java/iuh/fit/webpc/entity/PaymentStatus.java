@@ -7,7 +7,12 @@ public enum PaymentStatus {
     REFUNDED("Đã hoàn tiền");
 
     private final String label;
-    PaymentStatus(String label) { this.label = label; }
-    public String getLabel() { return label; }
+    PaymentStatus(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }
 

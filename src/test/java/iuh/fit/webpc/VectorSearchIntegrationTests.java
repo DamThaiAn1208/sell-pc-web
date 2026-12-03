@@ -233,7 +233,8 @@ class VectorSearchIntegrationTests {
     private void seedMultiCategoryProducts() {
         TransactionTemplate tx = new TransactionTemplate(txManager);
         tx.executeWithoutResult(status -> {
-            if (products.findByCode("TEST-LAP-01").isPresent()) return;
+            if (products.findByCode("TEST-LAP-01").isPresent())
+                return;
 
             Category laptopCat = findOrCreateCat("Laptop", null, 10);
             Category monitorCat = findOrCreateCat("Màn hình", null, 11);

@@ -5,6 +5,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(HttpStatus.NOT_FOUND)
 public class NotFoundException extends BusinessException {
-    public NotFoundException() { this("Không tìm thấy dữ liệu yêu cầu."); }
-    public NotFoundException(String message) { super(message); }
+    public NotFoundException() {
+        this("Không tìm thấy dữ liệu yêu cầu.");
+    }
+
+    public NotFoundException(String message) {
+        super(message);
+    }
 }

@@ -95,9 +95,18 @@ public class Product {
                         .thenComparing(e -> e.getKey().getCode()))
                 .toList();
     }
+
     /** Gallery images other than the cover image, which the page always shows first. */
-    public List<String> getExtraImages() { return images.stream().filter(i -> !i.equals(imageUrl)).toList(); }
-    public boolean isInStock() { return active && stock > 0; }
-    public String getStockLabel() { return stock <= 0 ? "Hết hàng" : stock <= lowStockThreshold ? "Sắp hết hàng" : "Còn hàng"; }
+    public List<String> getExtraImages() {
+        return images.stream().filter(i -> !i.equals(imageUrl)).toList();
+    }
+
+    public boolean isInStock() {
+        return active && stock > 0;
+    }
+
+    public String getStockLabel() {
+        return stock <= 0 ? "Hết hàng" : stock <= lowStockThreshold ? "Sắp hết hàng" : "Còn hàng";
+    }
 }
 

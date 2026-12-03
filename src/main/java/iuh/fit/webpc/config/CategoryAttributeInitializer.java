@@ -77,7 +77,8 @@ public class CategoryAttributeInitializer implements ApplicationRunner {
                 }
             }
             case "@summary" -> {
-                if (edit.matchesPrevious(product.getConfigSummary())) product.setConfigSummary(edit.value());
+                if (edit.matchesPrevious(product.getConfigSummary()))
+                    product.setConfigSummary(edit.value());
             }
             case "@image" -> {
                 if (edit.matchesPrevious(product.getImageUrl()) && !product.getImages().contains(edit.value())) {
@@ -85,7 +86,8 @@ public class CategoryAttributeInitializer implements ApplicationRunner {
                 }
             }
             default -> {
-                if (field == null) return;
+                if (field == null)
+                    return;
                 String current = product.getAttributes().get(field);
                 if (current == null || edit.matchesPrevious(current)) {
                     product.getAttributes().put(field, edit.value());
@@ -103,10 +105,11 @@ public class CategoryAttributeInitializer implements ApplicationRunner {
                     int row = 0;
                     while ((line = reader.readLine()) != null) {
                         row++;
-                        if (line.isBlank() || line.startsWith("#") || line.startsWith("code\tattribute\tvalue")) continue;
+                        if (line.isBlank() || line.startsWith("#") || line.startsWith("code\tattribute\tvalue"))
+                            continue;
                         String[] columns = line.split("\t", -1);
                         if (columns.length < 3 || columns.length > 4 || columns[0].isBlank() || columns[1].isBlank()
-                                || columns[2].isBlank() || columns[2].length() > 500) {
+ || columns[2].isBlank() || columns[2].length() > 500) {
                             throw new IllegalStateException(resource.getFilename() + ":" + row + ": invalid catalog row");
                         }
                         var fields = catalog.computeIfAbsent(columns[0], code -> new LinkedHashMap<>());

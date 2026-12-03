@@ -25,10 +25,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional(readOnly=true)
+@Transactional(readOnly = true)
 public class CatalogService {
-    private static final int FEATURED_LIMIT=5;
-    private static final int PAGE_SIZE=24;
+    private static final int FEATURED_LIMIT = 5;
+    private static final int PAGE_SIZE = 24;
     private static final String PSU_CATEGORY = "Nguồn máy tính";
     private static final Pattern RATED_WATTS = Pattern.compile("(\\d{1,3}(?:\\.\\d{3}){1,2}|\\d{1,9})\\h*[Ww]");
     private static final BigDecimal EMPTY_SLIDER_MAX = BigDecimal.valueOf(1_000_000);
@@ -65,7 +65,8 @@ public class CatalogService {
         }
     }
 
-    public record SearchSuggestion(String label, String url, String type) {}
+    public record SearchSuggestion(String label, String url, String type) {
+    }
 
     private static final List<String> POPULAR_SEMANTIC_QUERIES = List.of(
             "máy chơi game mượt",
@@ -85,47 +86,67 @@ public class CatalogService {
         this.vectorSearch = vectorSearch;
     }
 
-    private static final List<String> SHORTCUT_NAMES=List.of("CPU","VGA","Mainboard","RAM","SSD","Case","Nguồn máy tính","Bàn phím");
+    private static final List<String> SHORTCUT_NAMES = List.of("CPU","VGA","Mainboard","RAM","SSD","Case","Nguồn máy tính","Bàn phím");
     /** Up to eight categories for the header, home tiles and footer; the full tree stays in the header menu. */
-    public List<Category> shortcuts(List<Category> categories){
-        return categories.stream().filter(c->c.getParent()!=null)
-                .sorted(Comparator.comparingInt((Category c)->SHORTCUT_NAMES.contains(c.getName())?SHORTCUT_NAMES.indexOf(c.getName()):SHORTCUT_NAMES.size()))
+    public List<Category> shortcuts(List<Category> categories) {
+        return categories.stream().filter(c -> c.getParent() != null)
+                .sorted(Comparator.comparingInt((Category c) -> SHORTCUT_NAMES.contains(c.getName())?SHORTCUT_NAMES.indexOf(c.getName()):SHORTCUT_NAMES.size()))
                 .limit(SHORTCUT_NAMES.size()).toList();
     }
 
     /** Visible categories that have active products, directly or through a descendant. */
-    public List<Category> categories(){
-        List<Category> active=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
-        Set<Long> stocked=new HashSet<>(products.findActiveCategoryIds());
-        Set<Long> withProducts=new HashSet<>();
-        for(Category c:active){
-            if(!stocked.contains(c.getId()))continue;
-            for(Category a=c;a!=null && withProducts.add(a.getId());a=a.getParent());
+    public List<Category> categories() {
+        List<Category> active = categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
+        Set<Long> stocked = new HashSet<>(products.findActiveCategoryIds());
+        Set<Long> withProducts = new HashSet<>();
+        for (Category c : active) {
+            if (!stocked.contains(c.getId()))
+                continue;
+            for (Category a = c;a != null && withProducts.add(a.getId());a = a.getParent())
+                ;
         }
-        List<Category> tree=new ArrayList<>();
-        appendChildren(null,active.stream().filter(c->withProducts.contains(c.getId())).toList(),tree);
+        List<Category> tree = new ArrayList<>();
+        appendChildren(null, active.stream().filter(c -> withProducts.contains(c.getId())).toList(), tree);
         return tree;
     }
-    private void appendChildren(Long parentId,List<Category> all,List<Category> tree){
-        for(Category c:all){
-            Long parent=c.getParent()==null?null:c.getParent().getId();
-            if(Objects.equals(parent,parentId)){tree.add(c);appendChildren(c.getId(),all,tree);}
+
+    private void appendChildren(Long parentId, List<Category> all, List<Category> tree) {
+        for (Category c : all) {
+            Long parent = c.getParent() == null?null:c.getParent().getId();
+            if (Objects.equals(parent, parentId)) {
+                tree.add(c);
+                appendChildren(c.getId(), all, tree);
+            }
         }
     }
-    static boolean visible(Category c){Set<Long> seen=new HashSet<>();while(c!=null){if(!c.isActive() || !seen.add(c.getId()))return false;c=c.getParent();}return true;}
-    /** One in-stock product per category for variety, topped up with the newest products. */
-    public List<Product> featured(){
-        Map<Long,Product> picks=new LinkedHashMap<>();
-        for(Category c:categories()){
-            if(picks.size()==FEATURED_LIMIT)break;
-            products.findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(c.getId(),0).ifPresent(p->picks.put(p.getId(),p));
+
+    static boolean visible(Category c) {
+        Set<Long> seen = new HashSet<>();
+        while (c != null) {
+            if (!c.isActive() || !seen.add(c.getId()))
+                return false;
+            c = c.getParent();
         }
-        if(picks.size()<FEATURED_LIMIT)for(Product p:search(null,null,null,null,null,null,null,null,"newest",0)){
-            if(picks.size()==FEATURED_LIMIT)break;
-            picks.putIfAbsent(p.getId(),p);
+        return true;
+    }
+
+    /** One in-stock product per category for variety, topped up with the newest products. */
+    public List<Product> featured() {
+        Map<Long, Product> picks = new LinkedHashMap<>();
+        for (Category c : categories()) {
+            if (picks.size() == FEATURED_LIMIT)
+                break;
+            products.findFirstByCategoryIdAndActiveTrueAndStockGreaterThanOrderByIdDesc(c.getId(), 0).ifPresent(p -> picks.put(p.getId(), p));
+        }
+        if (picks.size() < FEATURED_LIMIT)
+            for (Product p : search(null, null, null, null, null, null, null, null,"newest", 0)) {
+            if (picks.size() == FEATURED_LIMIT)
+                break;
+            picks.putIfAbsent(p.getId(), p);
         }
         return List.copyOf(picks.values());
     }
+
     public List<String> brands() {
         return distinctOptions(products.findActiveBrands().stream());
     }
@@ -140,41 +161,55 @@ public class CatalogService {
     public Map<Long, Long> categoryCounts() {
         Map<Long, Long> counts = new HashMap<>();
         for (Product p : products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))))
-            for (Category c : breadcrumbTrail(p.getCategory())) counts.merge(c.getId(), 1L, Long::sum);
+            for (Category c : breadcrumbTrail(p.getCategory()))
+                counts.merge(c.getId(), 1L, Long::sum);
         return counts;
     }
 
     /** One home row: the default products plus what each brand tab shows in their place. */
-    public record Shelf(Category category, List<String> brands, List<Product> products, Map<String, List<Product>> byBrand) {}
-    public record HomeSections(List<Shelf> shelves, List<String> brands) {}
-    private static final List<String> SHELF_NAMES=List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");
+    public record Shelf(Category category, List<String> brands, List<Product> products, Map<String, List<Product>> byBrand) {
+    }
+
+    public record HomeSections(List<Shelf> shelves, List<String> brands) {
+    }
+
+    private static final List<String> SHELF_NAMES = List.of("Laptop","VGA","Màn hình","Bàn phím","CPU","Mainboard","RAM","SSD");
 
     /** Home page rows (first four preferred categories that have products) and the biggest brands. */
-    public HomeSections homeSections(){
-        List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active"))).stream().filter(p->visible(p.getCategory())).toList();
-        List<Category> all=categories();
-        List<Shelf> shelves=SHELF_NAMES.stream().flatMap(name->all.stream().filter(c->c.getName().equals(name)).limit(1)).map(c->{
-            List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(a->a.getId().equals(c.getId()))).toList();
-            List<String> brands=topBrands(own,5);
-            Map<String,List<Product>> byBrand=new LinkedHashMap<>();
-            for(String brand:brands)byBrand.put(brand,shelfPicks(own.stream().filter(p->brand.equalsIgnoreCase(p.getBrand())).toList()));
-            return new Shelf(c,brands,shelfPicks(own),byBrand);
-        }).filter(s->!s.products().isEmpty()).limit(4).toList();
-        return new HomeSections(shelves,topBrands(active,12));
-    }
-    /** Five products for a row: in stock first, then newest. */
-    private static List<Product> shelfPicks(List<Product> list){
-        return list.stream().sorted(Comparator.comparing((Product p)->p.getStock()<=0).thenComparing(Product::getId,Comparator.reverseOrder())).limit(5).toList();
-    }
-    private static List<String> topBrands(List<Product> list,int limit){
-        return list.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank())
-                .collect(java.util.stream.Collectors.groupingBy(b->b,()->new TreeMap<String,Long>(String.CASE_INSENSITIVE_ORDER),java.util.stream.Collectors.counting())) // "ASUS" and "Asus" are one brand; the DB filter ignores case too
-                .entrySet().stream().sorted(Map.Entry.<String,Long>comparingByValue().reversed()).limit(limit).map(Map.Entry::getKey).toList();
+    public HomeSections homeSections() {
+        List<Product> active = products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))).stream().filter(p -> visible(p.getCategory())).toList();
+        List<Category> all = categories();
+        List<Shelf> shelves = SHELF_NAMES.stream().flatMap(name -> all.stream().filter(c -> c.getName().equals(name)).limit(1)).map(c -> {
+            List<Product> own = active.stream().filter(p -> breadcrumbTrail(p.getCategory()).stream().anyMatch(a -> a.getId().equals(c.getId()))).toList();
+            List<String> brands = topBrands(own, 5);
+            Map<String, List<Product>> byBrand = new LinkedHashMap<>();
+            for (String brand : brands)
+                byBrand.put(brand, shelfPicks(own.stream().filter(p -> brand.equalsIgnoreCase(p.getBrand())).toList()));
+            return new Shelf(c, brands, shelfPicks(own), byBrand);
+        }).filter(s -> !s.products().isEmpty()).limit(4).toList();
+        return new HomeSections(shelves, topBrands(active, 12));
     }
 
-    public record PriceRange(String label, String shortLabel, Long min, Long max) {}
-    public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {}
-    public record MenuGroup(Category root, List<MenuColumn> columns) {}
+    /** Five products for a row: in stock first, then newest. */
+    private static List<Product> shelfPicks(List<Product> list) {
+        return list.stream().sorted(Comparator.comparing((Product p) -> p.getStock() <= 0).thenComparing(Product::getId, Comparator.reverseOrder())).limit(5).toList();
+    }
+
+    private static List<String> topBrands(List<Product> list, int limit) {
+        return list.stream().map(Product::getBrand).filter(b -> b != null && !b.isBlank())
+                .collect(java.util.stream.Collectors.groupingBy(b -> b, () -> new TreeMap<String, Long>(String.CASE_INSENSITIVE_ORDER), java.util.stream.Collectors.counting())) // "ASUS" and "Asus" are one brand; the DB filter ignores case too
+                .entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(limit).map(Map.Entry::getKey).toList();
+    }
+
+    public record PriceRange(String label, String shortLabel, Long min, Long max) {
+    }
+
+    public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {
+    }
+
+    public record MenuGroup(Category root, List<MenuColumn> columns) {
+    }
+
     public static final List<PriceRange> PRICE_RANGES = List.of(
             new PriceRange("Dưới 3 triệu", "<3 tr", null, 2_999_999L),
             new PriceRange("Từ 3 đến 6 triệu", "3–6 tr", 3_000_000L, 5_999_999L),
@@ -186,24 +221,31 @@ public class CatalogService {
      * Brand and price links come from active products, so none of them leads to an empty result.
      */
     // shortcut: loads all active products on each page view; cache or aggregate in SQL when the catalog grows large.
-    public List<MenuGroup> menu(){
-        List<Category> all=categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
-        List<Product> active=products.findAll((root,query,cb)->cb.isTrue(root.get("active")));
-        return all.stream().filter(c->c.getParent()==null).map(root->{
-            List<Category> children=all.stream().filter(c->c.getParent()!=null && c.getParent().getId().equals(root.getId())).toList();
-            return new MenuGroup(root,(children.isEmpty()?List.of(root):children).stream().map(c->column(c,active)).toList());
+    public List<MenuGroup> menu() {
+        List<Category> all = categories.findByActiveTrueOrderBySortOrderAscNameAsc().stream().filter(CatalogService::visible).toList();
+        List<Product> active = products.findAll((root, query, cb) -> cb.isTrue(root.get("active")));
+        return all.stream().filter(c -> c.getParent() == null).map(root -> {
+            List<Category> children = all.stream().filter(c -> c.getParent() != null && c.getParent().getId().equals(root.getId())).toList();
+            return new MenuGroup(root, (children.isEmpty()?List.of(root):children).stream().map(c -> column(c, active)).toList());
         }).toList();
     }
-    private MenuColumn column(Category category,List<Product> active){
-        List<Product> own=active.stream().filter(p->breadcrumbTrail(p.getCategory()).stream().anyMatch(c->c.getId().equals(category.getId()))).toList();
+
+    private MenuColumn column(Category category, List<Product> active) {
+        List<Product> own = active.stream().filter(p -> breadcrumbTrail(p.getCategory()).stream().anyMatch(c -> c.getId().equals(category.getId()))).toList();
         Set<String> uniqueBrands = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        own.stream().map(Product::getBrand).filter(b->b!=null && !b.isBlank()).forEach(uniqueBrands::add);
-        List<String> brands=List.copyOf(uniqueBrands);
-        List<PriceRange> prices=PRICE_RANGES.stream().filter(r->own.stream().anyMatch(p->
-                (r.min()==null || p.getPrice().longValue()>=r.min()) && (r.max()==null || p.getPrice().longValue()<=r.max()))).toList();
-        return new MenuColumn(category,brands,prices);
+        own.stream().map(Product::getBrand).filter(b -> b != null && !b.isBlank()).forEach(uniqueBrands::add);
+        List<String> brands = List.copyOf(uniqueBrands);
+        List<PriceRange> prices = PRICE_RANGES.stream().filter(r -> own.stream().anyMatch(p -> 
+                (r.min() == null || p.getPrice().longValue() >= r.min()) && (r.max() == null || p.getPrice().longValue() <= r.max()))).toList();
+        return new MenuColumn(category, brands, prices);
     }
-    public Product product(Long id){Product p=products.findById(id).orElseThrow(NotFoundException::new);if(!p.isActive() || !visible(p.getCategory()))throw new NotFoundException();return p;}
+
+    public Product product(Long id) {
+        Product p = products.findById(id).orElseThrow(NotFoundException::new);
+        if (!p.isActive() || !visible(p.getCategory()))
+            throw new NotFoundException();
+        return p;
+    }
 
     /** Returns the category hierarchy trail from root down to this category. */
     public List<Category> breadcrumbTrail(Category category) {
@@ -218,12 +260,13 @@ public class CatalogService {
     }
 
     public Category category(Long id) {
-        if (id == null) return null;
+        if (id == null)
+            return null;
         return categories.findById(id).filter(CatalogService::visible).orElse(null);
     }
 
     /** Recommends related products using semantic vector similarity when available. */
-    public List<Product> related(Product product){
+    public List<Product> related(Product product) {
         VectorSearchService vs = vectorSearch.getIfAvailable();
         if (vs != null) {
             Set<Long> visibleCatIds = visibleCategoryIds(null);
@@ -236,18 +279,18 @@ public class CatalogService {
                 return similar.stream().map(ScoredProduct::product).toList();
             }
         }
-        return search(null,product.getCategory().getId(),null,null,null,null,null,null,"newest",0).stream().filter(p->!p.getId().equals(product.getId())).limit(5).toList();
+        return search(null, product.getCategory().getId(), null, null, null, null, null, null,"newest", 0).stream().filter(p -> !p.getId().equals(product.getId())).limit(5).toList();
     }
 
-    public Page<Product> search(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
-        return searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page).page();
+    public Page<Product> search(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice, String cpu, String ram, String gpu, String sort, int page) {
+        return searchSemantic(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, sort, page).page();
     }
 
-    public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page){
-        return searchSemantic(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page,false);
+    public SemanticSearchResult searchSemantic(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice, String cpu, String ram, String gpu, String sort, int page) {
+        return searchSemantic(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, sort, page, false);
     }
 
-    public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
+    public SemanticSearchResult searchSemantic(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice, String cpu, String ram, String gpu, String sort, int page, boolean fastMode) {
         return search(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, null, null, sort, page, fastMode, false);
     }
 
@@ -280,17 +323,18 @@ public class CatalogService {
                                         String cpu, String ram, String gpu, String wattage, String efficiency, String sort, int page,
                                         boolean fastMode, boolean includeBrandOptions) {
         String priceError = priceRangeError(minPrice, maxPrice);
-        if (priceError != null) throw new BusinessException(priceError);
-        Set<Long> ids=visibleCategoryIds(categoryId);
-        int safePage=Math.max(0,page);
+        if (priceError != null)
+            throw new BusinessException(priceError);
+        Set<Long> ids = visibleCategoryIds(categoryId);
+        int safePage = Math.max(0, page);
         VectorSearchService vs = vectorSearch.getIfAvailable();
         String modelName = vs != null ? vs.activeModelName() : VectorSearchService.LOCAL_MODEL;
         long indexedCount = vs != null ? vs.stats().indexedCount() : 0L;
 
-        if(ids.isEmpty()){
+        if (ids.isEmpty()) {
             BigDecimal sliderMax = includeBrandOptions ? sliderMax(null, minPrice, maxPrice) : null;
-            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,
-                    indexedCount,List.of(),List.of(),List.of(),sliderMax);
+            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage, PAGE_SIZE)), Map.of(), false, modelName,
+                    indexedCount, List.of(), List.of(), List.of(), sliderMax);
         }
 
         Category selectedCategory = includeBrandOptions && ids.size() == 1 && ids.contains(categoryId)
@@ -300,17 +344,24 @@ public class CatalogService {
         String selectedBrand = brand == null ? "" : brand.trim();
         Specification<Product> brandFilter = (root, query, cb) -> selectedBrand.isEmpty() ? cb.conjunction()
                 : cb.equal(cb.lower(cb.trim(root.get("brand"))), selectedBrand.toLowerCase(Locale.ROOT));
-        Specification<Product> scopeFilter=(root,query,cb)->{
-            List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
-            if(cpu!=null && !cpu.isBlank())p.add(hardware(root,query,cb,"cpu","CPU",like(cpu)));
-            if(ram!=null && !ram.isBlank())p.add(hardware(root,query,cb,"ram","RAM",like(ram)));
-            if(gpu!=null && !gpu.isBlank())p.add(hardware(root,query,cb,"gpu","VGA",like(gpu)));
+        Specification<Product> scopeFilter = (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(cb.isTrue(root.get("active")));
+            p.add(root.get("category").get("id").in(ids));
+            if (cpu != null && !cpu.isBlank())
+                p.add(hardware(root, query, cb,"cpu","CPU", like(cpu)));
+            if (ram != null && !ram.isBlank())
+                p.add(hardware(root, query, cb,"ram","RAM", like(ram)));
+            if (gpu != null && !gpu.isBlank())
+                p.add(hardware(root, query, cb,"gpu","VGA", like(gpu)));
             return cb.and(p.toArray(Predicate[]::new));
         };
         Specification<Product> priceFilter = (root, query, cb) -> {
             List<Predicate> bounds = new ArrayList<>();
-            if (minPrice != null) bounds.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
-            if (maxPrice != null) bounds.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            if (minPrice != null)
+                bounds.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            if (maxPrice != null)
+                bounds.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
             return cb.and(bounds.toArray(Predicate[]::new));
         };
 
@@ -357,10 +408,16 @@ public class CatalogService {
                     sliderMaximum);
         }
 
-        Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
-        Specification<Product> lexicalScope=hasQuery ? scopeFilter.and((root,query,cb)->{
-            String pattern=like(q);
-            return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
+        Sort ordering = switch (sort == null?"":sort) {
+            case "priceAsc","price_asc" -> Sort.by("price").ascending();
+            case "priceDesc","price_desc" -> Sort.by("price").descending();
+            case "name" -> Sort.by("name").ascending();
+            default -> Sort.by("id").descending();
+        }
+        ;
+        Specification<Product> lexicalScope = hasQuery ? scopeFilter.and((root, query, cb) -> {
+            String pattern = like(q);
+            return cb.or(cb.like(cb.lower(root.get("name")), pattern,'\\'), cb.like(cb.lower(root.get("code")), pattern,'\\'), cb.like(cb.lower(root.get("configSummary")), pattern,'\\'));
         }) : scopeFilter;
         if (psuSelection != null) {
             List<Product> candidates = products.findAll(lexicalScope, ordering);
@@ -396,19 +453,21 @@ public class CatalogService {
     private static BigDecimal highestPrice(Stream<Product> candidates, String brand, PsuSelection psuSelection) {
         return candidates.filter(p -> matchesOption(p.getBrand(), brand))
                 .filter(p -> psuSelection == null || (psuSelection.matchesWatts(psuSpec(p, "wattage"))
-                        && psuSelection.matchesEfficiency(psuSpec(p, "efficiency"))))
+ && psuSelection.matchesEfficiency(psuSpec(p, "efficiency"))))
                 .map(Product::getPrice).max(BigDecimal::compareTo).orElse(null);
     }
 
     private static boolean inPriceRange(Product product, BigDecimal minPrice, BigDecimal maxPrice) {
         return (minPrice == null || product.getPrice().compareTo(minPrice) >= 0)
-                && (maxPrice == null || product.getPrice().compareTo(maxPrice) <= 0);
+ && (maxPrice == null || product.getPrice().compareTo(maxPrice) <= 0);
     }
 
     private static BigDecimal sliderMax(BigDecimal scopeMaximum, BigDecimal minPrice, BigDecimal maxPrice) {
         BigDecimal ceiling = scopeMaximum == null ? EMPTY_SLIDER_MAX : scopeMaximum;
-        if (minPrice != null) ceiling = ceiling.max(minPrice);
-        if (maxPrice != null) ceiling = ceiling.max(maxPrice);
+        if (minPrice != null)
+            ceiling = ceiling.max(minPrice);
+        if (maxPrice != null)
+            ceiling = ceiling.max(maxPrice);
         int scale = ceiling.compareTo(SLIDER_THRESHOLD) < 0 ? -5 : -6;
         return ceiling.max(BigDecimal.ONE).setScale(scale, RoundingMode.CEILING).setScale(0);
     }
@@ -435,10 +494,14 @@ public class CatalogService {
             boolean wattsMatch = selection.matchesWatts(productWatts);
             boolean efficiencyMatches = selection.matchesEfficiency(productEfficiency);
             // Each facet ignores its own selection so the customer can switch values directly.
-            if (wattsMatch && efficiencyMatches) brands.add(product.getBrand());
-            if (brandMatches && efficiencyMatches) wattages.add(productWatts);
-            if (brandMatches && wattsMatch) efficiencies.add(productEfficiency);
-            if (brandMatches && wattsMatch && efficiencyMatches) matches.put(product.getId(), product);
+            if (wattsMatch && efficiencyMatches)
+                brands.add(product.getBrand());
+            if (brandMatches && efficiencyMatches)
+                wattages.add(productWatts);
+            if (brandMatches && wattsMatch)
+                efficiencies.add(productEfficiency);
+            if (brandMatches && wattsMatch && efficiencyMatches)
+                matches.put(product.getId(), product);
         }
         return new PsuFacets(matches, distinctOptions(brands.stream()), wattageOptions(wattages),
                 distinctOptions(efficiencies.stream()));
@@ -447,7 +510,7 @@ public class CatalogService {
     private static String psuSpec(Product product, String code) {
         return product.getAttributes().entrySet().stream()
                 .filter(entry -> code.equals(entry.getKey().getCode())
-                        && product.getCategory().getId().equals(entry.getKey().getCategory().getId()))
+ && product.getCategory().getId().equals(entry.getKey().getCategory().getId()))
                 .map(entry -> option(entry.getValue()))
                 .findFirst().orElse("");
     }
@@ -489,14 +552,16 @@ public class CatalogService {
         }
         String qFolded = VectorSearchService.foldDiacritics(rawQuery.trim().toLowerCase(Locale.ROOT));
         List<String> tokens = Arrays.stream(qFolded.split("\\s+")).filter(s -> !s.isBlank()).toList();
-        if (tokens.isEmpty()) return List.of();
+        if (tokens.isEmpty())
+            return List.of();
 
         Map<String, SearchSuggestion> result = new LinkedHashMap<>();
 
         // 1. Visible category suggestions (up to 2)
         int catCount = 0;
         for (Category c : categories()) {
-            if (catCount >= 2) break;
+            if (catCount >= 2)
+                break;
             String cFolded = VectorSearchService.foldDiacritics(c.getName().toLowerCase(Locale.ROOT));
             if (matchesAllTokens(cFolded, qFolded, tokens)) {
                 addSuggestion(result, new SearchSuggestion(c.getName(), "/products?categoryId=" + c.getId(), "category"));
@@ -509,11 +574,14 @@ public class CatalogService {
         Set<String> seenCatBrand = new HashSet<>();
         int brandCount = 0;
         for (Product p : active) {
-            if (brandCount >= 2) break;
-            if (p.getCategory() == null || !visible(p.getCategory()) || p.getBrand() == null || p.getBrand().isBlank()) continue;
+            if (brandCount >= 2)
+                break;
+            if (p.getCategory() == null || !visible(p.getCategory()) || p.getBrand() == null || p.getBrand().isBlank())
+                continue;
             String label = p.getCategory().getName() + " " + p.getBrand().trim();
             String key = label.toLowerCase(Locale.ROOT);
-            if (!seenCatBrand.add(key)) continue;
+            if (!seenCatBrand.add(key))
+                continue;
             String folded = VectorSearchService.foldDiacritics(key);
             if (matchesAllTokens(folded, qFolded, tokens)) {
                 String url = "/products?categoryId=" + p.getCategory().getId() + "&brand=" + urlEncode(p.getBrand().trim());
@@ -524,7 +592,8 @@ public class CatalogService {
 
         // 3. Popular natural-language semantic queries
         for (String pq : POPULAR_SEMANTIC_QUERIES) {
-            if (result.size() >= 5) break;
+            if (result.size() >= 5)
+                break;
             String folded = VectorSearchService.foldDiacritics(pq.toLowerCase(Locale.ROOT));
             if (matchesAllTokens(folded, qFolded, tokens)) {
                 addSuggestion(result, new SearchSuggestion(pq, "/products?q=" + urlEncode(pq), "query"));
@@ -535,9 +604,11 @@ public class CatalogService {
     }
 
     private static boolean matchesAllTokens(String candidateFolded, String qFolded, List<String> tokens) {
-        if (candidateFolded.contains(qFolded)) return true;
+        if (candidateFolded.contains(qFolded))
+            return true;
         for (String tok : tokens) {
-            if (!candidateFolded.contains(tok)) return false;
+            if (!candidateFolded.contains(tok))
+                return false;
         }
         return true;
     }
@@ -574,25 +645,40 @@ public class CatalogService {
     }
 
     private Set<Long> visibleCategoryIds(Long categoryId) {
-        List<Category> visible=categories();Set<Long> ids=new HashSet<>();
-        for(Category c:visible){
-            if(categoryId==null){ids.add(c.getId());continue;}
-            Category ancestor=c;
-            while(ancestor!=null){if(ancestor.getId().equals(categoryId)){ids.add(c.getId());break;}ancestor=ancestor.getParent();}
+        List<Category> visible = categories();
+        Set<Long> ids = new HashSet<>();
+        for (Category c : visible) {
+            if (categoryId == null) {
+                ids.add(c.getId());
+                continue;
+            }
+            Category ancestor = c;
+            while (ancestor != null) {
+                if (ancestor.getId().equals(categoryId)) {
+                    ids.add(c.getId());
+                    break;
+                }
+                ancestor = ancestor.getParent();
+            }
         }
         return ids;
     }
 
     private void applySecondarySort(List<ScoredProduct> scored, String sort) {
-        if (sort == null) return;
+        if (sort == null)
+            return;
         switch (sort) {
             case "newest" -> scored.sort(Comparator.comparing((ScoredProduct sp) -> sp.product().getId()).reversed());
             case "priceAsc", "price_asc" -> scored.sort(Comparator.comparing(sp -> sp.product().getPrice()));
             case "priceDesc", "price_desc" -> scored.sort(Comparator.comparing((ScoredProduct sp) -> sp.product().getPrice()).reversed());
             case "name" -> scored.sort(Comparator.comparing(sp -> sp.product().getName(), String.CASE_INSENSITIVE_ORDER));
-            default -> { /* keep semantic similarity descending order */ }
+            default -> {
+                /* keep semantic similarity descending order */
+            }
         }
     }
 
-    private String like(String text){return "%"+text.trim().toLowerCase(Locale.ROOT).replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%";}
+    private String like(String text) {
+        return "%"+text.trim().toLowerCase(Locale.ROOT).replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%";
+    }
 }

@@ -106,9 +106,14 @@ public class VectorSearchService {
                 }
             });
 
-    public record CachedVector(Long productId, String modelName, String contentHash, float[] vector) {}
-    public record ScoredProduct(Product product, double score, int matchPercent) {}
-    public record VectorStats(String activeModel, boolean geminiConfigured, long indexedCount, long totalProducts, int dimensions) {}
+    public record CachedVector(Long productId, String modelName, String contentHash, float[] vector) {
+    }
+
+    public record ScoredProduct(Product product, double score, int matchPercent) {
+    }
+
+    public record VectorStats(String activeModel, boolean geminiConfigured, long indexedCount, long totalProducts, int dimensions) {
+    }
 
     public VectorSearchService(ProductEmbeddingRepository embeddings,
                                ProductRepository products,
@@ -158,7 +163,8 @@ public class VectorSearchService {
 
     private void loadFromDatabase() {
         List<ProductEmbedding> stored = tx.execute(status -> embeddings.findAll());
-        if (stored == null) return;
+        if (stored == null)
+            return;
         for (ProductEmbedding row : stored) {
             float[] vec = parseVectorJson(row.getEmbeddingJson());
             if (vec.length > 0) {
@@ -174,7 +180,8 @@ public class VectorSearchService {
     /** Rebuilds all product embeddings in the database and refreshes the in-memory index. */
     public int reindexAll() {
         List<Product> all = tx.execute(status -> products.findAll());
-        if (all == null) return 0;
+        if (all == null)
+            return 0;
         geminiCooldownUntilMs = 0L;
         vectorIndex.clear();
         localVectorCache.clear();
@@ -186,14 +193,16 @@ public class VectorSearchService {
 
     /** Indexes or updates a single product in MariaDB and the in-memory vector store. */
     public void indexProduct(Product product) {
-        if (product == null || product.getId() == null) return;
+        if (product == null || product.getId() == null)
+            return;
         localVectorCache.remove(product.getId());
         ensureIndexed(List.of(product));
     }
 
     /** Removes a deleted product's vector from the in-memory index and database. */
     public void removeProduct(Long productId) {
-        if (productId == null) return;
+        if (productId == null)
+            return;
         vectorIndex.remove(productId);
         localVectorCache.remove(productId);
         runWrite(() -> embeddings.findById(productId).ifPresent(embeddings::delete));
@@ -201,7 +210,8 @@ public class VectorSearchService {
 
     /** Ensures all given products have up-to-date vectors in both MariaDB and memory. */
     public void ensureIndexed(Collection<Product> candidates) {
-        if (candidates == null || candidates.isEmpty()) return;
+        if (candidates == null || candidates.isEmpty())
+            return;
 
         if (vectorIndex.isEmpty()) {
             loadFromDatabase();
@@ -213,24 +223,27 @@ public class VectorSearchService {
         Map<Long, String> hashByProductId = new LinkedHashMap<>();
 
         for (Product p : candidates) {
-            if (p == null || p.getId() == null) continue;
+            if (p == null || p.getId() == null)
+                continue;
             String doc = buildProductSemanticDocument(p);
             String hash = sha256(doc);
             CachedVector cached = vectorIndex.get(p.getId());
             boolean needsModelUpgrade = isGeminiAvailable() && cached != null && LOCAL_MODEL.equals(cached.modelName());
             if (cached == null || !Objects.equals(cached.contentHash(), hash)
-                    || (!Objects.equals(cached.modelName(), targetModel) && needsModelUpgrade)) {
+ || (!Objects.equals(cached.modelName(), targetModel) && needsModelUpgrade)) {
                 toUpdate.add(p);
                 docByProductId.put(p.getId(), doc);
                 hashByProductId.put(p.getId(), hash);
             }
         }
-        if (toUpdate.isEmpty()) return;
+        if (toUpdate.isEmpty())
+            return;
 
         Map<Long, EmbeddingResult> computedResults = new LinkedHashMap<>();
         if (isGeminiAvailable() && toUpdate.size() > 1) {
             for (int start = 0; start < toUpdate.size(); start += GEMINI_BATCH_SIZE) {
-                if (!isGeminiAvailable()) break;
+                if (!isGeminiAvailable())
+                    break;
                 int end = Math.min(toUpdate.size(), start + GEMINI_BATCH_SIZE);
                 List<Product> chunk = toUpdate.subList(start, end);
                 List<String> chunkDocs = chunk.stream().map(p -> docByProductId.get(p.getId())).toList();
@@ -297,18 +310,21 @@ public class VectorSearchService {
         }
         String query = rawQuery.trim();
         String normalized = normalizeForMatch(query);
-        if (normalized.isEmpty()) return List.of();
+        if (normalized.isEmpty())
+            return List.of();
 
         List<Product> focused = exactIdentifierMatches(normalized, candidates);
-        if (!focused.isEmpty()) return focusedResults(focused);
+        if (!focused.isEmpty())
+            return focusedResults(focused);
 
         Set<String> requiredModels = modelTerms(normalized);
         if (!requiredModels.isEmpty()) {
             boolean alternatives = requiredModels.size() > 1 && MODEL_ALTERNATIVES.matcher(normalized).find();
             candidates = candidates.stream().filter(product -> matchesModels(product, requiredModels, alternatives)).toList();
-            if (candidates.isEmpty()) return List.of();
+            if (candidates.isEmpty())
+                return List.of();
             Set<String> queryTerms = Set.copyOf(List.of(withGraphicsModelTokens(normalized).split(" ")));
-            focused = candidates.stream().filter(product ->
+            focused = candidates.stream().filter(product -> 
                     containsAllTerms(withGraphicsModelTokens(product.getName()), queryTerms)).toList();
         }
         if (!focused.isEmpty()) {
@@ -332,7 +348,7 @@ public class VectorSearchService {
 
         Set<HardwareCategory> queryCategories = detectQueryCategories(query);
         boolean requireLexicalMatch = normalized.indexOf(' ') == -1 && requiredModels.isEmpty()
-                && !hasSearchConcept(normalized);
+ && !hasSearchConcept(normalized);
         List<ScoredProduct> results = new ArrayList<>();
 
         for (Product product : candidates) {
@@ -350,7 +366,8 @@ public class VectorSearchService {
 
             double cosine = Math.max(0.0, cosineSimilarity(qVec, prodVec));
             double lexical = lexicalMatchScore(query, product, requireLexicalMatch ? normalized : "");
-            if (requireLexicalMatch && lexical == 0.0) continue;
+            if (requireLexicalMatch && lexical == 0.0)
+                continue;
 
             double categoryAlignment = 1.0;
             if (!queryCategories.isEmpty()) {
@@ -366,7 +383,8 @@ public class VectorSearchService {
             if (lexical >= 0.65) {
                 combined = Math.max(combined, (0.76 + lexical * 0.22) * (categoryAlignment < 1.0 ? 0.78 : 1.0));
             }
-            if (!requiredModels.isEmpty()) combined = Math.max(combined, MIN_SEMANTIC_SCORE);
+            if (!requiredModels.isEmpty())
+                combined = Math.max(combined, MIN_SEMANTIC_SCORE);
 
             if (combined >= MIN_SEMANTIC_SCORE) {
                 int percent = (int) Math.round(Math.min(99.0, Math.max(25.0, combined * 100.0)));
@@ -386,12 +404,13 @@ public class VectorSearchService {
 
     private static List<Product> exactIdentifierMatches(String query, Collection<Product> candidates) {
         List<Product> exactCodes = candidates.stream().filter(p -> query.equals(normalizeForMatch(p.getCode()))).toList();
-        if (!exactCodes.isEmpty()) return exactCodes;
+        if (!exactCodes.isEmpty())
+            return exactCodes;
 
         return candidates.stream()
                 .filter(p -> p.getAttributes().entrySet().stream()
                         .anyMatch(spec -> "model_number".equals(spec.getKey().getCode())
-                                && query.equals(normalizeForMatch(spec.getValue()))))
+ && query.equals(normalizeForMatch(spec.getValue()))))
                 .toList();
     }
 
@@ -410,7 +429,7 @@ public class VectorSearchService {
             boolean hasUnit = index + 1 < terms.length && SPEC_UNIT.matcher(terms[index + 1]).matches();
             boolean bareModelNumber = terms.length <= 3 && term.length() <= 5 && !hasUnit;
             if (MODEL_TOKEN.matcher(term).matches() && !SPEC_TOKEN.matcher(term).matches()
-                    && (term.chars().anyMatch(Character::isLetter) || bareModelNumber)) {
+ && (term.chars().anyMatch(Character::isLetter) || bareModelNumber)) {
                 required.add(term);
             }
         }
@@ -444,7 +463,7 @@ public class VectorSearchService {
 
     private static boolean hasSearchConcept(String normalized) {
         String padded = " " + normalized + " ";
-        return CONCEPT_RULES.stream().anyMatch(rule ->
+        return CONCEPT_RULES.stream().anyMatch(rule -> 
                 Arrays.stream(rule.triggers()).anyMatch(trigger -> matchesTrigger(padded, padded, trigger)));
     }
 
@@ -459,13 +478,16 @@ public class VectorSearchService {
         ensureIndexed(all);
 
         CachedVector sourceVec = vectorIndex.get(source.getId());
-        if (sourceVec == null) return List.of();
+        if (sourceVec == null)
+            return List.of();
 
         List<ScoredProduct> scored = new ArrayList<>();
         for (Product candidate : candidates) {
-            if (candidate == null || Objects.equals(candidate.getId(), source.getId())) continue;
+            if (candidate == null || Objects.equals(candidate.getId(), source.getId()))
+                continue;
             CachedVector targetVec = vectorIndex.get(candidate.getId());
-            if (targetVec == null) continue;
+            if (targetVec == null)
+                continue;
             float[] u = sourceVec.vector();
             float[] v = targetVec.vector();
             if (u.length != v.length) {
@@ -474,7 +496,7 @@ public class VectorSearchService {
             }
             double sim = Math.max(0.0, cosineSimilarity(u, v));
             if (source.getCategory() != null && candidate.getCategory() != null
-                    && Objects.equals(source.getCategory().getId(), candidate.getCategory().getId())) {
+ && Objects.equals(source.getCategory().getId(), candidate.getCategory().getId())) {
                 sim = Math.min(0.99, sim + 0.08);
             }
             int percent = (int) Math.round(Math.min(99.0, Math.max(20.0, sim * 100.0)));
@@ -498,7 +520,8 @@ public class VectorSearchService {
                 id -> computeLocalEmbedding(buildProductSemanticDocument(product), true));
     }
 
-    private record EmbeddingResult(String modelName, float[] vector) {}
+    private record EmbeddingResult(String modelName, float[] vector) {
+    }
 
     private EmbeddingResult computeFastQueryEmbedding(String query) {
         String norm = normalizeText(query);
@@ -593,7 +616,8 @@ public class VectorSearchService {
     }
 
     private List<float[]> tryGeminiBatchEmbedding(List<String> texts, boolean isDocument) {
-        if (texts.isEmpty() || !isGeminiAvailable()) return null;
+        if (texts.isEmpty() || !isGeminiAvailable())
+            return null;
         try {
             try {
                 return callGeminiBatchModel(geminiModel, texts, isDocument);
@@ -841,15 +865,18 @@ public class VectorSearchService {
         Matcher m = Pattern.compile("\\b(\\d{1,2})\\s+nhan\\b").matcher(rawFolded);
         while (m.find()) {
             try {
-                if (Integer.parseInt(m.group(1)) >= 8) return true;
-            } catch (NumberFormatException ignored) { }
+                if (Integer.parseInt(m.group(1)) >= 8)
+                    return true;
+            } catch (NumberFormatException ignored) {
+            }
         }
         return false;
     }
 
     private static void appendField(StringBuilder sb, String value) {
         if (value != null && !value.isBlank()) {
-            if (!sb.isEmpty()) sb.append(" · ");
+            if (!sb.isEmpty())
+                sb.append(" · ");
             sb.append(value.trim());
         }
     }
@@ -858,7 +885,8 @@ public class VectorSearchService {
     // Local 256-Dimensional Semantic Vectorizer (Vietnamese + English PC Domain)
     // =========================================================================
 
-    private record ConceptRule(int axis, float weight, String[] triggers) {}
+    private record ConceptRule(int axis, float weight, String[] triggers) {
+    }
 
     private static final List<ConceptRule> CONCEPT_RULES = List.of(
             new ConceptRule(0, 3.0f, new String[]{"cpu", "vi xu ly", "bo xu ly", "chip", "processor", "ryzen", "core i", "core ultra", "socket am4", "socket am5", "socket 1700", "socket 1851", "tdp", "x3d", "v cache"}),
@@ -902,7 +930,8 @@ public class VectorSearchService {
 
     public float[] computeLocalEmbedding(String rawText, boolean isDocument) {
         float[] vec = new float[LOCAL_DIMENSIONS];
-        if (rawText == null || rawText.isBlank()) return vec;
+        if (rawText == null || rawText.isBlank())
+            return vec;
 
         String lower = normalizeText(rawText);
         String folded = foldDiacritics(lower);
@@ -930,7 +959,8 @@ public class VectorSearchService {
         int hashSpace = LOCAL_DIMENSIONS - CONCEPT_DIMENSIONS; // 224 dimensions
         for (int i = 0; i < foldedTokens.size(); i++) {
             String tok = foldedTokens.get(i);
-            if (STOP_WORDS.contains(tok) || tok.length() < 2) continue;
+            if (STOP_WORDS.contains(tok) || tok.length() < 2)
+                continue;
 
             projectHash(vec, "u:" + tok, 1.35f, hashSpace);
 
@@ -966,7 +996,8 @@ public class VectorSearchService {
     }
 
     private static String normalizeForMatch(String text) {
-        if (text == null || text.isBlank()) return "";
+        if (text == null || text.isBlank())
+            return "";
         String folded = foldDiacritics(text.toLowerCase(Locale.ROOT));
         return folded.replaceAll("[^\\p{L}\\p{N}.]+", " ").replaceAll("\\s+", " ").trim();
     }
@@ -979,7 +1010,8 @@ public class VectorSearchService {
     }
 
     public static double cosineSimilarity(float[] a, float[] b) {
-        if (a == null || b == null || a.length == 0 || a.length != b.length) return 0.0;
+        if (a == null || b == null || a.length == 0 || a.length != b.length)
+            return 0.0;
         double dot = 0.0;
         double normA = 0.0;
         double normB = 0.0;
@@ -988,7 +1020,8 @@ public class VectorSearchService {
             normA += (double) a[i] * a[i];
             normB += (double) b[i] * b[i];
         }
-        if (normA <= 1e-12 || normB <= 1e-12) return 0.0;
+        if (normA <= 1e-12 || normB <= 1e-12)
+            return 0.0;
         return dot / (Math.sqrt(normA) * Math.sqrt(normB));
     }
 
@@ -1015,7 +1048,8 @@ public class VectorSearchService {
         List<String> qTokens = tokenize(qFolded).stream()
                 .filter(t -> !STOP_WORDS.contains(t) && (t.length() >= 2 || qFolded.length() <= 2))
                 .toList();
-        if (qTokens.isEmpty()) return 0.0;
+        if (qTokens.isEmpty())
+            return 0.0;
 
         String combined = nameFolded + " " + codeFolded + " " + brandFolded + " " + summaryFolded + " " + catFolded + specSb;
         List<String> targetWords = tokenize(combined);
@@ -1032,26 +1066,28 @@ public class VectorSearchService {
             }
         }
         if (matchedScore == 0.0 && singleTerm.length() >= 5 && singleTerm.chars().allMatch(Character::isLetter)
-                && targetWords.stream().anyMatch(word -> oneTypoApart(singleTerm, word))) {
+ && targetWords.stream().anyMatch(word -> oneTypoApart(singleTerm, word))) {
             return 0.67;
         }
         return matchedScore / qTokens.size();
     }
 
     private static boolean oneTypoApart(String query, String word) {
-        if (Math.abs(query.length() - word.length()) > 1) return false;
+        if (Math.abs(query.length() - word.length()) > 1)
+            return false;
         String shorter = query.length() <= word.length() ? query : word;
         String longer = query.length() <= word.length() ? word : query;
         int mismatch = 0;
-        while (mismatch < shorter.length() && shorter.charAt(mismatch) == longer.charAt(mismatch)) mismatch++;
+        while (mismatch < shorter.length() && shorter.charAt(mismatch) == longer.charAt(mismatch))
+            mismatch++;
         if (shorter.length() != longer.length()) {
             return longer.regionMatches(mismatch + 1, shorter, mismatch, shorter.length() - mismatch);
         }
         int remaining = shorter.length() - mismatch - 1;
         return remaining >= 0 && (longer.regionMatches(mismatch + 1, shorter, mismatch + 1, remaining)
-                || (remaining >= 1 && shorter.charAt(mismatch) == longer.charAt(mismatch + 1)
-                    && shorter.charAt(mismatch + 1) == longer.charAt(mismatch)
-                    && longer.regionMatches(mismatch + 2, shorter, mismatch + 2, remaining - 1)));
+ || (remaining >= 1 && shorter.charAt(mismatch) == longer.charAt(mismatch + 1)
+ && shorter.charAt(mismatch + 1) == longer.charAt(mismatch)
+ && longer.regionMatches(mismatch + 2, shorter, mismatch + 2, remaining - 1)));
     }
 
     /**
@@ -1128,7 +1164,7 @@ public class VectorSearchService {
             masked = maskReplace(masked, " ssd ", " nvme ", " m.2 ");
         }
         if (!types.contains(HardwareCategory.SSD) && !types.contains(HardwareCategory.HDD)
-                && maskIfPresent(masked, " o cung ", " luu tru ")) {
+ && maskIfPresent(masked, " o cung ", " luu tru ")) {
             types.add(HardwareCategory.SSD);
             types.add(HardwareCategory.HDD);
         }
@@ -1155,7 +1191,8 @@ public class VectorSearchService {
 
     private static boolean maskIfPresent(String paddedText, String... phrases) {
         for (String phrase : phrases) {
-            if (paddedText.contains(phrase)) return true;
+            if (paddedText.contains(phrase))
+                return true;
         }
         return false;
     }
@@ -1172,73 +1209,118 @@ public class VectorSearchService {
         Category cat = p.getCategory();
         if (cat != null) {
             HardwareCategory fromCat = categoryFromName(cat.getName());
-            if (fromCat != null) return fromCat;
+            if (fromCat != null)
+                return fromCat;
             if (cat.getParent() != null) {
                 HardwareCategory fromParent = categoryFromName(cat.getParent().getName());
-                if (fromParent != null) return fromParent;
+                if (fromParent != null)
+                    return fromParent;
             }
         }
         String code = p.getCode() == null ? "" : p.getCode().toLowerCase(Locale.ROOT);
-        if (code.startsWith("cpu-") || code.startsWith("ps-cpu-")) return HardwareCategory.CPU;
-        if (code.startsWith("vga-") || code.startsWith("ps-vga-")) return HardwareCategory.VGA;
-        if (code.startsWith("ps-mb-")) return HardwareCategory.MAINBOARD;
-        if (code.startsWith("ram-") || code.startsWith("ps-ram-")) return HardwareCategory.RAM;
-        if (code.startsWith("ssd-") || code.startsWith("ps-ssd-")) return HardwareCategory.SSD;
-        if (code.startsWith("ps-hdd-")) return HardwareCategory.HDD;
-        if (code.startsWith("ps-card-") || code.startsWith("ps-usb-")) return HardwareCategory.FLASH_STORAGE;
-        if (code.startsWith("ps-psu-")) return HardwareCategory.PSU;
-        if (code.startsWith("ps-case-")) return HardwareCategory.CASE;
-        if (code.startsWith("ps-cool-") || code.startsWith("ps-fan-")) return HardwareCategory.COOLING;
-        if (code.startsWith("ps-mon-")) return HardwareCategory.MONITOR;
-        if (code.startsWith("ps-lap-")) return HardwareCategory.LAPTOP;
-        if (code.startsWith("ps-pc-")) return HardwareCategory.PC_BUILD;
-        if (code.startsWith("ps-kb-")) return HardwareCategory.KEYBOARD;
-        if (code.startsWith("ps-mou-")) return HardwareCategory.MOUSE;
-        if (code.startsWith("ps-pad-")) return HardwareCategory.MOUSEPAD;
-        if (code.startsWith("ps-hs-")) return HardwareCategory.HEADSET;
-        if (code.startsWith("ps-spk-")) return HardwareCategory.SPEAKER;
-        if (code.startsWith("ps-cam-")) return HardwareCategory.WEBCAM;
+        if (code.startsWith("cpu-") || code.startsWith("ps-cpu-"))
+            return HardwareCategory.CPU;
+        if (code.startsWith("vga-") || code.startsWith("ps-vga-"))
+            return HardwareCategory.VGA;
+        if (code.startsWith("ps-mb-"))
+            return HardwareCategory.MAINBOARD;
+        if (code.startsWith("ram-") || code.startsWith("ps-ram-"))
+            return HardwareCategory.RAM;
+        if (code.startsWith("ssd-") || code.startsWith("ps-ssd-"))
+            return HardwareCategory.SSD;
+        if (code.startsWith("ps-hdd-"))
+            return HardwareCategory.HDD;
+        if (code.startsWith("ps-card-") || code.startsWith("ps-usb-"))
+            return HardwareCategory.FLASH_STORAGE;
+        if (code.startsWith("ps-psu-"))
+            return HardwareCategory.PSU;
+        if (code.startsWith("ps-case-"))
+            return HardwareCategory.CASE;
+        if (code.startsWith("ps-cool-") || code.startsWith("ps-fan-"))
+            return HardwareCategory.COOLING;
+        if (code.startsWith("ps-mon-"))
+            return HardwareCategory.MONITOR;
+        if (code.startsWith("ps-lap-"))
+            return HardwareCategory.LAPTOP;
+        if (code.startsWith("ps-pc-"))
+            return HardwareCategory.PC_BUILD;
+        if (code.startsWith("ps-kb-"))
+            return HardwareCategory.KEYBOARD;
+        if (code.startsWith("ps-mou-"))
+            return HardwareCategory.MOUSE;
+        if (code.startsWith("ps-pad-"))
+            return HardwareCategory.MOUSEPAD;
+        if (code.startsWith("ps-hs-"))
+            return HardwareCategory.HEADSET;
+        if (code.startsWith("ps-spk-"))
+            return HardwareCategory.SPEAKER;
+        if (code.startsWith("ps-cam-"))
+            return HardwareCategory.WEBCAM;
         return categoryFromName(p.getConfigSummary());
     }
 
     private static HardwareCategory categoryFromName(String raw) {
-        if (raw == null || raw.isBlank()) return null;
+        if (raw == null || raw.isBlank())
+            return null;
         String f = " " + normalizeForMatch(raw) + " ";
-        if (f.contains(" lot chuot ") || f.contains(" mousepad ")) return HardwareCategory.MOUSEPAD;
-        if (f.contains(" card man hinh ") || f.contains(" card do hoa ") || f.contains(" vga ")) return HardwareCategory.VGA;
-        if (f.contains(" tan nhiet ") || f.contains(" quat may tinh ") || f.contains(" fan case ")) return HardwareCategory.COOLING;
-        if (f.contains(" nguon may tinh ") || f.contains(" psu ")) return HardwareCategory.PSU;
-        if (f.contains(" vo case ") || f.contains(" case ")) return HardwareCategory.CASE;
-        if (f.contains(" mainboard ")) return HardwareCategory.MAINBOARD;
-        if (f.contains(" the nho ") || f.contains(" usb ")) return HardwareCategory.FLASH_STORAGE;
-        if (f.contains(" hdd ")) return HardwareCategory.HDD;
-        if (f.contains(" ssd ")) return HardwareCategory.SSD;
-        if (f.contains(" ram ")) return HardwareCategory.RAM;
-        if (f.contains(" cpu ")) return HardwareCategory.CPU;
-        if (f.contains(" laptop ")) return HardwareCategory.LAPTOP;
-        if (f.contains(" pc gaming ") || f.contains(" may bo ")) return HardwareCategory.PC_BUILD;
-        if (f.contains(" man hinh ")) return HardwareCategory.MONITOR;
-        if (f.contains(" ban phim ")) return HardwareCategory.KEYBOARD;
-        if (f.contains(" chuot ")) return HardwareCategory.MOUSE;
-        if (f.contains(" tai nghe ")) return HardwareCategory.HEADSET;
-        if (f.contains(" loa ")) return HardwareCategory.SPEAKER;
-        if (f.contains(" webcam ")) return HardwareCategory.WEBCAM;
+        if (f.contains(" lot chuot ") || f.contains(" mousepad "))
+            return HardwareCategory.MOUSEPAD;
+        if (f.contains(" card man hinh ") || f.contains(" card do hoa ") || f.contains(" vga "))
+            return HardwareCategory.VGA;
+        if (f.contains(" tan nhiet ") || f.contains(" quat may tinh ") || f.contains(" fan case "))
+            return HardwareCategory.COOLING;
+        if (f.contains(" nguon may tinh ") || f.contains(" psu "))
+            return HardwareCategory.PSU;
+        if (f.contains(" vo case ") || f.contains(" case "))
+            return HardwareCategory.CASE;
+        if (f.contains(" mainboard "))
+            return HardwareCategory.MAINBOARD;
+        if (f.contains(" the nho ") || f.contains(" usb "))
+            return HardwareCategory.FLASH_STORAGE;
+        if (f.contains(" hdd "))
+            return HardwareCategory.HDD;
+        if (f.contains(" ssd "))
+            return HardwareCategory.SSD;
+        if (f.contains(" ram "))
+            return HardwareCategory.RAM;
+        if (f.contains(" cpu "))
+            return HardwareCategory.CPU;
+        if (f.contains(" laptop "))
+            return HardwareCategory.LAPTOP;
+        if (f.contains(" pc gaming ") || f.contains(" may bo "))
+            return HardwareCategory.PC_BUILD;
+        if (f.contains(" man hinh "))
+            return HardwareCategory.MONITOR;
+        if (f.contains(" ban phim "))
+            return HardwareCategory.KEYBOARD;
+        if (f.contains(" chuot "))
+            return HardwareCategory.MOUSE;
+        if (f.contains(" tai nghe "))
+            return HardwareCategory.HEADSET;
+        if (f.contains(" loa "))
+            return HardwareCategory.SPEAKER;
+        if (f.contains(" webcam "))
+            return HardwareCategory.WEBCAM;
         return null;
     }
 
     private static boolean containsAny(String haystack, String... needles) {
         for (String n : needles) {
-            if (haystack.contains(n)) return true;
+            if (haystack.contains(n))
+                return true;
         }
         return false;
     }
 
     private static float[] l2Normalize(float[] v) {
         double sumSq = 0.0;
-        for (float x : v) sumSq += (double) x * x;
-        if (sumSq <= 1e-12) return v;
+        for (float x : v)
+            sumSq += (double) x * x;
+        if (sumSq <= 1e-12)
+            return v;
         float inv = (float) (1.0 / Math.sqrt(sumSq));
-        for (int i = 0; i < v.length; i++) v[i] *= inv;
+        for (int i = 0; i < v.length; i++)
+            v[i] *= inv;
         return v;
     }
 
@@ -1249,7 +1331,8 @@ public class VectorSearchService {
     }
 
     public static String foldDiacritics(String s) {
-        if (s == null || s.isEmpty()) return "";
+        if (s == null || s.isEmpty())
+            return "";
         String decomposed = Normalizer.normalize(s, Normalizer.Form.NFD);
         return decomposed.replaceAll("\\p{M}+", "")
                 .replace('đ', 'd')
@@ -1257,11 +1340,13 @@ public class VectorSearchService {
     }
 
     private static List<String> tokenize(String text) {
-        if (text == null || text.isBlank()) return List.of();
+        if (text == null || text.isBlank())
+            return List.of();
         String[] parts = NON_ALNUM.split(text);
         List<String> out = new ArrayList<>(parts.length);
         for (String p : parts) {
-            if (!p.isBlank()) out.add(p);
+            if (!p.isBlank())
+                out.add(p);
         }
         return out;
     }
@@ -1301,7 +1386,8 @@ public class VectorSearchService {
         StringBuilder sb = new StringBuilder(vec.length * 8);
         sb.append('[');
         for (int i = 0; i < vec.length; i++) {
-            if (i > 0) sb.append(',');
+            if (i > 0)
+                sb.append(',');
             sb.append(String.format(Locale.ROOT, "%.5f", vec[i]));
         }
         sb.append(']');
@@ -1309,11 +1395,15 @@ public class VectorSearchService {
     }
 
     private static float[] parseVectorJson(String json) {
-        if (json == null || json.isBlank()) return new float[0];
+        if (json == null || json.isBlank())
+            return new float[0];
         String trimmed = json.trim();
-        if (trimmed.startsWith("[")) trimmed = trimmed.substring(1);
-        if (trimmed.endsWith("]")) trimmed = trimmed.substring(0, trimmed.length() - 1);
-        if (trimmed.isBlank()) return new float[0];
+        if (trimmed.startsWith("["))
+            trimmed = trimmed.substring(1);
+        if (trimmed.endsWith("]"))
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        if (trimmed.isBlank())
+            return new float[0];
         String[] parts = trimmed.split(",");
         float[] vec = new float[parts.length];
         try {
