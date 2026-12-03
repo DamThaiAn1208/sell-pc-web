@@ -13,9 +13,17 @@
         <meta property="og:image" th:if="${ogImage != null}" th:content="${#strings.startsWith(ogImage, 'http') ? ogImage : baseUrl + ogImage}">
         <link rel="stylesheet" th:href="@{/css/toastify.min.css}">
         <link rel="stylesheet" th:href="@{/css/app.css}">
+        <link rel="stylesheet" th:href="@{/css/product-compare.css}">
+        <link rel="stylesheet" th:href="@{/css/catalog-filter.css}">
         <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+        <script defer th:src="@{/js/htmx.min.js}"></script>
         <script defer th:src="@{/js/toastify.js}"></script>
         <script defer th:src="@{/js/app.js}"></script>
+        <script defer th:src="@{/js/product-compare.js}"></script>
+        <script defer th:src="@{/js/catalog-filter.js}"></script>
+        <script defer th:src="@{/js/product-specs.js}"></script>
+        <script defer th:src="@{/js/receipt-form.js}"></script>
+        <script defer th:src="@{/js/revenue-chart.js}"></script>
         <!-- Chat box chỉ xuất hiện khi đã cấu hình khóa và model cho trợ lý. -->
         <meta th:if="${chatEnabled == true and _csrf != null}" name="chat-csrf" th:content="${_csrf.token}" th:attr="data-header=${_csrf.headerName}">
         <script defer th:if="${chatEnabled == true}" th:src="@{/js/chat.js}"></script>
@@ -53,7 +61,7 @@
                         </summary>
                         <div class="account-dropdown">
                             <a th:href="@{/account/profile}">Thông tin cá nhân</a><a th:href="@{/orders}">Đơn hàng của tôi</a><a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/admin}">Quản trị cửa hàng</a>
-                            <form th:action="@{/logout}" method="post">
+                            <form th:action="@{/logout}" method="post" hx-boost="false">
                                 <button type="submit">Đăng xuất</button>
                             </form>
                         </div>
@@ -135,6 +143,36 @@
             <div class="container footer-bottom">
                 <span>© 2026 PCSPACE · Đồ án Công nghệ Web, ĐH Công nghiệp TP.HCM (IUH)</span>
             </div>
+            <aside class="compare-dock" hidden data-compare-tray aria-label="Danh sách so sánh"
+                th:attr="data-compare-path=@{/products/compare},data-compare-search=@{/api/vector-search}">
+                <div class="container compare-dock-inner">
+                    <button type="button" class="compare-dock-toggle" data-compare-tray-toggle aria-controls="compare-slots">
+                        <strong data-compare-tray-heading></strong><span data-compare-toggle-text></span></button>
+                    <ul id="compare-slots" class="compare-slots" data-compare-list></ul>
+                    <div class="compare-dock-actions">
+                        <button type="button" class="text-button" data-compare-clear>Xóa tất cả</button>
+                        <a class="btn" data-compare-open hx-boost="false"></a>
+                    </div>
+                </div>
+            </aside>
+            <p class="compare-feedback" role="status" aria-atomic="true" data-compare-status></p>
+            <dialog class="compare-dialog" data-compare-picker aria-labelledby="compare-picker-title">
+                <div class="compare-dialog-head">
+                    <h2 id="compare-picker-title">Thêm sản phẩm so sánh</h2>
+                    <button type="button" class="compare-remove" data-compare-dialog-close aria-label="Đóng">×</button>
+                </div>
+                <input type="search" class="input" data-compare-search-input placeholder="Nhập tên sản phẩm" aria-label="Tìm sản phẩm cùng loại" autocomplete="off">
+                <p class="compare-dialog-note" data-compare-search-note aria-live="polite"></p>
+                <ul class="compare-results" data-compare-results></ul>
+            </dialog>
+            <dialog class="compare-dialog compare-switch" data-compare-switch aria-labelledby="compare-switch-title">
+                <h2 id="compare-switch-title">Đổi danh sách so sánh?</h2>
+                <p data-compare-switch-text></p>
+                <div class="compare-dialog-actions">
+                    <button type="button" class="btn btn-secondary" data-compare-dialog-close>Giữ danh sách cũ</button>
+                    <button type="button" class="btn" data-compare-replace>Đổi sang loại mới</button>
+                </div>
+            </dialog>
             <a href="#" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang"><i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
         </footer>
         <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
@@ -148,7 +186,13 @@
             </div>
         </div>
         <span th:fragment="fieldError(name)" class="field-error"
-            th:if="${fieldErrors != null and fieldErrors.containsKey(name)}" th:text="${fieldErrors.get(name)}"></span>
+            th:if="${fieldErrors != null and fieldErrors.containsKey(name)}"
+            th:id="${name + '-error'}" th:text="${fieldErrors.get(name)}"></span>
+        <button th:fragment="compareToggle(product)" class="compare-toggle btn btn-secondary btn-sm" type="button"
+            hidden data-compare-toggle aria-pressed="false"
+            th:attr="data-product-id=${product.id},data-category-id=${product.category.id},data-product-name=${product.name},data-category-name=${product.category.name},data-product-image=${product.imageUrl},data-product-price=${product.price},aria-label=${'So sánh ' + product.name}">
+            <i th:replace="~{fragments/layout :: icon('plus')}"></i><span data-compare-toggle-label>So sánh</span>
+        </button>
         <article th:fragment="productCard(product)" class="product-card">
             <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true">
                 <img th:src="${product.imageUrl}" alt="" loading="lazy" width="400" height="300"></a>
@@ -161,12 +205,15 @@
             <!-- A bare number ("4", "16") means nothing without its label, so those chips keep the label. -->
             <ul class="spec-chips" th:if="${!#lists.isEmpty(product.specs)}">
                 <li th:each="spec, it : ${product.specs}" th:if="${it.index < 4}" th:title="${spec.key.label}">
-                    <i th:replace="~{fragments/layout :: icon(${spec.key.icon})}"></i>
+                    <i th:replace="~{fragments/layout :: icon(${spec.key.iconFor(spec.value)})}"></i>
                     <span th:text="${spec.value matches '[0-9]+' ? spec.key.label + ': ' + spec.value : spec.value}"></span></li>
             </ul>
             <p class="spec-summary" th:if="${#lists.isEmpty(product.specs) and product.configSummary != null and #strings.contains(product.configSummary, ' · ')}"
                 th:text="${#strings.substringAfter(product.configSummary, ' · ')}"></p>
-            <p class="price" th:text="${@money.format(product.price)}"></p>
+            <div class="product-card-bottom">
+                <p class="price" th:text="${@money.format(product.price)}"></p>
+                <button th:replace="~{fragments/layout :: compareToggle(${product})}"></button>
+            </div>
         </article>
         <nav th:fragment="pagination(page)" th:if="${page != null and page.totalElements > 0}" class="pagination"
             aria-label="Phân trang">
@@ -181,6 +228,9 @@
         </nav>
         <aside th:fragment="adminSidebar" class="admin-sidebar" id="admin-sidebar" aria-label="Quản trị cửa hàng">
             <a th:replace="~{fragments/layout :: brand}"></a>
+            <button class="mobile-menu-button admin-sidebar-close" type="button" data-close-sidebar aria-label="Đóng điều hướng">
+                <i th:replace="~{fragments/layout :: icon('close')}"></i>
+            </button>
             <p class="sidebar-caption">QUẢN TRỊ CỬA HÀNG</p>
             <nav class="admin-nav">
                 <a th:href="@{/admin}" th:classappend="${activePage == 'dashboard' ? 'active' : ''}"><i th:replace="~{fragments/layout :: icon('grid')}"></i>Tổng quan</a>
@@ -196,7 +246,7 @@
             <div class="sidebar-bottom">
                 <a th:href="@{/}"><i th:replace="~{fragments/layout :: icon('store')}"></i>Xem cửa hàng</a>
                 <a th:href="@{/account/password}"><i th:replace="~{fragments/layout :: icon('key')}"></i>Đổi mật khẩu</a>
-                <form th:action="@{/logout}" method="post">
+                <form th:action="@{/logout}" method="post" hx-boost="false">
                     <button type="submit"><i th:replace="~{fragments/layout :: icon('logout')}"></i>Đăng xuất</button>
                 </form>
             </div>
@@ -218,7 +268,7 @@
             <a th:href="@{/account/profile}" th:classappend="${active == 'profile' ? 'active' : ''}">Thông tin cá nhân</a>
             <a th:href="@{/orders}" th:classappend="${active == 'orders' ? 'active' : ''}">Đơn hàng của tôi</a>
             <a th:href="@{/account/password}" th:classappend="${active == 'password' ? 'active' : ''}">Đổi mật khẩu</a>
-            <form th:action="@{/logout}" method="post">
+            <form th:action="@{/logout}" method="post" hx-boost="false">
                 <button type="submit">Đăng xuất</button>
             </form>
         </nav>

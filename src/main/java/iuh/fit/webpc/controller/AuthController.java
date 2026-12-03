@@ -35,9 +35,21 @@ public class AuthController {
         fieldErrors(result,model);return "account/profile";
     }
     @GetMapping("/account/password")public String password(Model model){model.addAttribute("form",new PasswordForm());return "account/password";}
-    @PostMapping("/account/password")public String password(@Valid @ModelAttribute("form")PasswordForm form,BindingResult result,Authentication auth,HttpServletRequest request,HttpServletResponse response,Model model){
-        if(!result.hasErrors())try{accounts.changePassword(accounts.require(auth).getId(),form);new SecurityContextLogoutHandler().logout(request,response,auth);return "redirect:/login?changed";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}
-        fieldErrors(result,model);return "account/password";
+    @PostMapping("/account/password")
+    public String password(@Valid @ModelAttribute("form") PasswordForm form, BindingResult result, Authentication auth,
+                           HttpServletRequest request, HttpServletResponse response, Model model, RedirectAttributes redirect) {
+        if (!result.hasErrors()) {
+            try {
+                accounts.changePassword(accounts.require(auth).getId(), form);
+                new SecurityContextLogoutHandler().logout(request, response, auth);
+                redirect.addFlashAttribute("success", "Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.");
+                return "redirect:/login?changed";
+            } catch (BusinessException e) {
+                model.addAttribute("error", e.getMessage());
+            }
+        }
+        fieldErrors(result, model);
+        return "account/password";
     }
     @GetMapping("/forgot-password")public String forgot(Model model){model.addAttribute("form",new ForgotForm());return "auth/forgot";}
     @PostMapping("/forgot-password")public String forgot(@Valid @ModelAttribute("form")ForgotForm form,BindingResult result,Model model){
@@ -45,9 +57,21 @@ public class AuthController {
         fieldErrors(result,model);return "auth/forgot";
     }
     @GetMapping("/reset-password")public String reset(@RequestParam(defaultValue="")String token,Model model){ResetForm form=new ResetForm();form.token=token;model.addAttribute("form",form);model.addAttribute("invalidToken",!reset.valid(token));return "auth/reset";}
-    @PostMapping("/reset-password")public String reset(@Valid @ModelAttribute("form")ResetForm form,BindingResult result,Model model){
-        if(!result.hasErrors())try{reset.reset(form.token,form.password,form.confirmPassword);return "redirect:/login?reset";}catch(BusinessException e){model.addAttribute("error",e.getMessage());}
-        fieldErrors(result,model);model.addAttribute("invalidToken",!reset.valid(form.token));return "auth/reset";
+    @PostMapping("/reset-password")
+    public String reset(@Valid @ModelAttribute("form") ResetForm form, BindingResult result, Model model,
+                        RedirectAttributes redirect) {
+        if (!result.hasErrors()) {
+            try {
+                reset.reset(form.token, form.password, form.confirmPassword);
+                redirect.addFlashAttribute("success", "Đã đặt lại mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.");
+                return "redirect:/login?reset";
+            } catch (BusinessException e) {
+                model.addAttribute("error", e.getMessage());
+            }
+        }
+        fieldErrors(result, model);
+        model.addAttribute("invalidToken", !reset.valid(form.token));
+        return "auth/reset";
     }
     static void fieldErrors(BindingResult result,Model model){Map<String,String> fields=new LinkedHashMap<>();result.getFieldErrors().forEach(e->fields.putIfAbsent(e.getField(),e.getDefaultMessage()));model.addAttribute("fieldErrors",fields);if(result.hasErrors() && !model.containsAttribute("error"))model.addAttribute("error","Vui lòng kiểm tra lại các trường được đánh dấu.");}
 }

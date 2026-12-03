@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,6 +36,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +79,130 @@ class CatalogAndAdminProductTests {
     @Autowired ProductEmbeddingRepository embeddings;
     @Autowired EntityManager em;
     @Autowired PlatformTransactionManager txManager;
+
+    @Test
+    @Transactional
+    void catalogBrandOptionsFollowTheCategoryAndSearchBeforeTheBrandSelection() throws Exception {
+        Category ssd = categories.findAll().stream().filter(c -> "SSD".equals(c.getName())).findFirst().orElseThrow();
+        saveExtraProduct("TEST-FACET-OMEGA", "Linh kiện zankovex Omega", ssd, "Omega", new BigDecimal("1100000"), true);
+        saveExtraProduct("TEST-FACET-ZETA", "Linh kiện zankovex Zeta", ssd, "Zeta", new BigDecimal("1200000"), true);
+        saveExtraProduct("TEST-FACET-STOPPED", "Linh kiện zankovex ngừng bán", ssd, "Stopped", new BigDecimal("1300000"), false);
+        saveExtraProduct("TEST-FACET-EXPENSIVE", "Linh kiện zankovex giá cao", ssd, "Expensive", new BigDecimal("2200000"), true);
+
+        mvc.perform(get("/products").param("categoryId", ssd.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Expensive", "Omega", "Samsung", "Zeta")));
+
+        var parentResult = mvc.perform(get("/products").param("categoryId", ssd.getParent().getId().toString()))
+                .andExpect(status().isOk()).andReturn();
+        @SuppressWarnings("unchecked")
+        List<String> parentBrands = (List<String>) parentResult.getModelAndView().getModel().get("brands");
+        assertThat(parentBrands).contains("Corsair", "Samsung", "Omega", "Zeta").doesNotContain("AMD", "Stopped");
+
+        var selected = mvc.perform(get("/products").param("q", "zankovex").param("maxPrice", "2000000")
+                        .param("brand", "omega"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Omega", "Zeta")))
+                .andReturn();
+        @SuppressWarnings("unchecked")
+        Page<Product> matches = (Page<Product>) selected.getModelAndView().getModel().get("page");
+        assertThat(matches.getContent()).extracting(Product::getCode).containsExactly("TEST-FACET-OMEGA");
+
+        mvc.perform(get("/products").param("q", "zankovex").param("maxPrice", "2000000")
+                        .param("brand", "Unrelated"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("brands", List.of("Omega", "Zeta")));
+
+        mvc.perform(get("/products").param("categoryId", "999999999"))
+                .andExpect(status().isOk()).andExpect(model().attribute("brands", List.of()));
+    }
+
+    @Test
+    void catalogPreviewKeepsValidFiltersWhenThePriceRangeIsReversed() throws Exception {
+        Category ssd = categories.findAll().stream().filter(c -> "SSD".equals(c.getName())).findFirst().orElseThrow();
+        String category = ssd.getId().toString();
+        var result = mvc.perform(get("/products").param("categoryId", category).param("brand", "Samsung")
+                        .param("q", "Samsung 990").param("minPrice", "6000000").param("maxPrice", "3000000")
+                        .param("filterPreview", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("products/catalog :: filterPanel"))
+                .andExpect(model().attribute("brands", List.of("Samsung")))
+                .andExpect(model().attribute("clearSearchUrl", "/products?categoryId=" + category + "&brand=Samsung"))
+                .andExpect(model().attribute("clearFiltersUrl", "/products?q=Samsung+990&categoryId=" + category))
+                .andReturn();
+        assertThat((Page<?>) result.getModelAndView().getModel().get("page")).hasSize(2);
+        assertThat(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("data-filter-panel", "Giá từ không được lớn hơn giá đến.")
+                .doesNotContain("site-header");
+    }
+
+    @Test
+    @Transactional
+    void catalogSliderUsesTheUnpricedScopeAndIncludesAnOutOfRangeSelection() throws Exception {
+        Category ssd = categories.findAll().stream().filter(c -> "SSD".equals(c.getName())).findFirst().orElseThrow();
+        saveExtraProduct("TEST-SLIDER-LOW", "SliderProbe X170 Basic", ssd, "Ranggex", BigDecimal.valueOf(1_400_000), true);
+        saveExtraProduct("TEST-SLIDER-HIGH", "SliderProbe X170 Plus", ssd, "Ranggex", BigDecimal.valueOf(5_260_000), true);
+        saveExtraProduct("TEST-SLIDER-OTHER", "SliderProbe X190", ssd, "Ranggex", BigDecimal.valueOf(8_380_000), true);
+        saveExtraProduct("TEST-SLIDER-BRAND", "SliderProbe X170 Elite", ssd, "Other", BigDecimal.valueOf(15_000_000), true);
+        saveExtraProduct("TEST-SLIDER-HIDDEN", "SliderProbe X170 Hidden", ssd, "Ranggex", BigDecimal.valueOf(70_000_000), false);
+        String categoryId = ssd.getId().toString();
+
+        mvc.perform(get("/products").param("categoryId", categoryId).param("brand", "ranggex")
+                        .param("maxPrice", "2000000"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("priceSliderMin", BigDecimal.ZERO))
+                .andExpect(model().attribute("priceSliderMax", BigDecimal.valueOf(8_400_000)));
+
+        var matching = mvc.perform(get("/products").param("categoryId", categoryId).param("brand", "ranggex")
+                        .param("q", "SliderProbe X170").param("maxPrice", "2000000"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("priceSliderMax", BigDecimal.valueOf(5_300_000)))
+                .andReturn();
+        assertThat((Page<?>) matching.getModelAndView().getModel().get("page")).hasSize(1);
+
+        mvc.perform(get("/products").param("categoryId", categoryId).param("brand", "ranggex")
+                        .param("q", "SliderProbe X170").param("minPrice", "11300000"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("priceSliderMax", BigDecimal.valueOf(12_000_000)));
+    }
+
+    @Test
+    @Transactional
+    void powerSupplyFacetsUseVisibleProductsAndKeepAlternativesToEachSelection() {
+        Category psu = categories.findAll().stream().filter(CatalogService::isPowerSupplyCategory)
+                .findFirst().orElseThrow();
+        List<CategoryAttribute> specs = admin.attributesByCategory().get(psu.getId());
+        CategoryAttribute watts = specs.stream().filter(a -> "wattage".equals(a.getCode())).findFirst().orElseThrow();
+        CategoryAttribute certificate = specs.stream().filter(a -> "efficiency".equals(a.getCode())).findFirst().orElseThrow();
+        BigDecimal fixturePrice = BigDecimal.valueOf(987);
+        saveExtraProduct("TEST-PSU-ALPHA-GOLD", "Nguồn zestora Alpha High", psu, "Alpha", fixturePrice, true)
+                .getAttributes().putAll(Map.of(watts, "1.000 W", certificate, "80 PLUS Gold"));
+        saveExtraProduct("TEST-PSU-ALPHA-LOW", "Nguồn zestora Alpha Low", psu, "Alpha", fixturePrice, true)
+                .getAttributes().putAll(Map.of(watts, "850 W", certificate, "80 PLUS Gold"));
+        saveExtraProduct("TEST-PSU-ALPHA-BRONZE", "Nguồn zestora Alpha Bronze", psu, "Alpha", fixturePrice, true)
+                .getAttributes().putAll(Map.of(watts, "1000W", certificate, "80 PLUS Bronze"));
+        saveExtraProduct("TEST-PSU-BETA-GOLD", "Nguồn zestora Beta High", psu, "Beta", fixturePrice, true)
+                .getAttributes().putAll(Map.of(watts, "1000W", certificate, "80 PLUS Gold"));
+        saveExtraProduct("TEST-PSU-HIDDEN", "Nguồn zestora ngừng bán", psu, "Alpha", fixturePrice, false)
+                .getAttributes().putAll(Map.of(watts, "950 W", certificate, "80 PLUS Gold"));
+        em.flush();
+
+        for (String query : new String[] {null, "zestora"}) {
+            var selected = catalog.browse(query, psu.getId(), "alpha", fixturePrice, fixturePrice,
+                    null, null, null, "1000 W", "80 plus gold", "newest", 0);
+            assertThat(selected.page().getContent()).extracting(Product::getCode)
+                    .containsExactly("TEST-PSU-ALPHA-GOLD");
+            assertThat(selected.brandOptions()).containsExactly("Alpha", "Beta");
+            assertThat(selected.wattageOptions()).containsExactly("850 W", "1.000 W");
+            assertThat(selected.efficiencyOptions()).containsExactly("80 PLUS Bronze", "80 PLUS Gold");
+        }
+
+        var parent = catalog.browse(null, psu.getParent().getId(), null, fixturePrice, fixturePrice,
+                null, null, null, "1000 W", "80 PLUS Bronze", "newest", 0);
+        assertThat(parent.page().getTotalElements()).isEqualTo(4L);
+        assertThat(parent.wattageOptions()).isEmpty();
+        assertThat(parent.efficiencyOptions()).isEmpty();
+    }
 
     @Test
     void storefrontSearchFilterSortPaginationAndDetailWorkEndToEnd() throws Exception {
@@ -123,10 +249,12 @@ class CatalogAndAdminProductTests {
 
         mvc.perform(get("/products").param("minPrice", "-100"))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeExists("error"));
+                .andExpect(model().attribute("priceError", "Giá lọc không được âm."))
+                .andExpect(model().attributeDoesNotExist("error"));
         mvc.perform(get("/products").param("minPrice", "10000000").param("maxPrice", "5000000"))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeExists("error"));
+                .andExpect(model().attribute("priceError", "Giá từ không được lớn hơn giá đến."))
+                .andExpect(model().attributeDoesNotExist("error"));
 
         // 5. Sorting (priceAsc, priceDesc, name)
         List<Product> asc = catalog.search(null, null, null, null, null, null, null, null, "priceAsc", 0).getContent();
@@ -278,7 +406,7 @@ class CatalogAndAdminProductTests {
         return (MockHttpSession) result.getRequest().getSession(false);
     }
 
-    private void saveExtraProduct(String code, String name, Category cat, String brand, BigDecimal price, boolean active) {
+    private Product saveExtraProduct(String code, String name, Category cat, String brand, BigDecimal price, boolean active) {
         Product p = new Product();
         p.setCode(code);
         p.setName(name);
@@ -292,7 +420,7 @@ class CatalogAndAdminProductTests {
         p.setLowStockThreshold(2);
         p.setActive(active);
         p.setImageUrl("/images/product-pc.svg");
-        products.saveAndFlush(p);
+        return products.saveAndFlush(p);
     }
 
     private static byte[] createImageBytes(String format, Color color) throws Exception {

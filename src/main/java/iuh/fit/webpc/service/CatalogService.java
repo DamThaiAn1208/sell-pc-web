@@ -12,9 +12,12 @@ import iuh.fit.webpc.repository.*;
 import iuh.fit.webpc.service.VectorSearchService.ScoredProduct;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,6 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogService {
     private static final int FEATURED_LIMIT=5;
     private static final int PAGE_SIZE=24;
+    private static final String PSU_CATEGORY = "Nguồn máy tính";
+    private static final Pattern RATED_WATTS = Pattern.compile("(\\d{1,3}(?:\\.\\d{3}){1,2}|\\d{1,9})\\h*[Ww]");
+    private static final BigDecimal EMPTY_SLIDER_MAX = BigDecimal.valueOf(1_000_000);
+    private static final BigDecimal SLIDER_THRESHOLD = BigDecimal.valueOf(10_000_000);
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final ObjectProvider<VectorSearchService> vectorSearch;
@@ -35,7 +42,28 @@ public class CatalogService {
             Map<Long, Integer> matchScores,
             boolean semanticActive,
             String activeModel,
-            long indexedVectors) {}
+            long indexedVectors,
+            List<String> brandOptions,
+            List<String> wattageOptions,
+            List<String> efficiencyOptions,
+            BigDecimal priceSliderMax) {}
+
+    public interface PriceOption {
+        BigDecimal getPrice();
+    }
+
+    private record PsuFacets(Map<Long, Product> matches, List<String> brands, List<String> wattages,
+                             List<String> efficiencies) {}
+
+    private record PsuSelection(String watts, String efficiency) {
+        boolean matchesWatts(String value) {
+            return matchesOption(wattageKey(value), watts);
+        }
+
+        boolean matchesEfficiency(String value) {
+            return matchesOption(value, efficiency);
+        }
+    }
 
     public record SearchSuggestion(String label, String url, String type) {}
 
@@ -99,18 +127,12 @@ public class CatalogService {
         return List.copyOf(picks.values());
     }
     public List<String> brands() {
-        Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        unique.addAll(products.findActiveBrands());
-        return List.copyOf(unique);
+        return distinctOptions(products.findActiveBrands().stream());
     }
 
-    /** Brands that have an active product in this category or below it (every visible category when null). */
-    public List<String> brandsIn(Long categoryId) {
-        Set<Long> ids = visibleCategoryIds(categoryId);
+    private static List<String> distinctOptions(Stream<String> options) {
         Set<String> unique = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        products.findAll((root, query, cb) -> cb.isTrue(root.get("active"))).stream()
-                .filter(p -> ids.contains(p.getCategory().getId()) && p.getBrand() != null && !p.getBrand().isBlank())
-                .forEach(p -> unique.add(p.getBrand()));
+        options.filter(Objects::nonNull).map(String::trim).filter(value -> !value.isBlank()).sorted().forEach(unique::add);
         return List.copyOf(unique);
     }
 
@@ -150,12 +172,14 @@ public class CatalogService {
                 .entrySet().stream().sorted(Map.Entry.<String,Long>comparingByValue().reversed()).limit(limit).map(Map.Entry::getKey).toList();
     }
 
-    public record PriceRange(String label, Long min, Long max) {}
+    public record PriceRange(String label, String shortLabel, Long min, Long max) {}
     public record MenuColumn(Category category, List<String> brands, List<PriceRange> prices) {}
     public record MenuGroup(Category root, List<MenuColumn> columns) {}
     public static final List<PriceRange> PRICE_RANGES = List.of(
-            new PriceRange("Dưới 3 triệu", null, 2_999_999L), new PriceRange("Từ 3 đến 6 triệu", 3_000_000L, 5_999_999L),
-            new PriceRange("Từ 6 đến 10 triệu", 6_000_000L, 9_999_999L), new PriceRange("Từ 10 triệu", 10_000_000L, null));
+            new PriceRange("Dưới 3 triệu", "<3 tr", null, 2_999_999L),
+            new PriceRange("Từ 3 đến 6 triệu", "3–6 tr", 3_000_000L, 5_999_999L),
+            new PriceRange("Từ 6 đến 10 triệu", "6–10 tr", 6_000_000L, 9_999_999L),
+            new PriceRange("Từ 10 triệu", "10 tr+", 10_000_000L, null));
 
     /**
      * Header menu: every visible root with its direct children, including empty ones.
@@ -224,19 +248,54 @@ public class CatalogService {
     }
 
     public SemanticSearchResult searchSemantic(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
-        // Giá viết trong câu tìm được đổi thành bộ lọc; ô lọc giá khách tự chọn thì được ưu tiên.
-        QueryPrice written=q==null?null:QueryPrice.parse(q);
-        if(written==null || !written.found()){
-            return filteredSearch(q,categoryId,brand,minPrice,maxPrice,cpu,ram,gpu,sort,page,fastMode);
-        }
-        boolean chosen=minPrice!=null || maxPrice!=null;
-        return filteredSearch(written.remainingQuery(),categoryId,brand,chosen?minPrice:written.min(),chosen?maxPrice:written.max(),
-                cpu,ram,gpu,sort,page,fastMode);
+        return search(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, null, null, sort, page, fastMode, false);
     }
 
-    private SemanticSearchResult filteredSearch(String q,Long categoryId,String brand,BigDecimal minPrice,BigDecimal maxPrice,String cpu,String ram,String gpu,String sort,int page,boolean fastMode){
-        if((minPrice!=null && minPrice.signum()<0)||(maxPrice!=null && maxPrice.signum()<0))throw new BusinessException("Giá lọc không được âm.");
-        if(minPrice!=null && maxPrice!=null && minPrice.compareTo(maxPrice)>0)throw new BusinessException("Giá từ không được lớn hơn giá đến.");
+    public SemanticSearchResult browse(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                       String cpu, String ram, String gpu, String sort, int page) {
+        return browse(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, null, null, sort, page);
+    }
+
+    public SemanticSearchResult browse(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                       String cpu, String ram, String gpu, String wattage, String efficiency,
+                                       String sort, int page) {
+        return search(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu, wattage, efficiency, sort, page, false, true);
+    }
+
+    public static String priceRangeError(BigDecimal minPrice, BigDecimal maxPrice) {
+        if ((minPrice != null && minPrice.signum() < 0) || (maxPrice != null && maxPrice.signum() < 0)) {
+            return "Giá lọc không được âm.";
+        }
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            return "Giá từ không được lớn hơn giá đến.";
+        }
+        return null;
+    }
+
+    public static boolean isPowerSupplyCategory(Category category) {
+        return category != null && PSU_CATEGORY.equalsIgnoreCase(option(category.getName()));
+    }
+
+    private SemanticSearchResult search(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                        String cpu, String ram, String gpu, String wattage, String efficiency, String sort, int page,
+                                        boolean fastMode, boolean includeBrandOptions) {
+        // Giá trong câu tìm áp dụng cho cả trang danh mục và tìm ngữ nghĩa; bộ lọc tự chọn được ưu tiên.
+        QueryPrice written = q == null ? null : QueryPrice.parse(q);
+        if (written != null && written.found()) {
+            boolean chosen = minPrice != null || maxPrice != null;
+            return filteredSearch(written.remainingQuery(), categoryId, brand,
+                    chosen ? minPrice : written.min(), chosen ? maxPrice : written.max(),
+                    cpu, ram, gpu, wattage, efficiency, sort, page, fastMode, includeBrandOptions);
+        }
+        return filteredSearch(q, categoryId, brand, minPrice, maxPrice, cpu, ram, gpu,
+                wattage, efficiency, sort, page, fastMode, includeBrandOptions);
+    }
+
+    private SemanticSearchResult filteredSearch(String q, Long categoryId, String brand, BigDecimal minPrice, BigDecimal maxPrice,
+                                                String cpu, String ram, String gpu, String wattage, String efficiency, String sort, int page,
+                                                boolean fastMode, boolean includeBrandOptions) {
+        String priceError = priceRangeError(minPrice, maxPrice);
+        if (priceError != null) throw new BusinessException(priceError);
         Set<Long> ids=visibleCategoryIds(categoryId);
         int safePage=Math.max(0,page);
         VectorSearchService vs = vectorSearch.getIfAvailable();
@@ -244,52 +303,195 @@ public class CatalogService {
         long indexedCount = vs != null ? vs.stats().indexedCount() : 0L;
 
         if(ids.isEmpty()){
-            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,indexedCount);
+            BigDecimal sliderMax = includeBrandOptions ? sliderMax(null, minPrice, maxPrice) : null;
+            return new SemanticSearchResult(Page.empty(PageRequest.of(safePage,PAGE_SIZE)),Map.of(),false,modelName,
+                    indexedCount,List.of(),List.of(),List.of(),sliderMax);
         }
 
-        Specification<Product> baseFilter=(root,query,cb)->{
+        Category selectedCategory = includeBrandOptions && ids.size() == 1 && ids.contains(categoryId)
+                ? category(categoryId) : null;
+        PsuSelection psuSelection = isPowerSupplyCategory(selectedCategory)
+                ? new PsuSelection(wattageKey(option(wattage)), option(efficiency)) : null;
+        String selectedBrand = brand == null ? "" : brand.trim();
+        Specification<Product> brandFilter = (root, query, cb) -> selectedBrand.isEmpty() ? cb.conjunction()
+                : cb.equal(cb.lower(cb.trim(root.get("brand"))), selectedBrand.toLowerCase(Locale.ROOT));
+        Specification<Product> scopeFilter=(root,query,cb)->{
             List<Predicate> p=new ArrayList<>();p.add(cb.isTrue(root.get("active")));p.add(root.get("category").get("id").in(ids));
-            if(brand!=null && !brand.isBlank())p.add(cb.equal(cb.lower(root.get("brand")),brand.trim().toLowerCase(Locale.ROOT)));
-            if(minPrice!=null)p.add(cb.greaterThanOrEqualTo(root.get("price"),minPrice));if(maxPrice!=null)p.add(cb.lessThanOrEqualTo(root.get("price"),maxPrice));
             if(cpu!=null && !cpu.isBlank())p.add(hardware(root,query,cb,"cpu","CPU",like(cpu)));
             if(ram!=null && !ram.isBlank())p.add(hardware(root,query,cb,"ram","RAM",like(ram)));
             if(gpu!=null && !gpu.isBlank())p.add(hardware(root,query,cb,"gpu","VGA",like(gpu)));
             return cb.and(p.toArray(Predicate[]::new));
         };
+        Specification<Product> priceFilter = (root, query, cb) -> {
+            List<Predicate> bounds = new ArrayList<>();
+            if (minPrice != null) bounds.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
+            if (maxPrice != null) bounds.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
+            return cb.and(bounds.toArray(Predicate[]::new));
+        };
 
         boolean hasQuery = q != null && !q.isBlank();
         if (hasQuery && vs != null) {
-            List<Product> candidates = products.findAll(baseFilter);
-            List<ScoredProduct> scored = new ArrayList<>(vs.search(q, candidates, fastMode));
+            Specification<Product> candidatesFilter = includeBrandOptions
+                    ? scopeFilter : scopeFilter.and(priceFilter).and(brandFilter);
+            List<Product> candidates = products.findAll(candidatesFilter);
+            List<ScoredProduct> scopeHits = vs.search(q, candidates, fastMode);
+            List<ScoredProduct> scored = new ArrayList<>(scopeHits);
+            BigDecimal sliderMaximum = null;
+            if (includeBrandOptions) {
+                BigDecimal scopeMaximum = highestPrice(scopeHits.stream().map(ScoredProduct::product),
+                        selectedBrand, psuSelection);
+                sliderMaximum = sliderMax(scopeMaximum, minPrice, maxPrice);
+                scored.removeIf(hit -> !inPriceRange(hit.product(), minPrice, maxPrice));
+                if (scored.isEmpty() && !scopeHits.isEmpty()) {
+                    // Focused search can choose a different match tier when prices exclude every unpriced hit.
+                    scored.addAll(vs.search(q, candidates.stream().filter(p -> inPriceRange(p, minPrice, maxPrice)).toList(),
+                            fastMode));
+                }
+            }
+            PsuFacets psu = psuSelection != null
+                    ? psuFacets(scored.stream().map(ScoredProduct::product).toList(), selectedBrand, psuSelection)
+                    : null;
+            List<String> options = List.of();
+            if (psu != null) {
+                options = psu.brands();
+                scored.removeIf(hit -> !psu.matches().containsKey(hit.product().getId()));
+            } else if (includeBrandOptions) {
+                // Keep other matching brands available when a brand is selected.
+                options = distinctOptions(scored.stream().map(hit -> hit.product().getBrand()));
+                scored.removeIf(hit -> !matchesOption(hit.product().getBrand(), selectedBrand));
+            }
             applySecondarySort(scored, sort);
 
             Map<Long, Integer> scoreMap = new LinkedHashMap<>();
             for (ScoredProduct sp : scored) {
                 scoreMap.put(sp.product().getId(), sp.matchPercent());
             }
-            List<Product> rankedProducts = scored.stream().map(ScoredProduct::product).toList();
-            int maxPage = Math.max(0, (rankedProducts.size() - 1) / PAGE_SIZE);
-            int clampedPage = Math.min(safePage, maxPage);
-            int start = Math.min(rankedProducts.size(), clampedPage * PAGE_SIZE);
-            int end = Math.min(rankedProducts.size(), start + PAGE_SIZE);
-            Page<Product> resultPage = new PageImpl<>(
-                    rankedProducts.subList(start, end),
-                    PageRequest.of(clampedPage, PAGE_SIZE),
-                    rankedProducts.size());
-            return new SemanticSearchResult(resultPage, scoreMap, true, vs.activeModelName(), vs.stats().indexedCount());
+            Page<Product> resultPage = pageOf(scored.stream().map(ScoredProduct::product).toList(), safePage);
+            return new SemanticSearchResult(resultPage, scoreMap, true, vs.activeModelName(), vs.stats().indexedCount(),
+                    options, psu == null ? List.of() : psu.wattages(), psu == null ? List.of() : psu.efficiencies(),
+                    sliderMaximum);
         }
 
         Sort ordering=switch(sort==null?"":sort){case "priceAsc","price_asc"->Sort.by("price").ascending();case "priceDesc","price_desc"->Sort.by("price").descending();case "name"->Sort.by("name").ascending();default->Sort.by("id").descending();};
-        Specification<Product> filter=hasQuery ? baseFilter.and((root,query,cb)->{
+        Specification<Product> lexicalScope=hasQuery ? scopeFilter.and((root,query,cb)->{
             String pattern=like(q);
             return cb.or(cb.like(cb.lower(root.get("name")),pattern,'\\'),cb.like(cb.lower(root.get("code")),pattern,'\\'),cb.like(cb.lower(root.get("configSummary")),pattern,'\\'));
-        }) : baseFilter;
+        }) : scopeFilter;
+        if (psuSelection != null) {
+            List<Product> candidates = products.findAll(lexicalScope, ordering);
+            BigDecimal scopeMaximum = highestPrice(candidates.stream(), selectedBrand, psuSelection);
+            List<Product> priceMatches = candidates.stream().filter(p -> inPriceRange(p, minPrice, maxPrice)).toList();
+            PsuFacets psu = psuFacets(priceMatches, selectedBrand, psuSelection);
+            Page<Product> resultPage = pageOf(List.copyOf(psu.matches().values()), safePage);
+            return new SemanticSearchResult(resultPage, Map.of(), false, modelName, indexedCount,
+                    psu.brands(), psu.wattages(), psu.efficiencies(), sliderMax(scopeMaximum, minPrice, maxPrice));
+        }
+
+        Specification<Product> unbrandedFilter = lexicalScope.and(priceFilter);
+        List<String> options = includeBrandOptions ? distinctOptions(products.findBy(unbrandedFilter,
+                query -> query.as(ProductRepository.BrandOption.class).all()).stream().map(ProductRepository.BrandOption::getBrand))
+                : List.of();
+        Specification<Product> filter = unbrandedFilter.and(brandFilter);
         Page<Product> resultPage = products.findAll(filter, PageRequest.of(safePage, PAGE_SIZE, ordering));
         if (resultPage.getTotalPages() > 0 && safePage >= resultPage.getTotalPages()) {
             int lastPage = resultPage.getTotalPages() - 1;
             resultPage = products.findAll(filter, PageRequest.of(lastPage, PAGE_SIZE, ordering));
         }
-        return new SemanticSearchResult(resultPage,Map.of(),false,modelName,indexedCount);
+        BigDecimal sliderMaximum = null;
+        if (includeBrandOptions) {
+            BigDecimal scopeMaximum = products.findBy(lexicalScope.and(brandFilter),
+                    query -> query.as(PriceOption.class).sortBy(Sort.by(Sort.Direction.DESC, "price")).first())
+                    .map(PriceOption::getPrice).orElse(null);
+            sliderMaximum = sliderMax(scopeMaximum, minPrice, maxPrice);
+        }
+        return new SemanticSearchResult(resultPage, Map.of(), false, modelName, indexedCount,
+                options, List.of(), List.of(), sliderMaximum);
+    }
+
+    private static BigDecimal highestPrice(Stream<Product> candidates, String brand, PsuSelection psuSelection) {
+        return candidates.filter(p -> matchesOption(p.getBrand(), brand))
+                .filter(p -> psuSelection == null || (psuSelection.matchesWatts(psuSpec(p, "wattage"))
+                        && psuSelection.matchesEfficiency(psuSpec(p, "efficiency"))))
+                .map(Product::getPrice).max(BigDecimal::compareTo).orElse(null);
+    }
+
+    private static boolean inPriceRange(Product product, BigDecimal minPrice, BigDecimal maxPrice) {
+        return (minPrice == null || product.getPrice().compareTo(minPrice) >= 0)
+                && (maxPrice == null || product.getPrice().compareTo(maxPrice) <= 0);
+    }
+
+    private static BigDecimal sliderMax(BigDecimal scopeMaximum, BigDecimal minPrice, BigDecimal maxPrice) {
+        BigDecimal ceiling = scopeMaximum == null ? EMPTY_SLIDER_MAX : scopeMaximum;
+        if (minPrice != null) ceiling = ceiling.max(minPrice);
+        if (maxPrice != null) ceiling = ceiling.max(maxPrice);
+        int scale = ceiling.compareTo(SLIDER_THRESHOLD) < 0 ? -5 : -6;
+        return ceiling.max(BigDecimal.ONE).setScale(scale, RoundingMode.CEILING).setScale(0);
+    }
+
+    private static Page<Product> pageOf(List<Product> rankedProducts, int page) {
+        int lastPage = Math.max(0, (rankedProducts.size() - 1) / PAGE_SIZE);
+        int clampedPage = Math.min(page, lastPage);
+        int start = clampedPage * PAGE_SIZE;
+        int end = Math.min(rankedProducts.size(), start + PAGE_SIZE);
+        return new PageImpl<>(rankedProducts.subList(start, end), PageRequest.of(clampedPage, PAGE_SIZE),
+                rankedProducts.size());
+    }
+
+    private static PsuFacets psuFacets(List<Product> candidates, String brand, PsuSelection selection) {
+        List<String> brands = new ArrayList<>();
+        List<String> wattages = new ArrayList<>();
+        List<String> efficiencies = new ArrayList<>();
+        Map<Long, Product> matches = new LinkedHashMap<>();
+
+        for (Product product : candidates) {
+            String productWatts = psuSpec(product, "wattage");
+            String productEfficiency = psuSpec(product, "efficiency");
+            boolean brandMatches = matchesOption(product.getBrand(), brand);
+            boolean wattsMatch = selection.matchesWatts(productWatts);
+            boolean efficiencyMatches = selection.matchesEfficiency(productEfficiency);
+            // Each facet ignores its own selection so the customer can switch values directly.
+            if (wattsMatch && efficiencyMatches) brands.add(product.getBrand());
+            if (brandMatches && efficiencyMatches) wattages.add(productWatts);
+            if (brandMatches && wattsMatch) efficiencies.add(productEfficiency);
+            if (brandMatches && wattsMatch && efficiencyMatches) matches.put(product.getId(), product);
+        }
+        return new PsuFacets(matches, distinctOptions(brands.stream()), wattageOptions(wattages),
+                distinctOptions(efficiencies.stream()));
+    }
+
+    private static String psuSpec(Product product, String code) {
+        return product.getAttributes().entrySet().stream()
+                .filter(entry -> code.equals(entry.getKey().getCode())
+                        && product.getCategory().getId().equals(entry.getKey().getCategory().getId()))
+                .map(entry -> option(entry.getValue()))
+                .findFirst().orElse("");
+    }
+
+    private static List<String> wattageOptions(List<String> values) {
+        Map<String, String> options = new LinkedHashMap<>();
+        values.stream().filter(value -> !value.isEmpty())
+                .sorted(Comparator.comparingInt(CatalogService::ratedWatts)
+                        .thenComparing(String.CASE_INSENSITIVE_ORDER).thenComparing(Comparator.naturalOrder()))
+                .forEach(value -> options.putIfAbsent(wattageKey(value).toLowerCase(Locale.ROOT), value));
+        return List.copyOf(options.values());
+    }
+
+    private static String wattageKey(String value) {
+        int watts = ratedWatts(value);
+        return watts == Integer.MAX_VALUE ? value : watts + " W";
+    }
+
+    private static int ratedWatts(String value) {
+        var match = RATED_WATTS.matcher(value);
+        return match.matches() ? Integer.parseInt(match.group(1).replace(".", "")) : Integer.MAX_VALUE;
+    }
+
+    private static boolean matchesOption(String value, String selected) {
+        return selected.isEmpty() || option(value).equalsIgnoreCase(selected);
+    }
+
+    private static String option(String value) {
+        return value == null ? "" : value.trim();
     }
 
     /** Returns up to 5 category, category+brand, or popular semantic search suggestions. */
@@ -399,6 +601,7 @@ public class CatalogService {
     private void applySecondarySort(List<ScoredProduct> scored, String sort) {
         if (sort == null) return;
         switch (sort) {
+            case "newest" -> scored.sort(Comparator.comparing((ScoredProduct sp) -> sp.product().getId()).reversed());
             case "priceAsc", "price_asc" -> scored.sort(Comparator.comparing(sp -> sp.product().getPrice()));
             case "priceDesc", "price_desc" -> scored.sort(Comparator.comparing((ScoredProduct sp) -> sp.product().getPrice()).reversed());
             case "name" -> scored.sort(Comparator.comparing(sp -> sp.product().getName(), String.CASE_INSENSITIVE_ORDER));

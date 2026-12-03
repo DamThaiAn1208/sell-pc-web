@@ -1,6 +1,6 @@
 // Gợi ý cho form lập phiếu nhập: điền sẵn giá nhập lần trước, hiện tồn kho và tóm tắt phiếu.
 // Việc thêm/xóa dòng và tính thành tiền vẫn do app.js xử lý.
-(() => {
+window.onPage(signal => {
   const body = document.querySelector("[data-receipt-lines]");
   const summary = document.querySelector("[data-receipt-summary]");
   if (!body || !summary) return;
@@ -35,4 +35,4 @@
   new MutationObserver(showSummary).observe(body, { childList: true });
   body.querySelectorAll("tr").forEach(showStock);
   showSummary();
-})();
+});

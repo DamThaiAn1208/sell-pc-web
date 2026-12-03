@@ -3,6 +3,8 @@ package iuh.fit.webpc;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import iuh.fit.webpc.dto.AdminForms.ProductForm;
+import iuh.fit.webpc.entity.Category;
+import iuh.fit.webpc.entity.CategoryAttribute;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
 import iuh.fit.webpc.service.AdminService;
@@ -38,19 +40,42 @@ class ProductAttributeTests {
 
     @Test
     void specIconsFollowTheSpecMeaning() {
-        iuh.fit.webpc.entity.Category ram = new iuh.fit.webpc.entity.Category(), ssd = new iuh.fit.webpc.entity.Category();
-        ram.setName("RAM"); ssd.setName("SSD");
-        assertThat(icon("socket", ssd)).isEqualTo("chip");
-        assertThat(icon("capacity", ram)).isEqualTo("memory");
-        assertThat(icon("capacity", ssd)).isEqualTo("disk");
-        assertThat(icon("refresh_rate", ssd)).isEqualTo("gauge");
-        assertThat(icon("something_new", ssd)).isEqualTo("tag");
+        assertThat(attribute("socket", "CPU").getIcon()).isEqualTo("chip");
+        assertThat(attribute("capacity", "RAM").getIcon()).isEqualTo("memory");
+        assertThat(attribute("capacity", "SSD").getIcon()).isEqualTo("ssd");
+        assertThat(attribute("capacity", "HDD").getIcon()).isEqualTo("disk");
+        assertThat(attribute("capacity", "Thẻ nhớ / USB").getIcon()).isEqualTo("memory-card");
+        assertThat(attribute("refresh_rate", "Màn hình").getIcon()).isEqualTo("gauge");
+        assertThat(attribute("size", "Lót chuột").getIcon()).isEqualTo("ruler");
+        assertThat(attribute("resolution", "Webcam").getIcon()).isEqualTo("camera");
+        assertThat(attribute("included_fans", "Case").getIcon()).isEqualTo("fan");
+        assertThat(attribute("fan_size", "Nguồn máy tính").getIcon()).isEqualTo("fan");
+        assertThat(attribute("model_number", "Case").getIcon()).isEqualTo("barcode");
+        assertThat(attribute("form_factor", "Case").getIcon()).isEqualTo("board");
+        assertThat(attribute("recommended_psu", "VGA").getIcon()).isEqualTo("psu");
+        assertThat(attribute("outputs", "VGA").getIcon()).isEqualTo("port");
+        assertThat(attribute("something_new", "SSD").getIcon()).isEqualTo("tag");
     }
 
-    private String icon(String code, iuh.fit.webpc.entity.Category category) {
-        var attribute = new iuh.fit.webpc.entity.CategoryAttribute();
-        attribute.setCode(code); attribute.setCategory(category);
-        return attribute.getIcon();
+    @Test
+    void connectionAndCoolingIconsFollowTheActualValue() {
+        CategoryAttribute connection = attribute("connection", "Bàn phím");
+        assertThat(connection.iconFor("Bàn phím có dây")).isEqualTo("cable");
+        assertThat(connection.iconFor("Bàn phím không dây")).isEqualTo("plug");
+        assertThat(connection.iconFor("Bluetooth 5.3")).isEqualTo("bluetooth");
+        assertThat(attribute("type", "Tản nhiệt").iconFor("Tản nhiệt nước AIO")).isEqualTo("radiator");
+        assertThat(attribute("type", "Tản nhiệt").iconFor("Tản nhiệt khí")).isEqualTo("fan");
+        assertThat(attribute("type", "Thẻ nhớ / USB").iconFor("microSDXC")).isEqualTo("memory-card");
+        assertThat(attribute("type", "Thẻ nhớ / USB").iconFor("USB-C")).isEqualTo("port");
+    }
+
+    private CategoryAttribute attribute(String code, String categoryName) {
+        var category = new Category();
+        category.setName(categoryName);
+        var attribute = new CategoryAttribute();
+        attribute.setCode(code);
+        attribute.setCategory(category);
+        return attribute;
     }
 
     @Test

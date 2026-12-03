@@ -1,6 +1,6 @@
 // Form sản phẩm: chỉ hiện ô thông số của loại đang chọn.
 // Ô của loại khác bị disabled nên không gửi lên server.
-(() => {
+window.onPage(signal => {
   const select = document.querySelector("#categoryId");
   const groups = [...document.querySelectorAll("[data-spec-category]")];
   const empty = document.querySelector("[data-spec-empty]");
@@ -44,4 +44,4 @@
       preview.replaceChildren(img);
     });
   }
-})();
+});

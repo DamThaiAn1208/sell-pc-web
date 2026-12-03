@@ -91,6 +91,10 @@ Tên model phải đúng với danh sách của nhà cung cấp (`GET {base-url}
 - Giới hạn theo IP chặn việc đổi trình duyệt hoặc xóa cookie, nhưng không chặn được người đổi mạng/VPN, và nhiều người chung một mạng bị tính chung. Khi chạy sau reverse proxy, đặt `server.forward-headers-strategy=native` để server đọc đúng IP của khách.
 - Nhà cung cấp là bên thứ ba đọc được nội dung gửi đi, và câu trả lời của AI có thể sai.
 
+## Ghi nhớ đăng nhập
+
+Chọn “Ghi nhớ đăng nhập” để không phải đăng nhập lại trong 14 ngày, kể cả khi phiên hết hạn. Đặt `app.remember-me.key` trong `.local/application-local.properties` (hoặc biến `REMEMBER_ME_KEY`) bằng một chuỗi ngẫu nhiên dài; để trống thì cookie mất hiệu lực mỗi khi khởi động lại. Đăng xuất xóa cookie trên trình duyệt đó; đổi hoặc đặt lại mật khẩu và khóa tài khoản làm mọi cookie cũ mất hiệu lực. Không nên chọn trên máy dùng chung.
+
 ## Cấu trúc và dữ liệu
 
 ```text

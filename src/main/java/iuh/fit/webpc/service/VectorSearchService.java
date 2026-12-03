@@ -50,6 +50,15 @@ public class VectorSearchService {
     private static final int GEMINI_BATCH_SIZE = 80;
     private static final long TRANSIENT_COOLDOWN_MS = 60_000L;
     private static final double MIN_SEMANTIC_SCORE = 0.22;
+    private static final Pattern MODEL_TOKEN = Pattern.compile("(?=.*[0-9])[a-z0-9]{3,}");
+    private static final Pattern GRAPHICS_MODEL = Pattern.compile(
+            "\\b(rtx|gtx|rx|arc) *([a-z]?[0-9]{3,4})(?: *(ti(?: *super)?|super|xtx|xt|gre))?\\b");
+    private static final Pattern MODEL_ALTERNATIVES = Pattern.compile("\\b(?:hay|hoac|or|vs|so voi)\\b");
+    private static final String SPEC_UNITS = "gb|tb|mb|mhz|ghz|hz|w|mm|cm|dpi|rpm|fps|ms|bit|mt|inch|tr|trieu|nghin|ngan|dong|vnd";
+    private static final Pattern SPEC_UNIT = Pattern.compile(SPEC_UNITS);
+    private static final Pattern SPEC_TOKEN = Pattern.compile(
+            "(?:ddr|gddr|pcie|usb|wifi|atx|cl)[0-9]+[a-z]*|"
+                    + "[0-9]+(?:" + SPEC_UNITS + ")|[12458]k|3d|[0-9]{3,4}p|[1-9]x[0-9]+(?:gb|tb)?");
 
     public enum HardwareCategory {
         CPU, VGA, MAINBOARD, RAM, SSD, HDD, FLASH_STORAGE,
@@ -286,6 +295,32 @@ public class VectorSearchService {
         if (rawQuery == null || rawQuery.isBlank() || candidates == null || candidates.isEmpty()) {
             return List.of();
         }
+        String query = rawQuery.trim();
+        String normalized = normalizeForMatch(query);
+        if (normalized.isEmpty()) return List.of();
+
+        List<Product> focused = exactIdentifierMatches(normalized, candidates);
+        if (!focused.isEmpty()) return focusedResults(focused);
+
+        // Model sau "cho/hợp với" mô tả linh kiện đi kèm, không phải sản phẩm khách muốn mua.
+        String modelQuery = normalized;
+        Matcher purpose = PURPOSE.matcher(" " + normalized + " ");
+        if (purpose.find()) {
+            String wanted = (" " + normalized + " ").substring(0, purpose.start() + 1);
+            if (!categoriesIn(wanted).isEmpty()) modelQuery = wanted.trim();
+        }
+        Set<String> requiredModels = modelTerms(modelQuery);
+        if (!requiredModels.isEmpty()) {
+            boolean alternatives = requiredModels.size() > 1 && MODEL_ALTERNATIVES.matcher(normalized).find();
+            candidates = candidates.stream().filter(product -> matchesModels(product, requiredModels, alternatives)).toList();
+            if (candidates.isEmpty()) return List.of();
+            Set<String> queryTerms = Set.copyOf(List.of(withGraphicsModelTokens(normalized).split(" ")));
+            focused = candidates.stream().filter(product ->
+                    containsAllTerms(withGraphicsModelTokens(product.getName()), queryTerms)).toList();
+        }
+        if (!focused.isEmpty()) {
+            return focusedResults(focused);
+        }
         if (preferLocalQuery) {
             List<Product> missing = candidates.stream()
                     .filter(p -> p != null && p.getId() != null && !vectorIndex.containsKey(p.getId()))
@@ -297,7 +332,6 @@ public class VectorSearchService {
             ensureIndexed(candidates);
         }
 
-        String query = rawQuery.trim();
         EmbeddingResult queryEmb = preferLocalQuery
                 ? computeFastQueryEmbedding(query)
                 : computeQueryEmbedding(query);
@@ -312,6 +346,8 @@ public class VectorSearchService {
         // thì chỉ khớp ngẫu nhiên theo mặt chữ, nên phải trùng phần lớn các từ mới được tính.
         boolean needsWordMatch = queryCategories.isEmpty() && LOCAL_MODEL.equals(queryEmb.modelName())
                 && !touchesConcept(queryEmb.vector());
+        boolean requireLexicalMatch = normalized.indexOf(' ') == -1 && requiredModels.isEmpty()
+                && !hasSearchConcept(normalized);
         List<ScoredProduct> results = new ArrayList<>();
 
         for (Product product : candidates) {
@@ -328,8 +364,9 @@ public class VectorSearchService {
             }
 
             double cosine = Math.max(0.0, cosineSimilarity(qVec, prodVec));
-            double lexical = lexicalMatchScore(query, product);
+            double lexical = lexicalMatchScore(query, product, requireLexicalMatch ? normalized : "");
             if (needsWordMatch && lexical < 0.65) continue;
+            if (requireLexicalMatch && lexical == 0.0) continue;
 
             double categoryAlignment = 1.0;
             if (!queryCategories.isEmpty()) {
@@ -345,6 +382,7 @@ public class VectorSearchService {
             if (lexical >= 0.65) {
                 combined = Math.max(combined, (0.76 + lexical * 0.22) * (categoryAlignment < 1.0 ? 0.78 : 1.0));
             }
+            if (!requiredModels.isEmpty()) combined = Math.max(combined, MIN_SEMANTIC_SCORE);
 
             if (combined >= MIN_SEMANTIC_SCORE) {
                 int percent = (int) Math.round(Math.min(99.0, Math.max(25.0, combined * 100.0)));
@@ -355,6 +393,82 @@ public class VectorSearchService {
         results.sort(Comparator.comparingDouble(ScoredProduct::score).reversed()
                 .thenComparing(sp -> sp.product().getId(), Comparator.reverseOrder()));
         return results;
+    }
+
+    private static List<ScoredProduct> focusedResults(List<Product> focused) {
+        return focused.stream().sorted(Comparator.comparing(Product::getId).reversed())
+                .map(product -> new ScoredProduct(product, 1.0, 99)).toList();
+    }
+
+    private static List<Product> exactIdentifierMatches(String query, Collection<Product> candidates) {
+        List<Product> exactCodes = candidates.stream().filter(p -> query.equals(normalizeForMatch(p.getCode()))).toList();
+        if (!exactCodes.isEmpty()) return exactCodes;
+
+        return candidates.stream()
+                .filter(p -> p.getAttributes().entrySet().stream()
+                        .anyMatch(spec -> "model_number".equals(spec.getKey().getCode())
+                                && query.equals(normalizeForMatch(spec.getValue()))))
+                .toList();
+    }
+
+    private static Set<String> modelTerms(String query) {
+        Set<String> required = new LinkedHashSet<>();
+        Matcher graphics = GRAPHICS_MODEL.matcher(query);
+        while (graphics.find()) {
+            String model = graphics.group(1) + graphics.group(2);
+            String variant = graphics.group(3);
+            required.add(variant == null ? model : model + variant.replace(" ", ""));
+        }
+
+        String[] terms = graphics.replaceAll(" ").trim().split(" +");
+        for (int index = 0; index < terms.length; index++) {
+            String term = terms[index];
+            boolean hasUnit = index + 1 < terms.length && SPEC_UNIT.matcher(terms[index + 1]).matches();
+            boolean bareModelNumber = terms.length <= 3 && term.length() <= 5 && !hasUnit;
+            if (MODEL_TOKEN.matcher(term).matches() && !SPEC_TOKEN.matcher(term).matches()
+                    && (term.chars().anyMatch(Character::isLetter) || bareModelNumber)) {
+                required.add(term);
+            }
+        }
+        return required;
+    }
+
+    private static boolean matchesModels(Product product, Set<String> required, boolean alternatives) {
+        StringJoiner terms = new StringJoiner(" ");
+        terms.add(withGraphicsModelTokens(product.getName()));
+        terms.add(withGraphicsModelTokens(product.getCode()));
+        terms.add(withGraphicsModelTokens(product.getConfigSummary()));
+        product.getSpecs().forEach(spec -> terms.add(withGraphicsModelTokens(spec.getValue())));
+        String padded = " " + terms + " ";
+        return alternatives ? required.stream().anyMatch(term -> matchesModelTerm(padded, term))
+                : required.stream().allMatch(term -> matchesModelTerm(padded, term));
+    }
+
+    private static boolean matchesModelTerm(String padded, String term) {
+        if (padded.contains(" " + term + " ")) return true;
+        // Cho phép gõ dở chipset (b76 -> b760m); mã GPU và số model thuần vẫn phải khớp nguyên vẹn.
+        return term.chars().anyMatch(Character::isLetter) && term.chars().anyMatch(Character::isDigit)
+                && !GRAPHICS_MODEL.matcher(term).matches() && padded.contains(" " + term);
+    }
+
+    private static String withGraphicsModelTokens(String text) {
+        return GRAPHICS_MODEL.matcher(normalizeForMatch(text)).replaceAll(match -> {
+            String model = match.group(1) + match.group(2);
+            String variant = match.group(3);
+            return match.group(2) + " " + model
+                    + (variant == null ? "" : " " + model + variant.replace(" ", ""));
+        });
+    }
+
+    private static boolean containsAllTerms(String text, Set<String> required) {
+        String padded = " " + text + " ";
+        return required.stream().allMatch(term -> padded.contains(" " + term + " "));
+    }
+
+    private static boolean hasSearchConcept(String normalized) {
+        String padded = " " + normalized + " ";
+        return CONCEPT_RULES.stream().anyMatch(rule ->
+                Arrays.stream(rule.triggers()).anyMatch(trigger -> matchesTrigger(padded, padded, trigger)));
     }
 
     /** Finds products most semantically similar to the given product using vector cosine similarity. */
@@ -908,7 +1022,7 @@ public class VectorSearchService {
      * Khớp theo từ nguyên vẹn: "in" không được tính là có trong "gaming", "ghế" không có trong "nghe".
      * Chỉ từ đang gõ dở (câu một từ, hoặc từ cuối từ 3 ký tự) mới được khớp phần đầu.
      */
-    private double lexicalMatchScore(String rawQuery, Product p) {
+    private double lexicalMatchScore(String rawQuery, Product p, String singleTerm) {
         List<String> queryWords = words(rawQuery);
         if (queryWords.isEmpty()) return 0.0;
         String phrase = String.join(" ", queryWords);
@@ -944,6 +1058,10 @@ public class VectorSearchService {
                 matchedScore += 0.85;
             }
         }
+        if (matchedScore == 0.0 && singleTerm.length() >= 5 && singleTerm.chars().allMatch(Character::isLetter)
+                && targetWords.stream().anyMatch(word -> oneTypoApart(singleTerm, word))) {
+            return 0.67;
+        }
         return matchedScore / qTokens.size();
     }
 
@@ -967,6 +1085,22 @@ public class VectorSearchService {
 
     /** Từ nối đứng giữa thứ cần mua và thứ nó đi kèm: "nguồn <cho> rtx 5060", "main <hợp với> ryzen 7". */
     private static final Pattern PURPOSE = Pattern.compile(" (?:cho|hop voi|di voi|lap voi|dung voi|tuong thich voi) ");
+
+    private static boolean oneTypoApart(String query, String word) {
+        if (Math.abs(query.length() - word.length()) > 1) return false;
+        String shorter = query.length() <= word.length() ? query : word;
+        String longer = query.length() <= word.length() ? word : query;
+        int mismatch = 0;
+        while (mismatch < shorter.length() && shorter.charAt(mismatch) == longer.charAt(mismatch)) mismatch++;
+        if (shorter.length() != longer.length()) {
+            return longer.regionMatches(mismatch + 1, shorter, mismatch, shorter.length() - mismatch);
+        }
+        int remaining = shorter.length() - mismatch - 1;
+        return remaining >= 0 && (longer.regionMatches(mismatch + 1, shorter, mismatch + 1, remaining)
+                || (remaining >= 1 && shorter.charAt(mismatch) == longer.charAt(mismatch + 1)
+                    && shorter.charAt(mismatch + 1) == longer.charAt(mismatch)
+                    && longer.regionMatches(mismatch + 2, shorter, mismatch + 2, remaining - 1)));
+    }
 
     /**
      * Detects explicit hardware/product categories requested in a user query,
