@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
-import iuh.fit.webpc.service.ShopChatService;
+import iuh.fit.webpc.service.QueryPrice;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
@@ -199,19 +199,28 @@ class ShopChatTests {
 
     @Test
     void readsPricePhrases() {
-        var below = ShopChatService.priceHint("card chơi game dưới 15 triệu");
+        var below = QueryPrice.parse("card chơi game dưới 15 triệu");
         assertThat(below.max()).isEqualByComparingTo("15000000");
         assertThat(below.min()).isNull();
         assertThat(below.remainingQuery()).isEqualTo("card chơi game");
-        var around = ShopChatService.priceHint("màn hình tầm 4,5tr");
+        var around = QueryPrice.parse("màn hình tầm 4,5tr");
         assertThat(around.min()).isEqualByComparingTo("3375000");
         assertThat(around.max()).isEqualByComparingTo("5175000");
-        var range = ShopChatService.priceHint("laptop từ 10 triệu dưới 20 triệu");
+        var range = QueryPrice.parse("laptop từ 10 triệu dưới 20 triệu");
         assertThat(range.min()).isEqualByComparingTo("10000000");
         assertThat(range.max()).isEqualByComparingTo("20000000");
-        var none = ShopChatService.priceHint("RAM 32GB bus 6000");
-        assertThat(none.min()).isNull();
-        assertThat(none.max()).isNull();
+        var between = QueryPrice.parse("ssd từ 2 đến 4 triệu loại tốt");
+        assertThat(between.min()).isEqualByComparingTo("2000000");
+        assertThat(between.max()).isEqualByComparingTo("4000000");
+        assertThat(between.remainingQuery()).isEqualTo("ssd loại tốt");
+        var bare = QueryPrice.parse("pc 20tr");
+        assertThat(bare.min()).isEqualByComparingTo("15000000");
+        assertThat(bare.max()).isEqualByComparingTo("23000000");
+        assertThat(bare.remainingQuery()).isEqualTo("pc");
+        assertThat(QueryPrice.parse("RAM 32GB bus 6000").found()).isFalse();
+        assertThat(QueryPrice.parse("màn hình 27 inch 2k").found()).isFalse();
+        assertThat(QueryPrice.parse("màn hình tầm 2k").found()).isFalse();
+        assertThat(QueryPrice.parse("chuột gaming dưới 500k").max()).isEqualByComparingTo("500000");
     }
 
     @Test
