@@ -37,7 +37,8 @@ public class CompareService {
     }
 
     /** badges: theo từng sản phẩm, các điểm mà sản phẩm đó hơn ở dòng này. */
-    public record SpecRow(String code, String label, List<String> values, boolean different, List<List<String>> badges) {}
+    public record SpecRow(String code, String label, List<String> values, boolean different, List<List<String>> badges) {
+    }
 
     public record Comparison(List<Product> products, List<SpecRow> rows, Long categoryId, int unavailableCount,
                              Set<Long> cheapestIds) {
@@ -49,7 +50,8 @@ public class CompareService {
     @Transactional(readOnly = true)
     public Comparison compare(String rawIds) {
         Set<Long> ids = parseIds(rawIds);
-        if (ids.isEmpty()) return Comparison.empty();
+        if (ids.isEmpty())
+            return Comparison.empty();
 
         Map<Long, Product> visibleProducts = products.findAllById(ids).stream()
                 .filter(product -> product.isActive() && CatalogService.visible(product.getCategory()))
@@ -65,18 +67,22 @@ public class CompareService {
     }
 
     private static Set<Long> parseIds(String rawIds) {
-        if (rawIds == null) return Set.of();
+        if (rawIds == null)
+            return Set.of();
         if (rawIds.length() > MAX_IDS_LENGTH) {
             throw new BusinessException("Danh sách mã sản phẩm quá dài.");
         }
-        if (rawIds.isBlank()) return Set.of();
+        if (rawIds.isBlank())
+            return Set.of();
         Set<Long> ids = new LinkedHashSet<>();
         for (String token : rawIds.split(",", -1)) {
             String value = token.strip();
             try {
-                if (!PRODUCT_ID.matcher(value).matches()) throw new NumberFormatException();
+                if (!PRODUCT_ID.matcher(value).matches())
+                    throw new NumberFormatException();
                 long id = Long.parseLong(value);
-                if (id <= 0) throw new NumberFormatException();
+                if (id <= 0)
+                    throw new NumberFormatException();
                 ids.add(id);
             } catch (NumberFormatException e) {
                 throw new BusinessException("Mã sản phẩm trong liên kết so sánh không hợp lệ.");
@@ -95,7 +101,8 @@ public class CompareService {
             Map<String, String> values = new HashMap<>();
             product.getSpecs().forEach(entry -> {
                 String value = entry.getValue();
-                if (value == null || value.isBlank()) return;
+                if (value == null || value.isBlank())
+                    return;
                 CategoryAttribute definition = entry.getKey();
                 definitions.putIfAbsent(definition.getCode(), definition);
                 values.put(definition.getCode(), value);

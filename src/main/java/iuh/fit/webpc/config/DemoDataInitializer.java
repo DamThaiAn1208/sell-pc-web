@@ -94,7 +94,8 @@ public class DemoDataInitializer implements ApplicationRunner {
         log.info("PCSPACE demo seed created: admin, thaian, 7 real products, 7 orders, 2 stock receipts.");
     }
 
-    private record Catalog(Product r5, Product r7x3d, Product r9700, Product gpu, Product evo, Product pro, Product ram) {}
+    private record Catalog(Product r5, Product r7x3d, Product r9700, Product gpu, Product evo, Product pro, Product ram) {
+    }
 
     private static final String PRICE_NOTE = " Giá bán là giá tham khảo dùng cho bản demo, chưa được đối chiếu với giá thị trường hiện tại.";
     private static final String SPEC_NOTE = " Thông số theo trang sản phẩm của nhà sản xuất.";
@@ -110,7 +111,8 @@ public class DemoDataInitializer implements ApplicationRunner {
     private void organiseCategories() {
         Category legacy = em.createQuery("select c from Category c where c.name = :n and c.parent is null", Category.class)
                 .setParameter("n", LEGACY_ROOT).getResultList().stream().findFirst().orElse(null);
-        if (legacy == null && count("Category") > 0) return;
+        if (legacy == null && count("Category") > 0)
+            return;
         Map<String, List<String>> tree = new LinkedHashMap<>();
         tree.put(CORE_GROUP, List.of("Mainboard", "CPU", "VGA"));
         tree.put("Case, Nguồn, Tản nhiệt", List.of("Case", "Nguồn máy tính", "Tản nhiệt"));
@@ -129,11 +131,13 @@ public class DemoDataInitializer implements ApplicationRunner {
                 }
             }
         }
-        if (legacy == null) return;
+        if (legacy == null)
+            return;
         em.flush();
         long used = em.createQuery("select count(c) from Category c where c.parent = :p", Long.class).setParameter("p", legacy).getSingleResult()
                 + em.createQuery("select count(p) from Product p where p.category = :p", Long.class).setParameter("p", legacy).getSingleResult();
-        if (used == 0) em.remove(legacy);
+        if (used == 0)
+            em.remove(legacy);
     }
 
     private Category child(String name, Category parent) {
@@ -224,7 +228,8 @@ public class DemoDataInitializer implements ApplicationRunner {
     private Category findOrCreateCategory(String name, Category parent, int order) {
         String jpql = "select c from Category c where c.name = :n and " + (parent == null ? "c.parent is null" : "c.parent = :p");
         var query = em.createQuery(jpql, Category.class).setParameter("n", name);
-        if (parent != null) query.setParameter("p", parent);
+        if (parent != null)
+            query.setParameter("p", parent);
         return query.setMaxResults(1).getResultList().stream().findFirst().orElseGet(() -> category(name, parent, order));
     }
 
@@ -260,7 +265,8 @@ public class DemoDataInitializer implements ApplicationRunner {
                             String summary, String price, String image, int threshold, String description) {
         List<Product> existing = em.createQuery("select p from Product p where p.code = :c", Product.class)
                 .setParameter("c", code).setMaxResults(1).getResultList();
-        if (!existing.isEmpty()) return existing.get(0);
+        if (!existing.isEmpty())
+            return existing.get(0);
         Product product = new Product();
         product.setCode(code);
         product.setName(name);
@@ -348,7 +354,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         }
         event(order, OrderStatus.PENDING, customer.getUsername(), "Khách hàng tạo đơn", time);
         if (status == OrderStatus.APPROVED || status == OrderStatus.SHIPPING || status == OrderStatus.COMPLETED
-                || paidBankCancellation) {
+ || paidBankCancellation) {
             event(order, OrderStatus.APPROVED, "admin",
                     paidBankCancellation ? "Đã đối soát đủ tiền chuyển khoản" : "Quản trị viên duyệt đơn", time.plusMinutes(20));
         }

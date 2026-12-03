@@ -101,20 +101,23 @@ public class CategoryAttribute {
     }
 
     public String iconFor(String value) {
-        if (value == null || !("connection".equals(code) || "type".equals(code))) return getIcon();
+        if (value == null || !("connection".equals(code) || "type".equals(code)))
+            return getIcon();
 
         String normalized = Normalizer.normalize(value, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
         if ("connection".equals(code)) {
-            if (normalized.contains("bluetooth")) return "bluetooth";
+            if (normalized.contains("bluetooth"))
+                return "bluetooth";
             if (normalized.contains("không dây") || normalized.contains("wireless")
-                    || normalized.contains("wi-fi") || normalized.contains("wifi")) return "plug";
+ || normalized.contains("wi-fi") || normalized.contains("wifi")) return "plug";
         }
         if ("type".equals(code)) {
             if ("TẢN NHIỆT".equals(categoryName())
-                    && (normalized.contains("nước") || normalized.contains("liquid") || normalized.contains("aio"))) {
+ && (normalized.contains("nước") || normalized.contains("liquid") || normalized.contains("aio"))) {
                 return "radiator";
             }
-            if ("THẺ NHỚ / USB".equals(categoryName()) && normalized.contains("usb")) return "port";
+            if ("THẺ NHỚ / USB".equals(categoryName()) && normalized.contains("usb"))
+                return "port";
         }
         return getIcon();
     }

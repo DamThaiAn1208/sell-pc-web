@@ -36,7 +36,8 @@ public class Category {
     public boolean isPcBuild() {
         for (Category category = this; category != null; category = category.getParent()) {
             String name = category.getName().strip().toUpperCase(Locale.ROOT);
-            if (name.equals("PC") || name.startsWith("PC ")) return true;
+            if (name.equals("PC") || name.startsWith("PC "))
+                return true;
         }
         return false;
     }

@@ -66,7 +66,7 @@ class DemoDataSeedTests {
             byte[] bytes = Files.readAllBytes(Path.of("src/main/resources/static" + product.getImageUrl()));
             boolean jpeg = (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8;
             boolean webp = new String(bytes, 0, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("RIFF")
-                    && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
+ && new String(bytes, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1).equals("WEBP");
             assertThat(jpeg || webp).as(product.getCode()).isTrue();
         }
     }
@@ -95,7 +95,7 @@ class DemoDataSeedTests {
         assertThat(backfilled.getAttributes().get(specField(backfilled, "boost_clock"))).isEqualTo("Tối đa 5.3 GHz");
 
         Product ssd = products.findByCode("SSD-SAM-990PRO-1TB").orElseThrow();
-        assertThat(ssd.getExtraImages()).hasSize(1).allSatisfy(image ->
+        assertThat(ssd.getExtraImages()).hasSize(1).allSatisfy(image -> 
                 assertThat(Files.isRegularFile(Path.of("src/main/resources/static" + image))).isTrue());
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/products/{id}", ssd.getId()))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())

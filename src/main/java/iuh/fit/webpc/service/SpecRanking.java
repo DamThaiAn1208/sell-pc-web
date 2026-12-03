@@ -14,15 +14,22 @@ import java.util.regex.Pattern;
  * kích thước, tên chip... không xếp hạng. Một thước đo chỉ được đánh dấu khi đọc được ít nhất 2 giá trị khác nhau.
  */
 final class SpecRanking {
-    private SpecRanking() {}
+    private SpecRanking() {
+    }
 
     /** reader trả null khi không đọc được giá trị. */
-    private record Metric(String badge, boolean lowerWins, Function<String, Double> reader) {}
+    private record Metric(String badge, boolean lowerWins, Function<String, Double> reader) {
+    }
 
     private static final String NUMBER = "([0-9]+(?:[.,][0-9]+)*)";
 
-    private static Metric higher(String badge, Function<String, Double> reader) { return new Metric(badge, false, reader); }
-    private static Metric lower(String badge, Function<String, Double> reader) { return new Metric(badge, true, reader); }
+    private static Metric higher(String badge, Function<String, Double> reader) {
+        return new Metric(badge, false, reader);
+    }
+
+    private static Metric lower(String badge, Function<String, Double> reader) {
+        return new Metric(badge, true, reader);
+    }
 
     private static final Map<String, Metric> SIMPLE = Map.ofEntries(
             Map.entry("cores", higher("Nhiều nhân hơn", first(NUMBER))),
@@ -82,8 +89,10 @@ final class SpecRanking {
         List<List<String>> result = new ArrayList<>(values.size());
         values.forEach(value -> result.add(new ArrayList<>()));
         List<Metric> composite = COMPOSITE.get(code);
-        if (composite != null) composite.forEach(metric -> mark(metric, values, false, result));
-        else if (SIMPLE.containsKey(code)) mark(SIMPLE.get(code), values, true, result);
+        if (composite != null)
+            composite.forEach(metric -> mark(metric, values, false, result));
+        else if (SIMPLE.containsKey(code))
+            mark(SIMPLE.get(code), values, true, result);
         return result;
     }
 
@@ -92,14 +101,17 @@ final class SpecRanking {
         List<Double> numbers = values.stream().map(value -> value == null ? null : metric.reader().apply(value)).toList();
         if (strict) {
             for (int i = 0; i < values.size(); i++) {
-                if (values.get(i) != null && numbers.get(i) == null) return;
+                if (values.get(i) != null && numbers.get(i) == null)
+                    return;
             }
         }
         var known = numbers.stream().filter(Objects::nonNull).mapToDouble(Double::doubleValue).summaryStatistics();
-        if (known.getCount() < 2 || known.getMin() == known.getMax()) return;
+        if (known.getCount() < 2 || known.getMin() == known.getMax())
+            return;
         double best = metric.lowerWins() ? known.getMin() : known.getMax();
         for (int i = 0; i < numbers.size(); i++) {
-            if (numbers.get(i) != null && numbers.get(i) == best) result.get(i).add(metric.badge());
+            if (numbers.get(i) != null && numbers.get(i) == best)
+                result.get(i).add(metric.badge());
         }
     }
 
@@ -140,7 +152,8 @@ final class SpecRanking {
 
     /** "7.150" và "1.024" là hàng nghìn, "38,5" là số lẻ; riêng GHz dùng dấu chấm làm số lẻ. */
     private static double number(String text, boolean gigahertz) {
-        if (!gigahertz && text.matches("[0-9]{1,3}(\\.[0-9]{3})+(,[0-9]+)?")) text = text.replace(".", "");
+        if (!gigahertz && text.matches("[0-9]{1,3}(\\.[0-9]{3})+(,[0-9]+)?"))
+            text = text.replace(".", "");
         return Double.parseDouble(text.replace(',', '.'));
     }
 
@@ -149,7 +162,8 @@ final class SpecRanking {
     /** Dung lượng đầu tiên trong chuỗi, quy ra GB; "2 x 8GB" là 16. */
     private static Double gigabytes(String value) {
         Matcher match = CAPACITY.matcher(value);
-        if (!match.find()) return null;
+        if (!match.find())
+            return null;
         double count = match.group(1) == null ? 1 : Double.parseDouble(match.group(1));
         return count * number(match.group(2), false) * (match.group(3).equalsIgnoreCase("TB") ? 1024 : 1);
     }
@@ -173,7 +187,8 @@ final class SpecRanking {
     private static final Pattern INTEGRATED = pattern("Graphics|UHD|Iris|Adreno|Radeon");
 
     private static Double dedicatedGraphics(String value) {
-        if (DEDICATED.matcher(value).find()) return 1d;
+        if (DEDICATED.matcher(value).find())
+            return 1d;
         return INTEGRATED.matcher(value).find() ? 0d : null;
     }
 }

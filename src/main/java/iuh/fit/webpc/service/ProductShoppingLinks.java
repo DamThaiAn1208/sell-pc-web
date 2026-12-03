@@ -25,9 +25,11 @@ public class ProductShoppingLinks {
     private final Map<String, String> manufacturers = new HashMap<>();
     private final Map<String, Map<String, DefaultComponent>> defaultComponents = new HashMap<>();
 
-    private record DefaultComponent(String value, String name, String sku, String url) {}
+    private record DefaultComponent(String value, String name, String sku, String url) {
+    }
 
-    public record ComponentDestination(String name, Long productId, String manufacturerUrl) {}
+    public record ComponentDestination(String name, Long productId, String manufacturerUrl) {
+    }
 
     public ProductShoppingLinks(ProductRepository products, ResourcePatternResolver resources) throws IOException {
         this.products = products;
@@ -50,7 +52,8 @@ public class ProductShoppingLinks {
     }
 
     public String manufacturerUrl(Product product) {
-        if (product.getCategory().isPcBuild()) return null;
+        if (product.getCategory().isPcBuild())
+            return null;
         return product.getManufacturerUrl() != null ? product.getManufacturerUrl() : catalogManufacturerUrl(product.getCode());
     }
 
@@ -59,7 +62,8 @@ public class ProductShoppingLinks {
     }
 
     public Map<String, ComponentDestination> components(Product build) {
-        if (!build.getCategory().isPcBuild()) return Map.of();
+        if (!build.getCategory().isPcBuild())
+            return Map.of();
         Map<String, DefaultComponent> defaults = defaultComponents.getOrDefault(build.getCode(), Map.of());
         var values = build.getSpecs().stream().collect(Collectors.toMap(entry -> entry.getKey().getCode(), Map.Entry::getValue));
         var skus = defaults.values().stream().map(DefaultComponent::sku).filter(sku -> !sku.isBlank()).distinct().toList();
@@ -69,18 +73,21 @@ public class ProductShoppingLinks {
         for (PcComponent part : PcComponent.values()) {
             String key = part.code();
             String value = values.get(key);
-            if (value == null) continue;
+            if (value == null)
+                continue;
             ProductComponentReference reference = build.getComponentReferences().get(key);
             ComponentDestination destination;
             if (reference != null && value.strip().equalsIgnoreCase(reference.getComponentName())) {
                 destination = destination(part, value, reference.getProduct(), reference.getManufacturerUrl());
             } else {
                 DefaultComponent fallback = defaults.get(key);
-                if (fallback == null || !value.strip().equalsIgnoreCase(fallback.value())) continue;
+                if (fallback == null || !value.strip().equalsIgnoreCase(fallback.value()))
+                    continue;
                 String name = fallback.name().isBlank() ? value : fallback.name();
                 destination = destination(part, name, available.get(fallback.sku()), fallback.url());
             }
-            if (destination != null) result.put(key, destination);
+            if (destination != null)
+                result.put(key, destination);
         }
         return result;
     }
@@ -90,7 +97,8 @@ public class ProductShoppingLinks {
             if (candidate.isInStock() && CatalogService.visible(candidate.getCategory())) {
                 return new ComponentDestination(name, candidate.getId(), null);
             }
-            if (url == null) url = manufacturerUrl(candidate);
+            if (url == null)
+                url = manufacturerUrl(candidate);
         }
         return url == null ? null : new ComponentDestination(name, null, url);
     }
@@ -100,7 +108,7 @@ public class ProductShoppingLinks {
             URI uri = new URI(value.strip());
             String url = uri.toASCIIString();
             if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getRawUserInfo() != null
-                    || url.length() > 1000) {
+ || url.length() > 1000) {
                 throw new IllegalArgumentException("Expected an HTTPS address");
             }
             return url;
@@ -114,10 +122,12 @@ public class ProductShoppingLinks {
             int index = 0;
             for (String line; (line = reader.readLine()) != null;) {
                 index++;
-                if (line.isBlank() || line.startsWith("#") || line.startsWith("code\t")) continue;
+                if (line.isBlank() || line.startsWith("#") || line.startsWith("code\t"))
+                    continue;
                 try {
                     String[] row = line.split("\t", -1);
-                    if (row.length != columnCount || row[0].isBlank()) throw new IllegalArgumentException("invalid catalog row");
+                    if (row.length != columnCount || row[0].isBlank())
+                        throw new IllegalArgumentException("invalid catalog row");
                     accept.accept(row);
                 } catch (IllegalArgumentException e) {
                     throw new IllegalStateException(resource.getFilename() + ":" + index + ": " + e.getMessage(), e);

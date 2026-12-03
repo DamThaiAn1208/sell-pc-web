@@ -379,11 +379,11 @@ class HttpSecurityIntegrationTests {
             cartItems.saveAndFlush(item);
         });
         CheckoutForm form = new CheckoutForm();
-        form.recipient = account.getFullName();
-        form.phone = "0912345678";
-        form.address = "Địa chỉ đơn hàng để kiểm thử HTTP";
-        form.requestKey = UUID.randomUUID().toString();
-        form.paymentMethod = PaymentMethod.COD;
+        form.setRecipient(account.getFullName());
+        form.setPhone("0912345678");
+        form.setAddress("Địa chỉ đơn hàng để kiểm thử HTTP");
+        form.setRequestKey(UUID.randomUUID().toString());
+        form.setPaymentMethod(PaymentMethod.COD);
         return orders.place(account, form);
     }
 
@@ -400,7 +400,9 @@ class HttpSecurityIntegrationTests {
         return accounts.saveAndFlush(account);
     }
 
-    private String randomToken() { return UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""); }
+    private String randomToken() {
+        return UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", "");
+    }
 
     private void saveToken(UserAccount account, String raw, LocalDateTime expiresAt) {
         tx.executeWithoutResult(status -> {
@@ -429,7 +431,8 @@ class HttpSecurityIntegrationTests {
     static class SecurityTestViewResolver implements ViewResolver, Ordered {
         @Override public int getOrder() { return Ordered.HIGHEST_PRECEDENCE; }
         @Override public View resolveViewName(String viewName, Locale locale) {
-            if (viewName.startsWith("redirect:") || viewName.startsWith("forward:")) return null;
+            if (viewName.startsWith("redirect:") || viewName.startsWith("forward:"))
+                return null;
             return new View() {
                 @Override public String getContentType() { return "text/html"; }
                 @Override public void render(Map<String, ?> model, HttpServletRequest request, HttpServletResponse response) {

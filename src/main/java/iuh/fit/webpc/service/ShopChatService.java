@@ -28,8 +28,11 @@ public class ShopChatService {
     private static final int MAX_CARDS = 4;
     private static final int HISTORY_ENTRIES = 6;
 
-    public record ProductCard(Long id, String name, String price, String imageUrl, boolean inStock) implements Serializable {}
-    public record Entry(String role, String text, List<ProductCard> products) implements Serializable {}
+    public record ProductCard(Long id, String name, String price, String imageUrl, boolean inStock) implements Serializable {
+    }
+
+    public record Entry(String role, String text, List<ProductCard> products) implements Serializable {
+    }
 
     private static final String INSTRUCTIONS = """
             Bạn là trợ lý bán hàng của cửa hàng máy tính PCSPACE.
@@ -41,8 +44,10 @@ public class ShopChatService {
             - Không hỏi số điện thoại, địa chỉ hay mật khẩu. Khách xem đơn hàng ở mục "Đơn hàng của tôi".
 
             CHÍNH SÁCH
-            - Bảo hành theo thời hạn của nhà sản xuất; mang sản phẩm và hóa đơn đến cửa hàng hoặc gọi 0123 456 789.
-            - Đổi mới trong 7 ngày nếu lỗi do nhà sản xuất, còn đủ hộp và phụ kiện; không đổi hàng va đập, vào nước, tự sửa.
+            - Bảo hành theo thời hạn của nhà sản xuất;
+            mang sản phẩm và hóa đơn đến cửa hàng hoặc gọi 0123 456 789.
+            - Đổi mới trong 7 ngày nếu lỗi do nhà sản xuất, còn đủ hộp và phụ kiện;
+            không đổi hàng va đập, vào nước, tự sửa.
             - Miễn phí giao hàng; đơn được xác nhận rồi mới giao. Khách tự hủy được khi đơn còn Chờ duyệt.
             - Thanh toán khi nhận hàng (COD) hoặc chuyển khoản.
             """;
@@ -105,7 +110,8 @@ public class ShopChatService {
             }
         }
         for (Product p : found) {
-            if (result.size() >= MAX_CONTEXT_PRODUCTS) break;
+            if (result.size() >= MAX_CONTEXT_PRODUCTS)
+                break;
             result.putIfAbsent(p.getId(), p);
         }
         return result;
@@ -115,7 +121,8 @@ public class ShopChatService {
         QueryPrice price = QueryPrice.parse(question);
         List<Product> found = search(price.remainingQuery(), price);
         // Câu chung chung như "linh kiện dưới 5 triệu" không khớp sản phẩm nào: vẫn liệt kê theo khoảng giá.
-        if (found.isEmpty() && price.found()) found = search(null, price);
+        if (found.isEmpty() && price.found())
+            found = search(null, price);
         return found;
     }
 
@@ -144,12 +151,14 @@ public class ShopChatService {
             }
             sb.append('\n');
         }
-        if (count == 0) sb.append("(Không tìm thấy sản phẩm phù hợp với câu hỏi này.)\n");
+        if (count == 0)
+            sb.append("(Không tìm thấy sản phẩm phù hợp với câu hỏi này.)\n");
         return sb.toString();
     }
 
     private static String withTags(Entry entry) {
-        if (entry.products().isEmpty()) return entry.text();
+        if (entry.products().isEmpty())
+            return entry.text();
         return entry.text() + "\nSản phẩm đã giới thiệu: " + entry.products().stream()
                 .map(c -> c.name() + " [SP" + c.id() + "]").collect(Collectors.joining("; "));
     }
@@ -158,7 +167,8 @@ public class ShopChatService {
     private Entry toEntry(String answer, Map<Long, Product> context) {
         Set<Long> ids = new LinkedHashSet<>();
         Matcher m = PRODUCT_TAG.matcher(answer);
-        while (m.find()) ids.add(Long.parseLong(m.group(1)));
+        while (m.find())
+            ids.add(Long.parseLong(m.group(1)));
         List<ProductCard> cards = ids.stream().filter(context::containsKey).limit(MAX_CARDS).map(context::get)
                 .map(p -> new ProductCard(p.getId(), p.getName(), money.format(p.getPrice()), p.getImageUrl(), p.getStock() > 0))
                 .collect(Collectors.toCollection(ArrayList::new));

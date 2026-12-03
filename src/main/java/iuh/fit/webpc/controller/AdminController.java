@@ -34,16 +34,17 @@ public class AdminController {
 
     public AdminController(AdminService admin, ReportService reports, AccountService accounts,
                            OrderService orders, VectorSearchService vectorSearch, ProductShoppingLinks shoppingLinks) {
-        this.admin = admin; this.reports = reports; this.accounts = accounts;
-        this.orders = orders; this.vectorSearch = vectorSearch;
+        this.admin = admin;
+        this.reports = reports;
+        this.accounts = accounts;
+        this.orders = orders;
+        this.vectorSearch = vectorSearch;
         this.shoppingLinks = shoppingLinks;
     }
 
     // Cấu hình cách đổ dữ liệu form vào object
     @InitBinder
     void bind(WebDataBinder binder) {
-        // gán thẳng vào field ko cần set
-        binder.initDirectFieldAccess();
         // giới hạn độ dài list
         binder.setAutoGrowCollectionLimit(100);
     }
@@ -118,14 +119,14 @@ public class AdminController {
 
     // Dùng chung cho thêm và sửa: id null là thêm mới
     private String productForm(ProductForm form, Model model) {
-        page(model, "products", form.id == null ? "Thêm sản phẩm" : "Sửa sản phẩm");
+        page(model, "products", form.getId() == null ? "Thêm sản phẩm" : "Sửa sản phẩm");
         model.addAttribute("form", form);
         model.addAttribute("categories", admin.allCategories());
         model.addAttribute("attributeGroups", admin.attributesByCategory());
         model.addAttribute("componentKeys", Arrays.stream(PcComponent.values()).map(PcComponent::code).collect(Collectors.toSet()));
 
-        if (form.id != null) {
-            Product product = admin.product(form.id);
+        if (form.getId() != null) {
+            Product product = admin.product(form.getId());
             model.addAttribute("product", product);
             model.addAttribute("catalogManufacturerUrl", shoppingLinks.catalogManufacturerUrl(product.getCode()));
         }
@@ -325,8 +326,8 @@ public class AdminController {
     public String newReceipt(Model model) {
         ReceiptForm form = new ReceiptForm();
         // mã riêng cho mỗi lần lập phiếu (dùng để nhận ra phiếu gửi trùng)
-        form.requestKey = UUID.randomUUID().toString();
-        form.lines.add(new ReceiptLine());
+        form.setRequestKey(UUID.randomUUID().toString());
+        form.getLines().add(new ReceiptLine());
         return receiptForm(form, model);
     }
 

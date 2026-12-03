@@ -19,9 +19,13 @@ public record CatalogQuery(Map<String, String> params) {
         Map<String, String> next = new LinkedHashMap<>(params);
         for (int i = 0; i + 1 < changes.length; i += 2) {
             String key = (String) changes[i], value = changes[i + 1] == null ? "" : changes[i + 1].toString();
-            if (value.isBlank()) next.remove(key); else next.put(key, value);
+            if (value.isBlank())
+                next.remove(key);
+            else
+                next.put(key, value);
         }
-        if (next.isEmpty()) return "/products";
+        if (next.isEmpty())
+            return "/products";
         return "/products?" + next.entrySet().stream()
                 .map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
                 .collect(Collectors.joining("&"));

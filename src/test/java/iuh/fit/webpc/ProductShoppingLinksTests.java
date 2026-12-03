@@ -72,7 +72,7 @@ class ProductShoppingLinksTests {
         cpu.setActive(false);
         assertThat(links.components(build).get("cpu").productId()).isNull();
 
-        build.getAttributes().replaceAll((attribute, value) ->
+        build.getAttributes().replaceAll((attribute, value) -> 
                 attribute.getCode().equals("cpu") ? "AMD Ryzen 5 5500GT" : value);
         assertThat(links.components(build)).doesNotContainKey("cpu");
     }
@@ -82,7 +82,7 @@ class ProductShoppingLinksTests {
         Product cpu = product("CPU-AMD-R5-7600X");
         Product build = build("TEST-NEW-BUILD", "AMD Ryzen 5 7600X");
         ProductForm form = ProductForm.from(build);
-        form.componentProductCodes.put("cpu", cpu.getCode());
+        form.getComponentProductCodes().put("cpu", cpu.getCode());
         admin.saveProduct(form, null);
         em.clear();
 
@@ -95,7 +95,7 @@ class ProductShoppingLinksTests {
         ProductForm changed = ProductForm.from(build);
         Long cpuAttribute = build.getSpecs().stream().filter(spec -> spec.getKey().getCode().equals("cpu"))
                 .findFirst().orElseThrow().getKey().getId();
-        changed.attributes.put(cpuAttribute, "AMD Ryzen 5 9600X");
+        changed.getAttributes().put(cpuAttribute, "AMD Ryzen 5 9600X");
         admin.saveProduct(changed, null);
         assertThat(links.components(build)).doesNotContainKey("cpu");
     }
@@ -103,7 +103,7 @@ class ProductShoppingLinksTests {
     @Test
     void rejectsAnInvalidManufacturerAddress() {
         ProductForm form = ProductForm.from(product("CPU-AMD-R5-7600X"));
-        form.manufacturerUrl = "javascript:alert(1)";
+        form.setManufacturerUrl("javascript:alert(1)");
         assertThatThrownBy(() -> admin.saveProduct(form, null))
                 .isInstanceOf(BusinessException.class).hasMessageContaining("HTTPS");
     }
@@ -131,8 +131,10 @@ class ProductShoppingLinksTests {
         product.setPrice(BigDecimal.valueOf(10_000_000));
         for (CategoryAttribute attribute : em.createQuery("select a from CategoryAttribute a where a.category = :category",
                 CategoryAttribute.class).setParameter("category", category).getResultList()) {
-            if (attribute.getCode().equals("cpu")) product.getAttributes().put(attribute, cpu);
-            if (attribute.getCode().equals("ram")) product.getAttributes().put(attribute, "2 x 8GB");
+            if (attribute.getCode().equals("cpu"))
+                product.getAttributes().put(attribute, cpu);
+            if (attribute.getCode().equals("ram"))
+                product.getAttributes().put(attribute, "2 x 8GB");
         }
         em.persist(product);
         return product;

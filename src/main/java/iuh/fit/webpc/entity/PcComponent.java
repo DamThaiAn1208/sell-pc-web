@@ -25,9 +25,11 @@ public enum PcComponent {
     }
 
     public boolean matches(Category category) {
-        if (category.isPcBuild()) return false;
+        if (category.isPcBuild())
+            return false;
         for (Category current = category; current != null; current = current.getParent()) {
-            if (categoryNames.stream().anyMatch(current.getName().strip()::equalsIgnoreCase)) return true;
+            if (categoryNames.stream().anyMatch(current.getName().strip()::equalsIgnoreCase))
+                return true;
         }
         return false;
     }

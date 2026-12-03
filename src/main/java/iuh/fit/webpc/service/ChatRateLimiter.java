@@ -17,7 +17,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ChatRateLimiter {
-    public enum Result { OK, IP_TOO_FAST, IP_DAILY, ACCOUNT_DAILY, SHOP_DAILY }
+    public enum Result {
+        OK, IP_TOO_FAST, IP_DAILY, ACCOUNT_DAILY, SHOP_DAILY
+    }
 
     private final Clock clock;
     private final int perIpPerMinute;
@@ -61,17 +63,23 @@ public class ChatRateLimiter {
         }
         long now = clock.millis();
         Deque<Long> recent = recentByIp.getOrDefault(ip, new ArrayDeque<>());
-        while (!recent.isEmpty() && now - recent.peekFirst() >= 60_000) recent.removeFirst();
+        while (!recent.isEmpty() && now - recent.peekFirst() >= 60_000)
+            recent.removeFirst();
 
-        if (todayByIp.getOrDefault(ip, 0) >= perIpDaily) return Result.IP_DAILY;
-        if (account != null && todayByAccount.getOrDefault(account, 0) >= perAccountDaily) return Result.ACCOUNT_DAILY;
-        if (todayShop >= shopDaily) return Result.SHOP_DAILY;
-        if (recent.size() >= perIpPerMinute) return Result.IP_TOO_FAST;
+        if (todayByIp.getOrDefault(ip, 0) >= perIpDaily)
+            return Result.IP_DAILY;
+        if (account != null && todayByAccount.getOrDefault(account, 0) >= perAccountDaily)
+            return Result.ACCOUNT_DAILY;
+        if (todayShop >= shopDaily)
+            return Result.SHOP_DAILY;
+        if (recent.size() >= perIpPerMinute)
+            return Result.IP_TOO_FAST;
 
         recent.addLast(now);
         recentByIp.put(ip, recent);
         todayByIp.merge(ip, 1, Integer::sum);
-        if (account != null) todayByAccount.merge(account, 1, Integer::sum);
+        if (account != null)
+            todayByAccount.merge(account, 1, Integer::sum);
         todayShop++;
         return Result.OK;
     }

@@ -5,7 +5,12 @@ public enum Role {
     CUSTOMER("Khách hàng");
 
     private final String label;
-    Role(String label) { this.label = label; }
-    public String getLabel() { return label; }
+    Role(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
 }
 

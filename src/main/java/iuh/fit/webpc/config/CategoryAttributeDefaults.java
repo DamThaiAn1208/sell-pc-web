@@ -10,12 +10,19 @@ import java.util.stream.Collectors;
 
 /** Danh sách thông số mặc định của từng loại. Muốn thêm thông số hoặc thêm loại thì sửa ở đây. */
 public final class CategoryAttributeDefaults {
-    private CategoryAttributeDefaults() {}
+    private CategoryAttributeDefaults() {
+    }
 
-    private record Spec(String code, String label, String type) {}
+    private record Spec(String code, String label, String type) {
+    }
 
-    private static Spec text(String code, String label) { return new Spec(code, label, "TEXT"); }
-    private static Spec number(String code, String label) { return new Spec(code, label, "NUMBER"); }
+    private static Spec text(String code, String label) {
+        return new Spec(code, label, "TEXT");
+    }
+
+    private static Spec number(String code, String label) {
+        return new Spec(code, label, "NUMBER");
+    }
 
     private static List<Spec> specsFor(Category category) {
         if (category.isPcBuild()) {
@@ -105,7 +112,8 @@ public final class CategoryAttributeDefaults {
             order++;
             CategoryAttribute attribute = existing.get(spec.code());
             if (attribute != null) {
-                if (isOldDefaultLabel(category, attribute)) attribute.setLabel(spec.label());
+                if (isOldDefaultLabel(category, attribute))
+                    attribute.setLabel(spec.label());
                 continue;
             }
             attribute = new CategoryAttribute();

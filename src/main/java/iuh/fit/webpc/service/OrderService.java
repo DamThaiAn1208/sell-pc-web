@@ -50,15 +50,15 @@ public class OrderService {
             throw new AccessDeniedException("Tài khoản đã bị khóa.");
         }
 
-        CustomerOrder existing = orders.findByRequestKey(form.requestKey).orElse(null);
+        CustomerOrder existing = orders.findByRequestKey(form.getRequestKey()).orElse(null);
         if (existing != null) {
             checkOwner(existing, account);
             return existing;
         }
-        if (form.requestKey == null || !form.requestKey.matches("[a-fA-F0-9-]{36}")) {
+        if (form.getRequestKey() == null || !form.getRequestKey().matches("[a-fA-F0-9-]{36}")) {
             throw new BusinessException("Phiên đặt hàng không hợp lệ. Vui lòng tải lại trang.");
         }
-        if (form.phone == null || !form.phone.matches(AccountForms.PHONE_FORMAT)) {
+        if (form.getPhone() == null || !form.getPhone().matches(AccountForms.PHONE_FORMAT)) {
             throw new BusinessException(AccountForms.INVALID_PHONE);
         }
 
@@ -70,16 +70,16 @@ public class OrderService {
 
         CustomerOrder order = new CustomerOrder();
         order.setAccount(account);
-        order.setRequestKey(form.requestKey);
+        order.setRequestKey(form.getRequestKey());
         order.setCode("DH" + UUID.randomUUID().toString()
                 .replace("-", "")
                 .substring(0, 12)
                 .toUpperCase(Locale.ROOT));
-        order.setRecipient(form.recipient.trim());
-        order.setPhone(form.phone.replaceAll("[ ().-]", ""));
-        order.setAddress(form.address.trim());
-        order.setNote(form.note == null ? "" : form.note.trim());
-        order.setPaymentMethod(Objects.requireNonNull(form.paymentMethod));
+        order.setRecipient(form.getRecipient().trim());
+        order.setPhone(form.getPhone().replaceAll("[ ().-]", ""));
+        order.setAddress(form.getAddress().trim());
+        order.setNote(form.getNote() == null ? "" : form.getNote().trim());
+        order.setPaymentMethod(Objects.requireNonNull(form.getPaymentMethod()));
         order.setPaymentStatus(PaymentStatus.UNPAID);
         order.setStatus(OrderStatus.PENDING);
         order.setCreatedAt(LocalDateTime.now(clock));
