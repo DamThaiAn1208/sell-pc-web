@@ -83,7 +83,7 @@ class ProductShoppingLinksTests {
         Product build = build("TEST-NEW-BUILD", "AMD Ryzen 5 7600X");
         ProductForm form = ProductForm.from(build);
         form.getComponentProductCodes().put("cpu", cpu.getCode());
-        admin.saveProduct(form, null);
+        admin.saveProduct(form, null, null, null);
         em.clear();
 
         build = product(build.getCode());
@@ -96,7 +96,7 @@ class ProductShoppingLinksTests {
         Long cpuAttribute = build.getSpecs().stream().filter(spec -> spec.getKey().getCode().equals("cpu"))
                 .findFirst().orElseThrow().getKey().getId();
         changed.getAttributes().put(cpuAttribute, "AMD Ryzen 5 9600X");
-        admin.saveProduct(changed, null);
+        admin.saveProduct(changed, null, null, null);
         assertThat(links.components(build)).doesNotContainKey("cpu");
     }
 
@@ -104,7 +104,7 @@ class ProductShoppingLinksTests {
     void rejectsAnInvalidManufacturerAddress() {
         ProductForm form = ProductForm.from(product("CPU-AMD-R5-7600X"));
         form.setManufacturerUrl("javascript:alert(1)");
-        assertThatThrownBy(() -> admin.saveProduct(form, null))
+        assertThatThrownBy(() -> admin.saveProduct(form, null, null, null))
                 .isInstanceOf(BusinessException.class).hasMessageContaining("HTTPS");
     }
 

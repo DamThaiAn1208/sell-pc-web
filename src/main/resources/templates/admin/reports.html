@@ -9,7 +9,6 @@
                 <div>
                     <div class="page-heading">
                         <h1>Thống kê doanh thu</h1>
-                        <p>Doanh thu được ghi nhận từ đơn Hoàn tất theo ngày hoàn tất.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
                     <section class="card stack">
@@ -44,12 +43,10 @@
                     <article class="card metric">
                         <span class="metric-label">Số đơn hoàn tất</span>
                         <strong class="metric-value" th:text="${report.totalOrders}"></strong>
-                        <small>Trong khoảng thời gian đã chọn</small>
                     </article>
                     <article class="card metric">
                         <span class="metric-label">Sản phẩm bán ra</span>
                         <strong class="metric-value" th:text="${report.totalUnits}"></strong>
-                        <small>Tổng số lượng sản phẩm</small>
                     </article>
                 </section>
                 <div class="notice" th:if="${report.totalOrders == 0}">
@@ -63,7 +60,6 @@
                 </div>
                 <section class="card" th:if="${!#lists.isEmpty(report.rows)}">
                     <h3 th:text="${'Doanh thu ' + report.groupLabel.toLowerCase()}"></h3>
-                    <p class="small muted" style="margin-top:8px">Đơn vị: đồng · Ngày hoàn tất</p>
                     <div class="chart" th:classappend="${report.group == 'day' ? 'chart-dense' : ''}" aria-label="Biểu đồ doanh thu">
                         <div class="chart-column" th:each="row : ${report.rows}">
                             <span class="chart-value" th:text="${report.group != 'day' or row.revenue.signum() > 0 ? @money.format(row.revenue) : ''}"></span>

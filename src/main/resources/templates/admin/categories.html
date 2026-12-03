@@ -9,10 +9,9 @@
                 <div>
                     <div class="page-heading">
                         <h1>Loại sản phẩm</h1>
-                        <p>Phân nhóm PC và linh kiện để tra cứu thuận tiện.</p>
                     </div>
                     <div th:replace="~{fragments/layout :: flash}"></div>
-                    <a class="btn" href="#category-form"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Thêm loại</a>
+                    <a class="btn" th:href="@{/admin/categories(new=1)}" data-dialog-open="category-dialog"><i th:replace="~{fragments/layout :: icon('plus')}"></i> Thêm loại</a>
                 </div>
                 <div class="table-wrap">
                     <table>
@@ -52,8 +51,13 @@
                         </tbody>
                     </table>
                 </div>
-                <section class="card stack" id="category-form">
-                    <h3 th:text="${form.id == null ? 'Thêm loại sản phẩm' : 'Sửa loại sản phẩm'}"></h3>
+                <dialog class="modal form-dialog" id="category-dialog" data-form-dialog aria-labelledby="category-dialog-title"
+                    th:attr="data-mode=${form.id == null ? 'new' : 'edit'},data-open=${form.id != null or #strings.endsWith(requestPath, '/save')}">
+                    <div class="form-dialog-head">
+                        <h3 id="category-dialog-title" th:text="${form.id == null ? 'Thêm loại sản phẩm' : 'Sửa loại sản phẩm'}"></h3>
+                        <button type="button" class="notice-close" data-dialog-close aria-label="Đóng"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
+                    </div>
+                    <div class="notice notice-error" role="alert" th:if="${error != null and #strings.endsWith(requestPath, '/save')}" th:text="${error}"></div>
                     <form th:action="@{/admin/categories/save}" method="post" class="stack">
                         <input type="hidden" name="id" th:value="${form.id}">
                         <div class="form-grid">
@@ -84,10 +88,10 @@
                         </div>
                         <div class="row">
                             <button class="btn" type="submit">Lưu loại sản phẩm</button>
-                            <a class="btn btn-secondary" th:href="@{/admin/categories}">Hủy</a>
+                            <button type="button" class="btn btn-secondary" data-dialog-close>Hủy</button>
                         </div>
                     </form>
-                </section>
+                </dialog>
             </main>
         </div>
     </body>

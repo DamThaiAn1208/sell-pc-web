@@ -7,6 +7,7 @@ import iuh.fit.webpc.service.*;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
@@ -29,16 +30,14 @@ public class AdminController {
     private final ReportService reports;
     private final AccountService accounts;
     private final OrderService orders;
-    private final VectorSearchService vectorSearch;
     private final ProductShoppingLinks shoppingLinks;
 
     public AdminController(AdminService admin, ReportService reports, AccountService accounts,
-                           OrderService orders, VectorSearchService vectorSearch, ProductShoppingLinks shoppingLinks) {
+                           OrderService orders, ProductShoppingLinks shoppingLinks) {
         this.admin = admin;
         this.reports = reports;
         this.accounts = accounts;
         this.orders = orders;
-        this.vectorSearch = vectorSearch;
         this.shoppingLinks = shoppingLinks;
     }
 
@@ -94,15 +93,7 @@ public class AdminController {
         model.addAttribute("q", q);
         model.addAttribute("categoryId", categoryId);
         model.addAttribute("state", state);
-        model.addAttribute("vectorStats", vectorSearch.stats());
         return "admin/products";
-    }
-
-    @PostMapping("/products/reindex-vectors")
-    public String reindexVectors(RedirectAttributes redirect) {
-        int count = vectorSearch.reindexAll();
-        redirect.addFlashAttribute("success", "Đã đồng bộ lại Vector Database cho " + count + " sản phẩm (" + vectorSearch.activeModelName() + ").");
-        return "redirect:/admin/products";
     }
 
     // Mở form thêm sản phẩm mới
@@ -138,7 +129,9 @@ public class AdminController {
     @PostMapping("/products/save")
     public String saveProduct(@ModelAttribute("form") ProductForm form,
                               BindingResult result,
-                              @RequestParam(name = "imageUpload", required = false) MultipartFile image,
+                              @RequestPart(name = "imageUpload", required = false) MultipartFile image,
+                              @RequestPart(name = "galleryUploads", required = false) List<MultipartFile> gallery,
+                              @RequestParam(name = "removeImages", required = false) List<String> removeImages,
                               Model model,
                               RedirectAttributes redirect) {
         // lỗi kiểu dữ liệu thì quay lại form
@@ -149,7 +142,7 @@ public class AdminController {
 
         // lỗi nghiệp vụ cũng quay lại form kèm thông báo
         try {
-            admin.saveProduct(form, image);
+            admin.saveProduct(form, image, gallery, removeImages);
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
             return productForm(form, model);

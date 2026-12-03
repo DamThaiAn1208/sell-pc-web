@@ -15,6 +15,16 @@ document.addEventListener("input", event => {
   input.setSelectionRange(caret, caret);
 });
 document.addEventListener("formdata", event => event.target.querySelectorAll("[data-money][name]").forEach(input => event.formData.set(input.name, moneyDigits(input.value))));
+// "Thêm" on admin list pages opens the empty popup in place. Capture phase: htmx would otherwise load the link first.
+document.addEventListener("click", event => {
+  const link = event.target.closest("[data-dialog-open]");
+  const dialog = link && document.getElementById(link.dataset.dialogOpen);
+  if (!dialog || dialog.dataset.mode !== "new" || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  dialog.showModal();
+  dialog.querySelector("input:not([type=hidden]), select")?.focus();
+}, true);
 document.addEventListener("submit", event => {
   const form = event.target;
   if (!form.matches("form[data-confirm]") || form.dataset.confirmed === "true") return;
@@ -108,7 +118,7 @@ if (window.htmx) {
 
 window.onPage(signal => {
   document.querySelectorAll("[data-money]").forEach(input => input.value = groupMoney(input.value.replace(/\.\d{1,2}$/, "")));
-  document.querySelectorAll(".notice-close").forEach(button => button.addEventListener("click", () => button.closest(".notice").remove()));
+  document.querySelectorAll(".notice-close").forEach(button => button.addEventListener("click", () => button.closest(".notice")?.remove()));
   document.querySelectorAll("[data-sort]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("sort", link.dataset.sort); url.searchParams.delete("page"); link.href = url.pathname + url.search; window.htmx?.process(link); });
   document.querySelectorAll("[data-page]").forEach(link => { const url = new URL(window.location.href); url.searchParams.set("page", link.dataset.page); link.href = url.pathname + url.search; window.htmx?.process(link); });
   document.querySelectorAll("[data-quantity]").forEach(control => {
@@ -420,6 +430,13 @@ window.onPage(signal => {
     });
     document.addEventListener("click", event => { if (!form.contains(event.target)) close(); }, { signal });
     signal.addEventListener("abort", cancelLoad);
+  });
+
+  // Add/edit popups on admin list pages: "Thêm" opens the empty form in place; an edit or a failed save opens it on load.
+  document.querySelectorAll("dialog[data-form-dialog]").forEach(dialog => {
+    dialog.querySelectorAll("[data-dialog-close]").forEach(button => button.addEventListener("click", () => dialog.close()));
+    // ?new=1 is where "Thêm" leads from an edit, so the empty form opens there too.
+    if (dialog.dataset.open === "true" || new URLSearchParams(location.search).has("new")) dialog.showModal();
   });
 
   // Auto-trigger Toastify for Spring Flash messages (redirect.addFlashAttribute)

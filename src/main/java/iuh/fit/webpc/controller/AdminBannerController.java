@@ -26,7 +26,7 @@ public class AdminBannerController {
 
     @PostMapping("/save")
     public String save(@ModelAttribute("form") BannerForm form, BindingResult result,
-                       @RequestParam(name = "imageUpload", required = false) MultipartFile image,
+                       @RequestPart(name = "imageUpload", required = false) MultipartFile image,
                        Model model, RedirectAttributes redirect) {
         if (result.hasErrors()) {
             model.addAttribute("error", "Thứ tự hiển thị phải là số từ 0 đến 9999.");

@@ -108,7 +108,7 @@ class ProductAttributeTests {
         Long socket = product("CPU-AMD-R5-7600X").getSpecs().stream().map(e -> e.getKey())
                 .filter(a -> a.getCode().equals("socket")).findFirst().orElseThrow().getId();
         form.getAttributes().put(socket, "không thuộc loại SSD");
-        admin.saveProduct(form, null);
+        admin.saveProduct(form, null, null, null);
 
         Product saved = product("SSD-SAM-990PRO-1TB");
         assertThat(spec(saved, "read_speed")).isEqualTo("7450 MB/s");

@@ -8,7 +8,6 @@
             <main id="main" class="admin-main admin-form">
                 <div class="page-heading">
                     <h1 th:text="${form.id == null ? 'Thêm sản phẩm' : 'Sửa sản phẩm'}"></h1>
-                    <p>Quản lý thông tin, cấu hình và trạng thái kinh doanh.</p>
                 </div>
                 <div th:replace="~{fragments/layout :: flash}"></div>
                 <form class="stack" th:action="@{/admin/products/save}" method="post" enctype="multipart/form-data">
@@ -45,7 +44,6 @@
                                 <input id="manufacturerUrl" name="manufacturerUrl" type="url" maxlength="1000"
                                     th:value="${form.manufacturerUrl}"
                                     th:placeholder="${catalogManufacturerUrl ?: 'https://'}">
-                                <small>Để trống để dùng liên kết có sẵn trong catalog.</small>
                             </div>
                             <div class="stack-sm">
                                 <h4>Thông số kỹ thuật</h4>
@@ -79,7 +77,6 @@
                                 <label for="price">Giá bán *</label>
                                 <input id="price" name="price" type="text" inputmode="numeric" maxlength="22" data-money
                                     th:value="${form.price}" required>
-                                <small>Giá bán phải lớn hơn 0.</small>
                             </div>
                             <div class="field">
                                 <label for="description">Mô tả</label>
@@ -101,30 +98,25 @@
                             </div>
                         </section>
                         <aside class="card stack">
-                            <h3>Ảnh đại diện</h3>
-                            <div class="image-preview">
-                                <img th:if="${form.imageUrl != null and !form.imageUrl.isBlank()}"
-                                    th:src="${form.imageUrl}" alt="Ảnh đại diện hiện tại">
-                                <span class="muted" th:unless="${form.imageUrl != null and !form.imageUrl.isBlank()}">Chưa chọn ảnh</span>
+                            <h3>Ảnh sản phẩm</h3>
+                            <div class="image-preview" data-cover-preview>
+                                <img th:src="${product != null ? product.imageUrl : '/images/product-pc.svg'}" alt="Ảnh đại diện hiện tại">
                             </div>
                             <div class="field">
-                                <label for="imageUpload">Chọn ảnh JPG / PNG / GIF</label>
-                                <input id="imageUpload" name="imageUpload" type="file"
-                                    accept="image/png,image/jpeg,image/gif">
-                                <small>Một ảnh đại diện · Tối đa 5 MB</small>
+                                <label for="imageUpload" th:text="${product == null ? 'Ảnh đại diện' : 'Đổi ảnh đại diện'}">Ảnh đại diện</label>
+                                <input id="imageUpload" name="imageUpload" type="file" accept="image/png,image/jpeg,image/gif">
                             </div>
                             <div class="field">
-                                <label for="imageUrl">Hoặc đường dẫn ảnh có sẵn</label>
-                                <input id="imageUrl" name="imageUrl" th:value="${form.imageUrl}"
-                                    placeholder="/images/product-pc.svg">
-                                <small>Ảnh trong /images/ hoặc /uploads/.</small>
-                            </div>
-                            <div class="field">
-                                <label for="additionalImages">Ảnh bổ sung</label>
-                                <textarea id="additionalImages" name="additionalImages" th:text="${form.additionalImages}" placeholder="Mỗi dòng một đường dẫn /images/ hoặc /uploads/."></textarea>
-                            </div>
-                            <div class="notice small">
-                                Số lượng tồn được quản lý qua chứng từ. Lập phiếu nhập sau khi lưu sản phẩm.
+                                <label for="galleryUploads">Ảnh bổ sung</label>
+                                <ul class="gallery-edit" th:if="${product != null and !product.images.isEmpty()}">
+                                    <li th:each="img : ${product.images}">
+                                        <img th:src="${img}" alt="">
+                                        <label class="checkbox"><input type="checkbox" name="removeImages" th:value="${img}">Xóa</label>
+                                    </li>
+                                </ul>
+                                <input id="galleryUploads" name="galleryUploads" type="file" multiple accept="image/png,image/jpeg,image/gif">
+                                <small>Chọn nhiều ảnh cùng lúc · JPG, PNG, GIF · tối đa 10 ảnh, 5 MB mỗi ảnh</small>
+                                <ul class="gallery-edit" data-gallery-preview hidden></ul>
                             </div>
                         </aside>
                     </div>

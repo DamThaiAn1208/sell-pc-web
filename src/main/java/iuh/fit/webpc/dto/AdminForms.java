@@ -29,11 +29,9 @@ public final class AdminForms {
         private Map<Long, String> attributes = new LinkedHashMap<>();
         private String description;
         private BigDecimal price;
-        private String imageUrl = "/images/product-pc.svg";
         private String manufacturerUrl;
         private Map<String, String> componentProductCodes = new LinkedHashMap<>();
         private Map<String, String> componentManufacturerUrls = new LinkedHashMap<>();
-        private String additionalImages;
         private boolean active = true;
         private int lowStockThreshold = 5;
 
@@ -48,7 +46,6 @@ public final class AdminForms {
             p.getAttributes().forEach((attribute, value) -> f.attributes.put(attribute.getId(), value));
             f.description = p.getDescription();
             f.price = p.getPrice();
-            f.imageUrl = p.getImageUrl();
             f.manufacturerUrl = p.getManufacturerUrl();
             if (p.getCategory() != null && p.getCategory().isPcBuild()) {
                 p.getComponentReferences().forEach((key, reference) -> {
@@ -58,7 +55,6 @@ public final class AdminForms {
                     f.componentManufacturerUrls.put(key, reference.getManufacturerUrl());
                 });
             }
-            f.additionalImages = String.join("\n", p.getImages());
             f.active = p.isActive();
             f.lowStockThreshold = p.getLowStockThreshold();
             return f;
