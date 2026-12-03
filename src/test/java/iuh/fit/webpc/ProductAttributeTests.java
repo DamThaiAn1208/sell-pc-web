@@ -102,12 +102,12 @@ class ProductAttributeTests {
         String originalCapacity = spec(original, "capacity");
         int originalSpecCount = original.getSpecs().size();
         ProductForm form = ProductForm.from(original);
-        Long speed = admin.attributesByCategory().get(form.categoryId).stream()
+        Long speed = admin.attributesByCategory().get(form.getCategoryId()).stream()
                 .filter(a -> a.getCode().equals("read_speed")).findFirst().orElseThrow().getId();
-        form.attributes.put(speed, "7450 MB/s");
+        form.getAttributes().put(speed, "7450 MB/s");
         Long socket = product("CPU-AMD-R5-7600X").getSpecs().stream().map(e -> e.getKey())
                 .filter(a -> a.getCode().equals("socket")).findFirst().orElseThrow().getId();
-        form.attributes.put(socket, "không thuộc loại SSD");
+        form.getAttributes().put(socket, "không thuộc loại SSD");
         admin.saveProduct(form, null);
 
         Product saved = product("SSD-SAM-990PRO-1TB");

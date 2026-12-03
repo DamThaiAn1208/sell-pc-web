@@ -6,7 +6,6 @@ import iuh.fit.webpc.service.BannerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -16,10 +15,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminBannerController {
     private final BannerService banners;
 
-    public AdminBannerController(BannerService banners) { this.banners = banners; }
-
-    @InitBinder
-    void bind(WebDataBinder binder) { binder.initDirectFieldAccess(); }
+    public AdminBannerController(BannerService banners) {
+        this.banners = banners;
+    }
 
     @GetMapping
     public String list(@RequestParam(required = false) Long edit, Model model) {

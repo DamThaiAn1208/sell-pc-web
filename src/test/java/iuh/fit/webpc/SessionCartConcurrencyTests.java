@@ -99,7 +99,8 @@ class SessionCartConcurrencyTests {
                 }));
             }
             start.countDown();
-            for (Future<?> future : futures) future.get(25, TimeUnit.SECONDS);
+            for (Future<?> future : futures)
+                future.get(25, TimeUnit.SECONDS);
             assertThat(carts.view(null, session).count()).isEqualTo(24);
         } finally {
             executor.shutdownNow();
@@ -154,7 +155,7 @@ class SessionCartConcurrencyTests {
         try (RequestPersistenceContext ignored = requestPersistenceContext()) {
             // Same first-level cache shape as AccountStatusFilter/CommonModelAdvice.
             assertThat(accounts.findById(buyer.getId()).orElseThrow().isEnabled()).isTrue();
-            inAnotherRequest(() -> tx.executeWithoutResult(status ->
+            inAnotherRequest(() -> tx.executeWithoutResult(status -> 
                     accounts.findById(buyer.getId()).orElseThrow().setEnabled(false)));
 
             assertThatThrownBy(() -> orders.place(buyer, checkout()))
@@ -186,7 +187,9 @@ class SessionCartConcurrencyTests {
 
     private final class RequestPersistenceContext implements AutoCloseable {
         private final EntityManager manager;
-        private RequestPersistenceContext(EntityManager manager) { this.manager = manager; }
+        private RequestPersistenceContext(EntityManager manager) {
+            this.manager = manager;
+        }
         @Override public void close() {
             TransactionSynchronizationManager.unbindResource(entityManagerFactory);
             manager.close();
@@ -205,7 +208,8 @@ class SessionCartConcurrencyTests {
 
     private void await(CountDownLatch latch) {
         try {
-            if (!latch.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Concurrent test did not start.");
+            if (!latch.await(10, TimeUnit.SECONDS))
+                throw new IllegalStateException("Concurrent test did not start.");
         } catch (InterruptedException interruption) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(interruption);
@@ -219,11 +223,11 @@ class SessionCartConcurrencyTests {
 
     private CheckoutForm checkout() {
         CheckoutForm form = new CheckoutForm();
-        form.recipient = buyer.getFullName();
-        form.phone = "0912345678";
-        form.address = "Địa chỉ khách kiểm thử đồng thời";
-        form.paymentMethod = PaymentMethod.COD;
-        form.requestKey = UUID.randomUUID().toString();
+        form.setRecipient(buyer.getFullName());
+        form.setPhone("0912345678");
+        form.setAddress("Địa chỉ khách kiểm thử đồng thời");
+        form.setPaymentMethod(PaymentMethod.COD);
+        form.setRequestKey(UUID.randomUUID().toString());
         return form;
     }
 }

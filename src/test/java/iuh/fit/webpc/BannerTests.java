@@ -44,7 +44,9 @@ class BannerTests {
 
     private BannerForm form(String title, String link, int order) {
         BannerForm form = new BannerForm();
-        form.title = title; form.link = link; form.sortOrder = order;
+        form.setTitle(title);
+        form.setLink(link);
+        form.setSortOrder(order);
         return form;
     }
 
@@ -52,7 +54,8 @@ class BannerTests {
     void homeShowsOnlyActiveBannersInOrder() throws Exception {
         banners.save(form("Poster sau", "/products", 2), poster());
         banners.save(form("Poster trước", "https://example.com/sale", 1), poster());
-        BannerForm hidden = form("Poster ẩn", null, 0); hidden.active = false;
+        BannerForm hidden = form("Poster ẩn", null, 0);
+        hidden.setActive(false);
         banners.save(hidden, poster());
 
         assertThat(banners.visible()).extracting(Banner::getTitle).containsExactly("Poster trước", "Poster sau");
@@ -80,7 +83,8 @@ class BannerTests {
         banners.save(form("Cũ", null, 0), poster());
         Banner saved = banners.all().get(0);
         String image = saved.getImageUrl();
-        BannerForm edit = BannerForm.from(saved); edit.title = "Mới";
+        BannerForm edit = BannerForm.from(saved);
+        edit.setTitle("Mới");
         banners.save(edit, null);
 
         assertThat(banners.get(saved.getId())).satisfies(b -> {

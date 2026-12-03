@@ -306,7 +306,8 @@ class CoreCommerceIntegrationTests {
     }
 
     private Outcome concurrentCheckout(UserAccount buyer, CountDownLatch start) throws InterruptedException {
-        if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Concurrent test did not start.");
+        if (!start.await(10, TimeUnit.SECONDS))
+            throw new IllegalStateException("Concurrent test did not start.");
         try {
             CustomerOrder placed = orders.place(buyer, checkout(PaymentMethod.COD));
             return new Outcome(placed.getId() != null, null);
@@ -315,7 +316,8 @@ class CoreCommerceIntegrationTests {
         }
     }
 
-    private record Outcome(boolean success, RuntimeException failure) { }
+    private record Outcome(boolean success, RuntimeException failure) {
+    }
 
     private UserAccount account(String username, Role role) {
         UserAccount account = new UserAccount();
@@ -354,12 +356,12 @@ class CoreCommerceIntegrationTests {
 
     private CheckoutForm checkout(PaymentMethod method) {
         CheckoutForm form = new CheckoutForm();
-        form.recipient = customer.getFullName();
-        form.phone = "0912345678";
-        form.address = "20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh";
-        form.note = "Giao trong giờ hành chính";
-        form.paymentMethod = method;
-        form.requestKey = UUID.randomUUID().toString();
+        form.setRecipient(customer.getFullName());
+        form.setPhone("0912345678");
+        form.setAddress("20 Nguyễn Kiệm, Gò Vấp, TP. Hồ Chí Minh");
+        form.setNote("Giao trong giờ hành chính");
+        form.setPaymentMethod(method);
+        form.setRequestKey(UUID.randomUUID().toString());
         return form;
     }
 }
