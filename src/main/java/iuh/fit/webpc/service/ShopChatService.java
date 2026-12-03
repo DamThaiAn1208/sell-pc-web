@@ -6,12 +6,10 @@ import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.exception.NotFoundException;
 import iuh.fit.webpc.service.ChatModelClient.Message;
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -36,9 +34,6 @@ public class ShopChatService {
     public record Entry(String role, String text, List<ProductCard> products) implements Serializable {
     }
 
-    public record PriceHint(BigDecimal min, BigDecimal max, String remainingQuery) {
-    }
-
     private static final String INSTRUCTIONS = """
             Bạn là trợ lý bán hàng của cửa hàng máy tính PCSPACE.
             - Trả lời bằng tiếng Việt, ngắn gọn (khoảng 120 từ trở xuống), văn bản thường, không dùng Markdown.
@@ -60,9 +55,6 @@ public class ShopChatService {
     private static final Pattern PRODUCT_TAG = Pattern.compile("\\[\\s*SP\\s*(\\d{1,12})\\s*]", Pattern.CASE_INSENSITIVE);
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final Pattern PHONE = Pattern.compile("(?<![\\d.,])(?:\\+84|0)(?:[ .-]?\\d){9}(?![\\d])");
-    /** Chạy trên chữ đã bỏ dấu: "dưới 15 triệu", "tầm 20tr", "trên 5 củ". */
-    private static final Pattern PRICE = Pattern.compile(
-            "\\b(duoi|toi da|khong qua|tren|hon|tu|tam|khoang|gan)\\s+(\\d{1,4}(?:[.,]\\d{1,2})?)\\s*(?:trieu|tr|cu)\\b");
 
     private final CatalogService catalog;
     private final ChatModelClient model;
@@ -96,37 +88,6 @@ public class ShopChatService {
         return PHONE.matcher(noEmail).replaceAll("[đã ẩn số điện thoại]");
     }
 
-    public static PriceHint priceHint(String question) {
-        // Chuẩn NFC để bỏ dấu xong mỗi ký tự vẫn ở đúng vị trí cũ.
-        String text = java.text.Normalizer.normalize(question, java.text.Normalizer.Form.NFC);
-        String folded = VectorSearchService.foldDiacritics(text.toLowerCase(Locale.ROOT));
-        Matcher m = PRICE.matcher(folded);
-        BigDecimal min = null;
-        BigDecimal max = null;
-        StringBuilder rest = new StringBuilder(text);
-        List<int[]> spans = new ArrayList<>();
-        while (m.find()) {
-            BigDecimal value = new BigDecimal(m.group(2).replace(',', '.')).movePointRight(6);
-            switch (m.group(1)) {
-                case "duoi", "toi da", "khong qua" -> max = value;
-                case "tren", "hon", "tu" -> min = value;
-                default -> {
-                    min = value.multiply(new BigDecimal("0.75"));
-                    max = value.multiply(new BigDecimal("1.15"));
-                }
-            }
-            spans.add(new int[]{m.start(), m.end()});
-        }
-        if (folded.length() == text.length()) {
-            for (int i = spans.size() - 1; i >= 0; i--)
-                rest.replace(spans.get(i)[0], spans.get(i)[1], " ");
-        }
-        if (min != null && max != null && min.compareTo(max) > 0) {
-            min = null;
-        }
-        return new PriceHint(min, max, rest.toString().replaceAll("\\s+", " ").trim());
-    }
-
     /** Sản phẩm vừa giới thiệu (để hỏi tiếp) cộng kết quả tìm cho câu hiện tại. */
     private Map<Long, Product> contextProducts(String question, List<Entry> recent) {
         Map<Long, Product> result = new LinkedHashMap<>();
@@ -157,15 +118,15 @@ public class ShopChatService {
     }
 
     private List<Product> find(String question) {
-        PriceHint price = priceHint(question);
+        QueryPrice price = QueryPrice.parse(question);
         List<Product> found = search(price.remainingQuery(), price);
         // Câu chung chung như "linh kiện dưới 5 triệu" không khớp sản phẩm nào: vẫn liệt kê theo khoảng giá.
-        if (found.isEmpty() && (price.min() != null || price.max() != null))
+        if (found.isEmpty() && price.found())
             found = search(null, price);
         return found;
     }
 
-    private List<Product> search(String query, PriceHint price) {
+    private List<Product> search(String query, QueryPrice price) {
         // fastMode: dùng vector tại máy cho câu hỏi, không tốn thêm lượt gọi API tạo vector.
         return catalog.searchSemantic(query, null, null, price.min(), price.max(),
                         null, null, null, "semantic", 0, true)

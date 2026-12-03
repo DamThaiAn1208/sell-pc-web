@@ -5,6 +5,7 @@ public enum PaymentMethod {
     BANK_TRANSFER("Chuyển khoản ngân hàng");
 
     private final String label;
+
     PaymentMethod(String label) {
         this.label = label;
     }
