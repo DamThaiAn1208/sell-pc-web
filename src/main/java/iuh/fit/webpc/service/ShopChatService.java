@@ -90,12 +90,15 @@ public class ShopChatService {
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final Pattern PHONE = Pattern.compile("(?<![\\d.,])(?:\\+84|0)(?:[ .-]?\\d){9}(?![\\d])");
 
-    /** Khách nhắc thẳng một đời card ("rtx 3060", "card 4060"); chạy trên chữ đã bỏ dấu. */
-    private static final Pattern GPU_MODEL = Pattern.compile(
-            "\\b(?:rtx|gtx|rx|vga|card(?: man hinh| do hoa| roi)?)\\s*-?\\s*(\\d{3,4})(?!\\d)");
-    /** "nguồn cho rtx 3060" là hỏi món đi kèm, không phải hỏi chính card đó. */
+    /**
+     * Số hiệu đời hàng khách nhắc thẳng ("rtx 3060", "ryzen 5600", "i5 12400"): 3-5 chữ số đứng riêng,
+     * không đi kèm đơn vị như dung lượng hay tần số. Chạy trên chữ đã bỏ dấu.
+     */
+    private static final Pattern MODEL_NUMBER = Pattern.compile(
+            "(?<![\\d.,])(\\d{3,5})(?!\\d|\\s*(?:gb|tb|mb|hz|mhz|ghz|w|v|inch|mah|rpm)\\b)");
+    /** "nguồn cho rtx 3060" là hỏi món đi kèm, không phải hỏi chính món mang số hiệu đó. */
     private static final Pattern FOR_ANOTHER = Pattern.compile(
-            "(?:\\bcho|hop voi|di voi|lap voi|dung voi|tuong thich voi)(?: card)?\\s+$");
+            "(?:\\bcho|hop voi|di voi|lap voi|dung voi|tuong thich voi)(?:\\s+card(?: man hinh)?)?(?:\\s+[a-z]+)?\\s+$");
 
     private final CatalogService catalog;
     private final ChatModelClient model;
@@ -194,8 +197,7 @@ public class ShopChatService {
                 }
             }
         }
-        String gpu = askedGpu(question);
-        Found found = gpu == null ? find(question, recent) : findGpu(gpu, QueryPrice.parse(question));
+        Found found = find(question, recent);
         boolean answersQuestion = !found.products().isEmpty();
         if (!answersQuestion) {
             for (int i = recent.size() - 1; i >= 0; i--) {
@@ -221,35 +223,12 @@ public class ShopChatService {
         return new Context(result, matches, found.note());
     }
 
-    private static String askedGpu(String question) {
-        String text = VectorSearchService.foldDiacritics(
-                Normalizer.normalize(question, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
-        Matcher m = GPU_MODEL.matcher(text);
-        if (!m.find() || FOR_ANOTHER.matcher(text.substring(0, m.start())).find()) return null;
-        return m.group(1);
-    }
-
-    /** Chỉ đưa hàng đúng mã card khách hỏi; không có thì nói rõ và gợi ý card khác. */
-    private Found findGpu(String number, QueryPrice price) {
-        Pattern exact = Pattern.compile("(?<!\\d)" + number + "(?!\\d)");
-        List<Product> inRange = named(search(number, price), exact);
-        if (!inRange.isEmpty()) return new Found(inRange, null);
-        List<Product> anyPrice = price.found() ? named(search(number, ANY_PRICE), exact) : List.of();
-        if (!anyPrice.isEmpty()) return new Found(anyPrice, OUTSIDE_PRICE);
-        List<Product> others = search("card màn hình", price);
-        if (others.isEmpty()) others = search("card màn hình", ANY_PRICE);
-        return new Found(others, new Note(
-                "(Cửa hàng không có sản phẩm mã " + number + ". Hãy nói rõ điều đó rồi gợi ý card khác bên dưới.)",
-                "Shop chưa có sản phẩm mã " + number + "."));
-    }
-
-    private static List<Product> named(List<Product> products, Pattern model) {
-        return products.stream().filter(p -> model.matcher(p.getName() + " " + p.getConfigSummary()).find()).toList();
-    }
-
     /** Câu không nêu giá thì tìm theo chữ; câu có giá thì tìm trong tầm giá, không có thì lấy món gần nhất. */
     private Found find(String question, List<Entry> earlier) {
         QueryPrice price = QueryPrice.parse(question);
+        List<String> models = modelNumbers(price.remainingQuery());
+        if (!models.isEmpty())
+            return findModel(price, models);
         if (!price.found())
             return new Found(search(question, price), null);
 
@@ -266,6 +245,78 @@ public class ShopChatService {
         if (!inRange.isEmpty())
             return new Found(inRange, null);
         return new Found(nearest(topic.matches().get(0).getCategory().getId(), price), OUTSIDE_PRICE);
+    }
+
+    /** Các số hiệu khách hỏi chính món đó, không kể số đứng sau "cho/hợp với" (hỏi món đi kèm). */
+    private static List<String> modelNumbers(String query) {
+        String text = VectorSearchService.foldDiacritics(
+                Normalizer.normalize(query, Normalizer.Form.NFC).toLowerCase(Locale.ROOT));
+        List<String> models = new ArrayList<>();
+        Matcher m = MODEL_NUMBER.matcher(text);
+        while (m.find()) {
+            if (!FOR_ANOTHER.matcher(text.substring(0, m.start())).find())
+                models.add(m.group(1));
+        }
+        return models;
+    }
+
+    /** Khách hỏi đúng một số hiệu: chỉ đưa hàng mang số hiệu đó; không có thì nói rõ và gợi ý món cùng loại. */
+    private Found findModel(QueryPrice price, List<String> models) {
+        String named = String.join(" ", models);
+        Matcher before = Pattern.compile("(\\S+)\\s*-?\\s*" + models.get(0) + "[a-z]*").matcher(price.remainingQuery());
+        String phrase = before.find() ? before.group() : named;   // "i5 14400": cụm khách gõ
+        String word = phrase.equals(named) ? null : before.group(1);
+        List<Product> inRange = withModels(candidates(named, phrase, price), models);
+        if (!inRange.isEmpty())
+            return new Found(inRange, null);
+        List<Product> anyPrice = price.found() ? withModels(candidates(named, phrase, ANY_PRICE), models) : List.of();
+        if (!anyPrice.isEmpty())
+            return new Found(anyPrice, OUTSIDE_PRICE);
+        List<Product> others = sameKind(word, models.get(0), price);
+        return new Found(others, new Note(
+                "(Cửa hàng không có sản phẩm mã " + named + ". Hãy nói rõ điều đó rồi gợi ý món khác bên dưới.)",
+                "Shop chưa có sản phẩm mã " + named + "."));
+    }
+
+    /**
+     * Món cùng loại với số hiệu khách hỏi mà shop không có: loại hàng nào có nhiều tên mang số hiệu cùng dạng
+     * (cùng số chữ số, và cùng chữ đứng trước số nếu khách có gõ, như "card") thì lấy loại đó.
+     * Hai loại ngang điểm thì lấy loại nằm sau (loại con đứng sau loại cha).
+     */
+    private List<Product> sameKind(String word, String model, QueryPrice price) {
+        Pattern shape = Pattern.compile("(?<!\\d)\\d{" + model.length() + "}(?!\\d)");
+        String hint = word == null ? "" : word.toLowerCase(Locale.ROOT);
+        Category best = null;
+        long bestScore = 0;
+        for (Category category : catalog.categories()) {
+            long score = byPrice(category.getId(), null, "price_asc").stream().filter(p -> {
+                // Bộ PC và laptop ghi linh kiện trong ngoặc ("(i5-12400F / RTX 3050)"): số đó không phải mã của chính nó.
+                String text = p.getName().replaceAll("\\([^)]*\\)", " ");
+                return shape.matcher(text).find() && text.toLowerCase(Locale.ROOT).contains(hint);
+            }).count();
+            if (score > 0 && score >= bestScore) {
+                best = category;
+                bestScore = score;
+            }
+        }
+        return best == null ? List.of() : nearest(best.getId(), price);
+    }
+
+    /** Tìm theo số hiệu và theo cụm khách gõ: "14400" không khớp "i5-14400F", còn "i5 14400" thì có. */
+    private List<Product> candidates(String named, String phrase, QueryPrice price) {
+        Map<Long, Product> merged = new LinkedHashMap<>();
+        search(named, price).forEach(p -> merged.putIfAbsent(p.getId(), p));
+        if (!phrase.equals(named))
+            search(phrase, price).forEach(p -> merged.putIfAbsent(p.getId(), p));
+        return List.copyOf(merged.values());
+    }
+
+    private static List<Product> withModels(List<Product> products, List<String> models) {
+        List<Pattern> patterns = models.stream().map(n -> Pattern.compile("(?<!\\d)" + n + "(?!\\d)")).toList();
+        return products.stream().filter(p -> {
+            String text = p.getName() + " " + p.getConfigSummary();
+            return patterns.stream().allMatch(pattern -> pattern.matcher(text).find());
+        }).toList();
     }
 
     /**
