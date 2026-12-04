@@ -7,7 +7,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Table(name = "order_items")
@@ -41,6 +43,16 @@ public class OrderItem {
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal lineTotal = BigDecimal.ZERO;
+
+    /**
+     * Dòng là bộ PC: các linh kiện đã bị trừ kho khi đặt (sản phẩm linh kiện -> tổng số lượng đã trừ cho dòng này).
+     * Hủy đơn hoàn lại đúng các số này. Sản phẩm thường thì để trống.
+     */
+    @ElementCollection
+    @CollectionTable(name = "order_item_components", joinColumns = @JoinColumn(name = "order_item_id"))
+    @MapKeyJoinColumn(name = "product_id")
+    @Column(name = "quantity", nullable = false)
+    private Map<Product, Integer> components = new LinkedHashMap<>();
 
 }
 

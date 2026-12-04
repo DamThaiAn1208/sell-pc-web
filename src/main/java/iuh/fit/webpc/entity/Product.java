@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
 
@@ -103,6 +104,32 @@ public class Product {
 
     public boolean isInStock() {
         return active && stock > 0;
+    }
+
+    /**
+     * Bộ PC: các sản phẩm linh kiện của cửa hàng đã được liên kết, kèm số chiếc cần cho một bộ
+     * (thường là 1; hai ô cùng trỏ một sản phẩm thì là 2). Sản phẩm thường trả về rỗng.
+     */
+    public Map<Product, Integer> getComponentsPerUnit() {
+        Map<Product, Integer> parts = new LinkedHashMap<>();
+        if (category == null || !category.isPcBuild())
+            return parts;
+        for (ProductComponentReference reference : componentReferences.values()) {
+            if (reference.getProduct() != null)
+                parts.merge(reference.getProduct(), 1, Integer::sum);
+        }
+        return parts;
+    }
+
+    /**
+     * Số lượng bán được: bằng tồn kho, riêng bộ PC còn không vượt số bộ lắp được từ tồn của các linh kiện đã liên kết.
+     * Dùng ở giỏ hàng và trang chi tiết; khi đặt hàng, OrderService kiểm tra lại sau khi khóa tồn kho.
+     */
+    public int getSellableStock() {
+        int sellable = stock;
+        for (Map.Entry<Product, Integer> part : getComponentsPerUnit().entrySet())
+            sellable = Math.min(sellable, part.getKey().getStock() / part.getValue());
+        return Math.max(sellable, 0);
     }
 
     public String getStockLabel() {
