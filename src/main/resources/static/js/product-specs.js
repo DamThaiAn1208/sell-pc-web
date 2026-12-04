@@ -75,8 +75,12 @@ window.onPage(signal => {
       none.hidden = shown.length > 0;
     };
 
+    const specInputFor = box => box?.closest(".field")?.querySelector("input[name^='attributes[']") || null;
+
     document.querySelectorAll("[data-component-box]").forEach(box => {
       refresh(box);
+      const specInput = specInputFor(box);
+      specInput?.addEventListener("input", () => delete specInput.dataset.autoFilled);
       box.querySelector("[data-pick-component]").addEventListener("click", () => {
         current = box;
         search.value = "";
@@ -86,6 +90,10 @@ window.onPage(signal => {
       });
       box.querySelector("[data-clear-component]").addEventListener("click", () => {
         box.querySelector("[data-component-code]").value = "";
+        if (specInput?.dataset.autoFilled === "true") {
+          specInput.value = "";
+          delete specInput.dataset.autoFilled;
+        }
         refresh(box);
       });
     });
@@ -95,6 +103,12 @@ window.onPage(signal => {
       const button = event.target.closest("button[data-code]");
       if (!button || !current) return;
       current.querySelector("[data-component-code]").value = button.dataset.code;
+      const specInput = specInputFor(current);
+      const pickedName = button.querySelector("span")?.textContent?.trim() || "";
+      if (specInput && pickedName && (!specInput.value.trim() || specInput.dataset.autoFilled === "true")) {
+        specInput.value = pickedName;
+        specInput.dataset.autoFilled = "true";
+      }
       refresh(current);
       picker.close();
     });

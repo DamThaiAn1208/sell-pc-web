@@ -204,15 +204,23 @@ public class AdminService {
             product.getComponentReferences().clear();
             return;
         }
+        Map<String, CategoryAttribute> attrByCode = em.createQuery(
+                        "select a from CategoryAttribute a where a.category = :c", CategoryAttribute.class)
+                .setParameter("c", product.getCategory())
+                .getResultStream()
+                .collect(Collectors.toMap(CategoryAttribute::getCode, a -> a, (a, b) -> a));
         Map<String, String> specs = product.getAttributes().entrySet().stream()
-                .collect(Collectors.toMap(entry -> entry.getKey().getCode(), Map.Entry::getValue));
+                .collect(Collectors.toMap(entry -> entry.getKey().getCode(), Map.Entry::getValue, (a, b) -> a, HashMap::new));
         Map<String, ProductComponentReference> references = product.getComponentReferences();
-        references.keySet().retainAll(specs.keySet());
         for (PcComponent part : PcComponent.values()) {
             String key = part.code();
-            String name = specs.get(key);
-            if (name == null || (!form.getComponentProductCodes().containsKey(key)
- && !form.getComponentManufacturerUrls().containsKey(key))) continue;
+            if (!form.getComponentProductCodes().containsKey(key)
+                    && !form.getComponentManufacturerUrls().containsKey(key)) {
+                if (!specs.containsKey(key)) {
+                    references.remove(key);
+                }
+                continue;
+            }
             String code = optional(form.getComponentProductCodes().get(key), 64).toUpperCase(Locale.ROOT);
             String url = manufacturerLink(form.getComponentManufacturerUrls().get(key));
             Product target = code.isEmpty() ? null : products.findByCode(code)
@@ -221,13 +229,27 @@ public class AdminService {
             if (url == null && target != null)
                 url = shoppingLinks.manufacturerUrl(target);
             ProductComponentReference previous = references.get(key);
-            boolean stale = previous != null && !name.equalsIgnoreCase(previous.getComponentName())
- && Objects.equals(target, previous.getProduct()) && Objects.equals(url, previous.getManufacturerUrl());
+            boolean unchangedLink = previous != null && Objects.equals(target, previous.getProduct())
+                    && Objects.equals(url, previous.getManufacturerUrl());
+            String name = specs.get(key);
+            if (name == null) {
+                CategoryAttribute attr = attrByCode.get(key);
+                if (!unchangedLink && target != null && attr != null) {
+                    name = optional(target.getName(), 500);
+                    product.getAttributes().put(attr, name);
+                    specs.put(key, name);
+                } else {
+                    references.remove(key);
+                    continue;
+                }
+            }
+            boolean stale = unchangedLink && !name.equalsIgnoreCase(previous.getComponentName());
             if (stale || (target == null && url == null))
                 references.remove(key);
             else
                 references.put(key, new ProductComponentReference(name, target, url));
         }
+        references.keySet().retainAll(specs.keySet());
     }
 
     private String manufacturerLink(String value) {

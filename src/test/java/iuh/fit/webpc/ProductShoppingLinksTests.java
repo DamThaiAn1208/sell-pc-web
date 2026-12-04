@@ -101,6 +101,31 @@ class ProductShoppingLinksTests {
     }
 
     @Test
+    void autoFillsSpecWhenPickingComponentWithBlankAttribute() {
+        Category category = new Category();
+        category.setName("PC Tự Điền");
+        em.persist(category);
+        CategoryAttributeDefaults.ensure(em, category);
+        em.flush();
+
+        Product cpu = product("CPU-AMD-R5-7600X");
+        ProductForm form = new ProductForm();
+        form.setName("PC Bộ Tự Điền Linh Kiện");
+        form.setCategoryId(category.getId());
+        form.setPrice(BigDecimal.valueOf(15_000_000));
+        form.getComponentProductCodes().put("cpu", cpu.getCode());
+
+        Product saved = admin.saveProduct(form, null, null, null);
+        em.clear();
+
+        Product reloaded = product(saved.getCode());
+        ProductForm editForm = ProductForm.from(reloaded);
+        assertThat(editForm.getComponentProductCodes().get("cpu")).isEqualTo(cpu.getCode());
+        assertThat(reloaded.getSpecs())
+                .anyMatch(spec -> "cpu".equals(spec.getKey().getCode()) && cpu.getName().equals(spec.getValue()));
+    }
+
+    @Test
     void rejectsAnInvalidManufacturerAddress() {
         ProductForm form = ProductForm.from(product("CPU-AMD-R5-7600X"));
         form.setManufacturerUrl("javascript:alert(1)");
