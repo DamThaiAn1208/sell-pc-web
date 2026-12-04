@@ -440,7 +440,7 @@ window.onPage(signal => {
   });
 
   // Auto-trigger Toastify for Spring Flash messages (redirect.addFlashAttribute)
-    document.querySelectorAll(".flash-area .notice-success span").forEach(el => {
+    document.querySelectorAll("[data-flash-success]").forEach(el => {
       const text = el.textContent?.trim();
       if (text) window.showToast(text, "success");
     });
