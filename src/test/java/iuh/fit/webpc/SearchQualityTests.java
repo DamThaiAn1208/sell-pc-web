@@ -1,15 +1,21 @@
 package iuh.fit.webpc;
 
+import iuh.fit.webpc.config.MoneyFormatter;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
 import iuh.fit.webpc.service.CatalogService;
+import iuh.fit.webpc.service.ChatModelClient;
+import iuh.fit.webpc.service.ShopChatService;
 import iuh.fit.webpc.service.VectorSearchService;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 import javax.sql.DataSource;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -18,8 +24,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doAnswer;
 
 /**
  * Bộ câu tìm mẫu trên danh mục thật của cửa hàng ({@code database/seed-products.sql}).
@@ -44,6 +53,9 @@ class SearchQualityTests {
     @Autowired VectorSearchService vectors;
     @Autowired ProductRepository products;
     @Autowired DataSource dataSource;
+    @Autowired ShopChatService chat;
+    @Autowired MoneyFormatter money;
+    @MockitoBean ChatModelClient model;
 
     /** Chạy phần danh mục của script MariaDB trên H2, bỏ phần phiếu nhập kho. */
     @BeforeAll
@@ -70,6 +82,118 @@ class SearchQualityTests {
         }
         assertThat(products.count()).isGreaterThan(400);
         vectors.ensureIndexed(products.findAll());
+    }
+
+    /** Trò chuyện lần lượt với mô hình giả, trả về phần danh sách sản phẩm gửi đi ở câu cuối. */
+    private String listSentFor(String... talk) {
+        AtomicReference<String> prompt = new AtomicReference<>();
+        doAnswer(call -> {
+            List<ChatModelClient.Message> messages = call.getArgument(0);
+            prompt.set(messages.get(0).content());
+            return "<traloi>Mình chưa tìm thấy.</traloi>";
+        }).when(model).complete(anyList());
+        List<ShopChatService.Entry> history = new ArrayList<>();
+        for (String question : talk) {
+            history = chat.answer(question, history);
+        }
+        return prompt.get().substring(prompt.get().indexOf("\nDANH SÁCH SẢN PHẨM\n"));
+    }
+
+    private List<Product> listed(String list) {
+        return Pattern.compile("(?m)^\\[SP(\\d+)]").matcher(list).results()
+                .map(found -> products.findById(Long.parseLong(found.group(1))).orElseThrow())
+                .toList();
+    }
+
+    private void suggests(SoftAssertions softly, boolean outsidePrice, String category, long min, long max, String... talk) {
+        String name = String.join(" → ", talk);
+        String list = listSentFor(talk);
+        softly.assertThat(list.contains("Không có món đúng tầm giá")).as(name + " ghi chú").isEqualTo(outsidePrice);
+        softly.assertThat(listed(list)).as(name + " có sản phẩm").isNotEmpty()
+                .allSatisfy(p -> {
+                    if (category != null) assertThat(p.getCategory().getName()).isEqualTo(category);
+                    assertThat(p.getPrice()).isBetween(BigDecimal.valueOf(min), BigDecimal.valueOf(max));
+                });
+    }
+
+    @Test
+    void chatSuggestsProductsForFollowUpBudgets() {
+        SoftAssertions softly = new SoftAssertions();
+        suggests(softly, false, "PC Gaming", 37_500_000, 57_500_000,
+                "hello", "khoảng 100 triệu", "vậy còn bộ pc khoảng 50 tr");
+        // Câu chỉ nêu giá vẫn hiểu là đang hỏi PC.
+        suggests(softly, false, "PC Gaming", 16_500_000, 25_300_000, "tư vấn pc gaming", "khoảng 22 triệu");
+        suggests(softly, false, "PC Gaming", 16_500_000, 25_300_000, "tư vấn pc gaming", "thế còn tầm 22 triệu thì sao");
+        softly.assertAll();
+    }
+
+    @Test
+    void chatOffersTheNearestProductsWhenNothingFitsTheBudget() {
+        SoftAssertions softly = new SoftAssertions();
+        suggests(softly, true, null, 0, 115_000_000, "hello", "khoảng 100 triệu");
+        suggests(softly, true, "PC Gaming", 0, 115_000_000, "tư vấn pc gaming", "khoảng 100 triệu");
+        suggests(softly, true, "PC Gaming", 0, Long.MAX_VALUE, "pc gaming dưới 5 triệu");
+        suggests(softly, true, "VGA", 0, Long.MAX_VALUE, "card đồ họa trên 900 triệu");
+        // Món gần ngân sách nhất đứng đầu.
+        BigDecimal dearestPc = products.findAll().stream().filter(p -> p.getCategory().getName().equals("PC Gaming"))
+                .map(Product::getPrice).max(BigDecimal::compareTo).orElseThrow();
+        softly.assertThat(listed(listSentFor("tư vấn pc gaming", "khoảng 100 triệu")).get(0).getPrice())
+                .isEqualByComparingTo(dearestPc);
+        BigDecimal cheapestPc = products.findAll().stream().filter(p -> p.getCategory().getName().equals("PC Gaming"))
+                .map(Product::getPrice).min(BigDecimal::compareTo).orElseThrow();
+        softly.assertThat(listed(listSentFor("pc gaming dưới 5 triệu")).get(0).getPrice())
+                .isEqualByComparingTo(cheapestPc);
+        softly.assertAll();
+    }
+
+    @Test
+    void chatAnswersWithTheCardTheCustomerNames() {
+        SoftAssertions softly = new SoftAssertions();
+        for (String question : List.of("ủa rtx 3060 khoảng bao nhiêu v", "rtx 3060 giá bao nhiêu", "card 3060 sao shop")) {
+            // Hỏi tiếp ngay sau khi chat vừa giới thiệu một PC.
+            List<Product> sent = listed(listSentFor(question, "tôi cần mua pc khoảng 50 triệu", question));
+            softly.assertThat(sent).as(question).allSatisfy(p -> assertThat(p.getName()).contains("3060"));
+            softly.assertThat(sent).as(question + " có card rời").filteredOn(p -> p.getCategory().getName().equals("VGA"))
+                    .hasSizeGreaterThanOrEqualTo(5);
+            softly.assertThat(sent.get(0).getCategory().getName()).as(question + " card đứng đầu").isEqualTo("VGA");
+        }
+        String missing = listSentFor("card 4060 giá bao nhiêu");
+        softly.assertThat(missing).contains("không có sản phẩm mã 4060");
+        softly.assertThat(listed(missing)).isNotEmpty().allSatisfy(p -> assertThat(p.getName()).doesNotContain("4060"));
+        // Hỏi món đi kèm card thì không bị ép về đúng card đó.
+        softly.assertThat(listed(listSentFor("nguồn cho rtx 3060"))).isNotEmpty()
+                .allSatisfy(p -> assertThat(p.getCategory().getName()).isEqualTo("Nguồn máy tính"));
+        softly.assertAll();
+    }
+
+    @Test
+    void chatShowsShopCardsWhenModelTalksAboutOtherShops() {
+        doAnswer(call -> "RTX 3060 khoảng 4-6 triệu, bạn xem trên Shopee nhé.").when(model).complete(anyList());
+        List<Product> cards3060 = products.findAll().stream()
+                .filter(p -> p.getCategory().getName().equals("VGA") && p.getName().contains("3060")).toList();
+
+        ShopChatService.Entry reply = chat.answer("ủa rtx 3060 khoảng bao nhiêu v", List.of()).get(1);
+
+        BigDecimal low = cards3060.stream().map(Product::getPrice).min(BigDecimal::compareTo).orElseThrow();
+        assertThat(reply.text()).startsWith("Shop đang bán các mẫu VGA").contains(money.format(low))
+                .doesNotContain("Shopee");
+        assertThat(reply.products()).hasSize(4).allSatisfy(card -> assertThat(card.name()).contains("3060"));
+        assertThat(chat.answer("card 4060 giá bao nhiêu", List.of()).get(1).text())
+                .startsWith("Shop chưa có sản phẩm mã 4060. Bạn tham khảo các mẫu VGA");
+    }
+
+    /** Câu hỏi không phải hỏi hàng thì câu trả lời không thẻ của mô hình vẫn được giữ nguyên. */
+    @Test
+    void chatKeepsUntaggedAnswersToQuestionsThatAreNotAboutProducts() {
+        String answer = "Dạ, mình trả lời bạn ngay.";
+        doAnswer(call -> answer).when(model).complete(anyList());
+        SoftAssertions softly = new SoftAssertions();
+        for (String question : List.of("hello", "xin chào shop", "bảo hành bao lâu", "đổi trả thế nào",
+                "giao hàng mất mấy ngày", "thanh toán chuyển khoản được không", "shop ở đâu vậy",
+                "cảm ơn nhé", "đơn hàng của mình đâu", "có hỗ trợ trả góp không")) {
+            softly.assertThat(chat.answer(question, List.of()).get(1).text()).as(question).isEqualTo(answer);
+        }
+        softly.assertAll();
     }
 
     private List<Product> search(String query) {

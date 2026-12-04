@@ -1,5 +1,21 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
+    <!--/*
+      layout.html = KHO CÁC MẢNH GIAO DIỆN DÙNG CHUNG (Thymeleaf fragment).
+      Trang khác gọi một mảnh bằng:  th:replace="~{fragments/layout :: tênMảnh}"
+      Mảnh có tham số gọi kèm giá trị, ví dụ: icon('plus'), head('Tiêu đề').
+      Mảnh đọc chung biến Model của trang đang gọi nó (flash đọc success/error).
+      Comment dạng này bị Thymeleaf bỏ khi render nên không lọt ra HTML.
+
+      MỤC LỤC
+        1. Khung chung       : head, icon, skipLink, brand
+        2. Trang khách       : siteHeader, siteFooter
+        3. Thông báo, lỗi    : flash, fieldError
+        4. Sản phẩm          : productCard, compareToggle, pagination
+        5. Tài khoản, đăng nhập: accountNav, authHeader, authSide
+        6. Đơn hàng          : orderItems, orderHistory
+        7. Trang quản trị    : adminSidebar, adminTopbar
+    */-->
     <head th:fragment="head(pageTitle)">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,12 +45,27 @@
         <script defer th:if="${chatEnabled == true}" th:src="@{/js/chat.js}"></script>
     </head>
     <body>
+        <!--/*
+          ==================================================
+          1. KHUNG CHUNG (mọi trang đều dùng)
+          ==================================================
+        */-->
+        <!--/* icon(name): một icon SVG lấy từ /images/icons.svg. Ví dụ: icon('cart'). */-->
         <svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="@{'/images/icons.svg'} + '#' + ${name}"></use></svg>
+        <!--/* skipLink: link ẩn cho người dùng bàn phím, nhảy thẳng tới nội dung chính (#main). */-->
         <a th:fragment="skipLink" class="skip-link" href="#main">Bỏ qua điều hướng</a>
+        <!--/* brand: logo + tên PCSPACE, tái dùng trong header, footer, sidebar admin, trang đăng nhập. */-->
         <a th:fragment="brand" class="brand" th:href="@{/}" aria-label="PCSPACE - Trang chủ">
             <span class="brand-mark">
                 <i th:replace="~{fragments/layout :: icon('chip')}"></i></span>
             <span>PCSPACE</span></a>
+        <!--/*
+          ==================================================
+          2. TRANG KHÁCH: ĐẦU TRANG VÀ CHÂN TRANG
+          ==================================================
+        */-->
+        <!--/* siteHeader: thanh trên (logo, ô tìm kiếm, hotline, đăng nhập/tài khoản, giỏ hàng) và */-->
+        <!--/*             thanh danh mục (mega menu). Đọc: currentUser, cartCount, menu, shortcuts. */-->
         <header th:fragment="siteHeader" class="site-header" id="top">
             <div class="header-bar">
                 <div class="container header-main">
@@ -105,6 +136,8 @@
                 </div>
             </div>
         </header>
+        <!--/* siteFooter: chân trang (liên hệ, chính sách, link tài khoản) cùng khay so sánh sản phẩm, */-->
+        <!--/*             hai hộp thoại so sánh và nút về đầu trang. Đọc: shortcuts, currentUser. */-->
         <footer th:fragment="siteFooter" class="site-footer">
             <div class="container footer-grid">
                 <div class="footer-col">
@@ -175,6 +208,13 @@
             </dialog>
             <a href="#" class="back-to-top" aria-label="Về đầu trang" title="Về đầu trang"><i th:replace="~{fragments/layout :: icon('arrow-up')}"></i></a>
         </footer>
+        <!--/*
+          ==================================================
+          3. THÔNG BÁO VÀ LỖI
+          ==================================================
+        */-->
+        <!--/* flash: hộp thông báo xanh (success) và đỏ (error). Chỉ hiện khi Model có một trong hai key. */-->
+        <!--/*        Controller dùng model.addAttribute('error', ...) hoặc redirect.addFlashAttribute('success', ...). */-->
         <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
             <div th:if="${success != null}" class="notice notice-success" role="status">
                 <span th:text="${success}"></span>
@@ -185,14 +225,22 @@
                 <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
             </div>
         </div>
+        <!--/* fieldError(name): dòng lỗi nhỏ dưới một ô nhập, lấy từ map fieldErrors theo tên ô. */-->
         <span th:fragment="fieldError(name)" class="field-error"
             th:if="${fieldErrors != null and fieldErrors.containsKey(name)}"
             th:id="${name + '-error'}" th:text="${fieldErrors.get(name)}"></span>
+        <!--/*
+          ==================================================
+          4. SẢN PHẨM
+          ==================================================
+        */-->
+        <!--/* compareToggle(product): nút 'So sánh' trên thẻ sản phẩm (JS product-compare.js điều khiển). */-->
         <button th:fragment="compareToggle(product)" class="compare-toggle btn btn-secondary btn-sm" type="button"
             hidden data-compare-toggle aria-pressed="false"
             th:attr="data-product-id=${product.id},data-category-id=${product.category.id},data-product-name=${product.name},data-category-name=${product.category.name},data-product-image=${product.imageUrl},data-product-price=${product.price},aria-label=${'So sánh ' + product.name}">
             <i th:replace="~{fragments/layout :: icon('plus')}"></i><span data-compare-toggle-label>So sánh</span>
         </button>
+        <!--/* productCard(product): thẻ sản phẩm (ảnh, hãng, còn/hết hàng, thông số chính, giá, nút so sánh). */-->
         <article th:fragment="productCard(product)" class="product-card">
             <a class="product-visual" th:href="@{/products/{id}(id=${product.id})}" tabindex="-1" aria-hidden="true">
                 <img th:src="${product.imageUrl}" alt="" loading="lazy" width="400" height="300"></a>
@@ -215,6 +263,7 @@
                 <button th:replace="~{fragments/layout :: compareToggle(${product})}"></button>
             </div>
         </article>
+        <!--/* pagination(page): thanh chuyển trang, nhận một Page của Spring Data. Ẩn khi không có kết quả. */-->
         <nav th:fragment="pagination(page)" th:if="${page != null and page.totalElements > 0}" class="pagination"
             aria-label="Phân trang">
             <span th:text="${'Hiển thị ' + (page.number * page.size + 1) + '–' + (page.number * page.size + page.numberOfElements) + ' / ' + page.totalElements + ' kết quả'}"></span>
@@ -226,6 +275,12 @@
                     th:attr="data-page=${page.number + 1}" aria-label="Trang sau"><i th:replace="~{fragments/layout :: icon('chevron-right')}"></i></a>
             </div>
         </nav>
+        <!--/*
+          ==================================================
+          7. TRANG QUẢN TRỊ (admin)
+          ==================================================
+        */-->
+        <!--/* adminSidebar: menu bên trái. Mục đang chọn lấy từ biến activePage do controller đặt. */-->
         <aside th:fragment="adminSidebar" class="admin-sidebar" id="admin-sidebar" aria-label="Quản trị cửa hàng">
             <a th:replace="~{fragments/layout :: brand}"></a>
             <button class="mobile-menu-button admin-sidebar-close" type="button" data-close-sidebar aria-label="Đóng điều hướng">
@@ -251,6 +306,7 @@
                 </form>
             </div>
         </aside>
+        <!--/* adminTopbar: thanh trên (nút mở menu trên điện thoại, đường dẫn breadcrumb, tên quản trị viên). */-->
         <header th:fragment="adminTopbar" class="admin-topbar">
             <button class="mobile-menu-button" type="button" data-toggle-sidebar aria-label="Mở điều hướng"
                 aria-controls="admin-sidebar" aria-expanded="false"><i th:replace="~{fragments/layout :: icon('menu')}"></i></button>
@@ -264,6 +320,12 @@
             <span class="admin-user">Quản trị viên ·
                 <span th:text="${currentUser != null ? currentUser.username : ''}"></span></span>
         </header>
+        <!--/*
+          ==================================================
+          5. TÀI KHOẢN VÀ ĐĂNG NHẬP
+          ==================================================
+        */-->
+        <!--/* accountNav(active): menu bên trong khu tài khoản. active = 'profile' | 'orders' | 'password'. */-->
         <nav th:fragment="accountNav(active)" class="card account-nav" aria-label="Tài khoản">
             <a th:href="@{/account/profile}" th:classappend="${active == 'profile' ? 'active' : ''}">Thông tin cá nhân</a>
             <a th:href="@{/orders}" th:classappend="${active == 'orders' ? 'active' : ''}">Đơn hàng của tôi</a>
@@ -272,6 +334,7 @@
                 <button type="submit">Đăng xuất</button>
             </form>
         </nav>
+        <!--/* authHeader, authSide: khung đầu trang và khung bên cho trang đăng nhập, đăng ký, trang lỗi. */-->
         <header th:fragment="authHeader" class="auth-header" id="top">
             <a th:replace="~{fragments/layout :: brand}"></a>
         </header>
@@ -280,6 +343,12 @@
             <p class="auth-slogan">Góc máy của bạn,<br>bắt đầu từ đây.</p>
             <img th:src="@{/images/products/cutout/amd-radeon-rx-7600-xt.webp}" alt="" width="954" height="559">
         </aside>
+        <!--/*
+          ==================================================
+          6. ĐƠN HÀNG
+          ==================================================
+        */-->
+        <!--/* orderItems(order): bảng các dòng hàng của một đơn (tên, số lượng, đơn giá, thành tiền). */-->
         <div th:fragment="orderItems(order)" class="table-wrap">
             <table>
                 <thead>
@@ -302,6 +371,7 @@
                 </tbody>
             </table>
         </div>
+        <!--/* orderHistory(order): lịch sử đổi trạng thái của một đơn (trạng thái, ghi chú, người đổi, giờ). */-->
         <div th:fragment="orderHistory(order)" class="card">
             <h3 class="card-title">Lịch sử trạng thái</h3>
             <ol class="order-history">
