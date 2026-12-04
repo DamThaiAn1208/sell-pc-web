@@ -213,16 +213,16 @@
           3. THÔNG BÁO VÀ LỖI
           ==================================================
         */-->
-        <!--/* flash: hộp thông báo xanh (success) và đỏ (error). Chỉ hiện khi Model có một trong hai key. */-->
+        <!--/* flash: thông báo từ Model (key success hoặc error). */-->
         <!--/*        Controller dùng model.addAttribute('error', ...) hoặc redirect.addFlashAttribute('success', ...). */-->
-        <div th:fragment="flash" th:if="${success != null or error != null}" class="flash-area" aria-live="polite">
-            <div th:if="${success != null}" class="notice notice-success" role="status">
-                <span th:text="${success}"></span>
-                <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
-            </div>
-            <div th:if="${error != null}" class="notice notice-error" role="alert">
-                <span th:text="${error}"></span>
-                <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
+        <!--/*        success chỉ hiện dưới dạng toast (app.js đọc chữ trong thẻ ẩn này); error vẫn có hộp đỏ trong trang. */-->
+        <div th:fragment="flash" th:if="${success != null or error != null}">
+            <span th:if="${success != null}" data-flash-success hidden th:text="${success}"></span>
+            <div th:if="${error != null}" class="flash-area" aria-live="polite">
+                <div class="notice notice-error" role="alert">
+                    <span th:text="${error}"></span>
+                    <button class="notice-close" type="button" aria-label="Đóng thông báo"><i th:replace="~{fragments/layout :: icon('close')}"></i></button>
+                </div>
             </div>
         </div>
         <!--/* fieldError(name): dòng lỗi nhỏ dưới một ô nhập, lấy từ map fieldErrors theo tên ô. */-->

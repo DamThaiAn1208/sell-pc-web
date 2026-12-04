@@ -298,6 +298,7 @@ tbody tr:hover{background:#fcfdff}
 .chart-dense .chart-column{flex:1 0 auto;min-width:44px}
 .receipt-lines .input{min-width:100px}
 .receipt-lines select{min-width:220px}
+.receipt-lines [data-product-search]{width:100%;margin-bottom:6px}
 .receipt-lines td{padding:12px}
 .supplier-disclosure{border-top:1px solid var(--border);padding-top:20px;margin-top:20px}
 .supplier-disclosure>summary{color:var(--blue);cursor:pointer;font-weight:600}

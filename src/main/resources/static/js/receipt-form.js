@@ -31,8 +31,60 @@ window.onPage(signal => {
     showStock(row);
     cost.dispatchEvent(new Event("input", { bubbles: true }));
   });
+  // Bỏ dấu và chữ hoa để gõ "ban phim" vẫn ra "Bàn phím".
+  const fold = text => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+
+  // Ô tìm đặt trên ô chọn sản phẩm: lọc danh sách theo mã/tên, Enter chọn kết quả đầu tiên.
+  function addSearch(row) {
+    const select = row.querySelector('[data-field="productId"]');
+    if (!select || row.querySelector("[data-product-search]")) return;
+    const placeholder = select.options[0];
+    const label = placeholder.textContent;
+    const options = Array.from(select.options).slice(1);
+    const keys = new Map(options.map(option => [option, fold(option.textContent)]));
+    const input = document.createElement("input");
+    input.type = "search";
+    input.className = "input";
+    input.placeholder = "Tìm theo mã hoặc tên sản phẩm";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Tìm sản phẩm nhập");
+    input.setAttribute("data-product-search", "");
+    select.before(input);
+
+    function matches() {
+      const words = fold(input.value).split(/\s+/).filter(Boolean);
+      return options.filter(option => words.every(word => keys.get(option).includes(word)));
+    }
+
+    input.addEventListener("input", () => {
+      const found = matches();
+      const keep = select.value;
+      // Món đang chọn luôn còn trong danh sách để không bị mất khi gõ tìm món khác.
+      const shown = options.filter(option => found.includes(option) || option.value === keep);
+      placeholder.textContent = !input.value.trim() ? label : found.length ? `${found.length} kết quả` : "Không tìm thấy sản phẩm";
+      select.replaceChildren(placeholder, ...shown);
+      select.value = keep;
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();   // Enter trong ô tìm không được gửi cả phiếu
+      const first = matches()[0];
+      if (!first) return;
+      select.value = first.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+      row.querySelector('[data-field="quantity"]').focus();
+    });
+  }
+
+  function prepareRows() {
+    body.querySelectorAll("tr").forEach(addSearch);
+    showSummary();
+  }
+
   body.addEventListener("input", showSummary);
-  new MutationObserver(showSummary).observe(body, { childList: true });
+  new MutationObserver(prepareRows).observe(body, { childList: true });
   body.querySelectorAll("tr").forEach(showStock);
-  showSummary();
+  prepareRows();
 });

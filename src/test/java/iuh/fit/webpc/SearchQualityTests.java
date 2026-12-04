@@ -166,6 +166,29 @@ class SearchQualityTests {
         softly.assertAll();
     }
 
+    /** Số hiệu không riêng gì card màn hình: CPU có hay không đều được xử lý như nhau. */
+    @Test
+    void chatMatchesModelNumbersOfOtherPartsToo() {
+        SoftAssertions softly = new SoftAssertions();
+        String carried = listSentFor("cpu i5 14400f giá bao nhiêu");
+        softly.assertThat(listed(carried)).isNotEmpty().allSatisfy(p -> assertThat(p.getName()).contains("14400"));
+        String missing = listSentFor("cpu i5 13400f giá bao nhiêu");
+        softly.assertThat(missing).contains("không có sản phẩm mã 13400");
+        softly.assertThat(listed(missing)).isNotEmpty()
+                .allSatisfy(p -> assertThat(p.getCategory().getName()).isEqualTo("CPU"));
+        softly.assertAll();
+    }
+
+    /** Dung lượng, tần số, công suất đi kèm đơn vị không phải số hiệu đời hàng. */
+    @Test
+    void chatDoesNotTreatSpecsWithUnitsAsModelNumbers() {
+        SoftAssertions softly = new SoftAssertions();
+        for (String question : List.of("ssd 512gb", "màn hình 144hz", "nguồn 750w", "ram 3200mhz")) {
+            softly.assertThat(listSentFor(question)).as(question).doesNotContain("không có sản phẩm mã");
+        }
+        softly.assertAll();
+    }
+
     @Test
     void chatShowsShopCardsWhenModelTalksAboutOtherShops() {
         doAnswer(call -> "RTX 3060 khoảng 4-6 triệu, bạn xem trên Shopee nhé.").when(model).complete(anyList());
