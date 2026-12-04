@@ -79,6 +79,8 @@
                                 <tbody data-receipt-lines>
                                     <tr th:each="line,iter : ${form.lines}">
                                         <td>
+                                            <input class="input" type="search" data-product-search autocomplete="off"
+                                                placeholder="Tìm theo mã hoặc tên sản phẩm" aria-label="Tìm sản phẩm nhập">
                                             <select class="input" data-field="productId" aria-label="Sản phẩm nhập"
                                                 th:name="${'lines[' + iter.index + '].productId'}" required>
                                                 <option value="">Chọn sản phẩm</option>
@@ -134,6 +136,8 @@
                 <template id="receipt-line-template">
                     <tr>
                         <td>
+                            <input class="input" type="search" data-product-search autocomplete="off"
+                                placeholder="Tìm theo mã hoặc tên sản phẩm" aria-label="Tìm sản phẩm nhập">
                             <select class="input" data-field="productId" aria-label="Sản phẩm nhập" required>
                                 <option value="">Chọn sản phẩm</option>
                                 <option th:each="p : ${products}" th:value="${p.id}" th:attr="data-cost=${p.purchasePrice},data-stock=${p.stock}"

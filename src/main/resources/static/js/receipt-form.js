@@ -32,59 +32,61 @@ window.onPage(signal => {
     cost.dispatchEvent(new Event("input", { bubbles: true }));
   });
   // Bỏ dấu và chữ hoa để gõ "ban phim" vẫn ra "Bàn phím".
-  const fold = text => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+  const fold = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 
-  // Ô tìm đặt trên ô chọn sản phẩm: lọc danh sách theo mã/tên, Enter chọn kết quả đầu tiên.
-  function addSearch(row) {
-    const select = row.querySelector('[data-field="productId"]');
-    if (!select || row.querySelector("[data-product-search]")) return;
-    const placeholder = select.options[0];
-    const label = placeholder.textContent;
-    const options = Array.from(select.options).slice(1);
-    const keys = new Map(options.map(option => [option, fold(option.textContent)]));
-    const input = document.createElement("input");
-    input.type = "search";
-    input.className = "input";
-    input.placeholder = "Tìm theo mã hoặc tên sản phẩm";
-    input.autocomplete = "off";
-    input.setAttribute("aria-label", "Tìm sản phẩm nhập");
-    input.setAttribute("data-product-search", "");
-    select.before(input);
-
-    function matches() {
-      const words = fold(input.value).split(/\s+/).filter(Boolean);
-      return options.filter(option => words.every(word => keys.get(option).includes(word)));
+  // Ô tìm ([data-product-search]) nằm sẵn trong receipt-form.html, ngay trên ô chọn sản phẩm của từng dòng.
+  // Danh sách đầy đủ của mỗi ô chọn được nhớ lại ở lần gõ đầu, để lọc xong vẫn khôi phục được.
+  const lists = new WeakMap();
+  function listOf(select) {
+    if (!lists.has(select)) {
+      const options = Array.from(select.options).slice(1);
+      lists.set(select, {
+        placeholder: select.options[0],
+        label: select.options[0].textContent,
+        options,
+        keys: new Map(options.map(option => [option, fold(option.textContent)]))
+      });
     }
-
-    input.addEventListener("input", () => {
-      const found = matches();
-      const keep = select.value;
-      // Món đang chọn luôn còn trong danh sách để không bị mất khi gõ tìm món khác.
-      const shown = options.filter(option => found.includes(option) || option.value === keep);
-      placeholder.textContent = !input.value.trim() ? label : found.length ? `${found.length} kết quả` : "Không tìm thấy sản phẩm";
-      select.replaceChildren(placeholder, ...shown);
-      select.value = keep;
-    });
-    input.addEventListener("keydown", event => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();   // Enter trong ô tìm không được gửi cả phiếu
-      const first = matches()[0];
-      if (!first) return;
-      select.value = first.value;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-      input.value = "";
-      input.dispatchEvent(new Event("input"));
-      row.querySelector('[data-field="quantity"]').focus();
-    });
+    return lists.get(select);
   }
 
-  function prepareRows() {
-    body.querySelectorAll("tr").forEach(addSearch);
-    showSummary();
+  function matches(search, list) {
+    const words = fold(search.value).split(/\s+/).filter(Boolean);
+    return list.options.filter(option => words.every(word => list.keys.get(option).includes(word)));
   }
+
+  body.addEventListener("input", event => {
+    if (!event.target.matches("[data-product-search]")) return;
+    const search = event.target;
+    const select = search.closest("td").querySelector('[data-field="productId"]');
+    const list = listOf(select);
+    const found = matches(search, list);
+    const keep = select.value;
+    // Món đang chọn luôn còn trong danh sách để không bị mất khi gõ tìm món khác.
+    const shown = list.options.filter(option => found.includes(option) || option.value === keep);
+    list.placeholder.textContent = !search.value.trim() ? list.label : found.length ? `${found.length} kết quả` : "Không tìm thấy sản phẩm";
+    select.replaceChildren(list.placeholder, ...shown);
+    select.value = keep;
+  });
+
+  // Enter trong ô tìm chọn kết quả đầu tiên và nhảy sang ô số lượng; không được gửi cả phiếu.
+  body.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || !event.target.matches("[data-product-search]")) return;
+    event.preventDefault();
+    const search = event.target;
+    const row = search.closest("tr");
+    const select = row.querySelector('[data-field="productId"]');
+    const first = matches(search, listOf(select))[0];
+    if (!first) return;
+    select.value = first.value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    search.value = "";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    row.querySelector('[data-field="quantity"]').focus();
+  });
 
   body.addEventListener("input", showSummary);
-  new MutationObserver(prepareRows).observe(body, { childList: true });
+  new MutationObserver(showSummary).observe(body, { childList: true });
   body.querySelectorAll("tr").forEach(showStock);
-  prepareRows();
+  showSummary();
 });
