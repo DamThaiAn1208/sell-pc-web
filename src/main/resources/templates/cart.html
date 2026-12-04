@@ -48,7 +48,6 @@
                                             th:value="${line.quantity}" aria-label="Số lượng">
                                         <button type="button" data-step="1" aria-label="Tăng số lượng"><i th:replace="~{fragments/layout :: icon('plus')}"></i></button>
                                     </div>
-                                    <button class="text-button small" type="submit">Cập nhật</button>
                                 </form>
                                 <form th:action="@{/cart/remove}" method="post" data-confirm-title="Xóa khỏi giỏ hàng?"
                                     data-confirm="Sản phẩm sẽ được bỏ khỏi giỏ hàng của bạn.">
@@ -70,7 +69,7 @@
                     <div th:if="${currentUser == null}" class="notice small">
                         Đăng nhập để lưu giỏ hàng và tiếp tục đặt hàng.
                     </div>
-                    <a class="btn btn-block" th:href="@{/checkout}"
+                    <a class="btn btn-block" data-cart-checkout th:href="@{/checkout}"
                         th:text="${currentUser == null ? 'Đăng nhập để đặt hàng' : 'Đặt hàng'}"></a>
                     <small class="muted">Giá bán được xác nhận tại thời điểm tạo đơn.</small>
                 </aside>

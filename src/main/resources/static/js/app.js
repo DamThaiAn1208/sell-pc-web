@@ -127,9 +127,46 @@ window.onPage(signal => {
       const min = Number(input.min || 1), max = Number(input.max || 999);
       input.value = Math.max(min, Math.min(max, Number(input.value || min) + Number(button.dataset.step)));
       input.dispatchEvent(new Event("change", {bubbles:true}));
-      if (control.dataset.autosubmit === "true") control.closest("form").requestSubmit();
     }));
   });
+  // Cart: changing a quantity (buttons or typing) saves it. "Đặt hàng" first waits for an unsaved quantity.
+  const checkoutLink = document.querySelector("[data-cart-checkout]");
+  let leavingForCheckout = false;
+  const cartInputs = [...document.querySelectorAll('[data-autosubmit="true"] input[type=number]')];
+  const saveQuantity = input => {
+    if (!input.value && !input.validity.badInput) input.value = input.defaultValue;
+    if (input.value !== input.defaultValue || input.validity.badInput) input.form.requestSubmit();
+  };
+  cartInputs.forEach(input => {
+    input.addEventListener("change", () => { if (!leavingForCheckout) saveQuantity(input); });
+    // Enter would submit once for "change" and once for the form itself.
+    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); input.blur(); } });
+  });
+  checkoutLink?.addEventListener("pointerdown", () => leavingForCheckout = true);
+  ["pointerup", "pointercancel"].forEach(type => document.addEventListener(type, () => {
+    if (leavingForCheckout) setTimeout(() => {
+      if (!leavingForCheckout) return;
+      leavingForCheckout = false;
+      cartInputs.forEach(saveQuantity);
+    }, 300);
+  }, {signal}));
+  checkoutLink?.addEventListener("click", async event => {
+    leavingForCheckout = false;
+    const input = cartInputs.find(i => i.value !== i.defaultValue || i.validity.badInput);
+    if (!input) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!input.value && !input.validity.badInput) { input.value = input.defaultValue; checkoutLink.click(); return; }
+    if (!input.reportValidity()) return;
+    try {
+      const response = await fetch(input.form.action, {method: "POST", body: new URLSearchParams(new FormData(input.form))});
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      const error = page.querySelector(".notice-error span")?.textContent;
+      if (!response.ok || error) { window.showToast(error || "Không cập nhật được số lượng. Hãy thử lại.", "error"); input.value = input.defaultValue; return; }
+      input.defaultValue = input.value;
+      checkoutLink.click();
+    } catch { window.showToast("Không kết nối được máy chủ. Hãy thử lại.", "error"); }
+  }, {capture: true});
   document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => { const input = document.getElementById(button.dataset.passwordToggle); const visible = input.type === "password"; input.type = visible ? "text" : "password"; const use = button.querySelector("use"); use.setAttribute("href", use.getAttribute("href").replace(/#.*/, visible ? "#eye-off" : "#eye")); button.setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"); button.setAttribute("aria-pressed", String(visible)); }));
   document.querySelectorAll(".product-gallery").forEach(gallery => {
     const image = gallery.querySelector("[data-main-image]");
