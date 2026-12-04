@@ -58,12 +58,24 @@
                                         <details class="component-link-editor" th:if="${a.category.pcBuild and componentKeys.contains(a.code)}"
                                             th:open="${form.componentProductCodes.get(a.code) != null or form.componentManufacturerUrls.get(a.code) != null}">
                                             <summary>Liên kết mua linh kiện</summary>
-                                            <label th:for="${'component-code-' + a.id}">Mã sản phẩm tại PCSPACE</label>
-                                            <input th:id="${'component-code-' + a.id}" th:name="${'componentProductCodes[' + a.code + ']'}"
-                                                th:value="${form.componentProductCodes.get(a.code)}" maxlength="64">
-                                            <label th:for="${'component-url-' + a.id}">Trang hãng dự phòng</label>
-                                            <input type="url" th:id="${'component-url-' + a.id}" th:name="${'componentManufacturerUrls[' + a.code + ']'}"
-                                                th:value="${form.componentManufacturerUrls.get(a.code)}" maxlength="1000" placeholder="https://">
+                                            <div class="component-link-body">
+                                                <div class="component-link-row">
+                                                    <span class="component-link-label">Sản phẩm tại PCSPACE</span>
+                                                    <div class="component-pick" data-component-box th:attr="data-component=${a.code}">
+                                                        <input type="hidden" th:id="${'component-code-' + a.id}" th:name="${'componentProductCodes[' + a.code + ']'}"
+                                                            th:value="${form.componentProductCodes.get(a.code)}" maxlength="64" data-component-code>
+                                                        <span class="component-pick-label is-empty" data-component-label>Chưa chọn sản phẩm</span>
+                                                        <button type="button" class="btn btn-secondary btn-sm" data-pick-component>Chọn</button>
+                                                        <button type="button" class="component-pick-clear" data-clear-component hidden
+                                                            aria-label="Bỏ chọn sản phẩm" title="Bỏ chọn">×</button>
+                                                    </div>
+                                                </div>
+                                                <div class="component-link-row">
+                                                    <label class="component-link-label" th:for="${'component-url-' + a.id}">Trang hãng dự phòng</label>
+                                                    <input type="url" th:id="${'component-url-' + a.id}" th:name="${'componentManufacturerUrls[' + a.code + ']'}"
+                                                        th:value="${form.componentManufacturerUrls.get(a.code)}" maxlength="1000" placeholder="https://">
+                                                </div>
+                                            </div>
                                         </details>
                                     </div>
                                 </div>
@@ -125,6 +137,22 @@
                         <a class="btn btn-secondary" th:href="@{/admin/products}">Hủy</a>
                     </div>
                 </form>
+                <!-- Cửa sổ chọn linh kiện cho bộ PC: product-specs.js đổ danh sách của đúng loại vào đây -->
+                <dialog class="modal component-picker" data-component-picker aria-labelledby="component-picker-title">
+                    <div class="form-dialog-head">
+                        <h3 id="component-picker-title">Chọn linh kiện</h3>
+                        <button type="button" class="notice-close" data-picker-close aria-label="Đóng">×</button>
+                    </div>
+                    <input type="search" class="input" data-picker-search placeholder="Tìm theo tên hoặc mã sản phẩm" autocomplete="off"
+                        aria-label="Tìm linh kiện">
+                    <ul class="component-picker-list" data-picker-list></ul>
+                    <span class="small muted" data-picker-empty hidden>Không có sản phẩm phù hợp.</span>
+                </dialog>
+                <div hidden data-component-options>
+                    <ul th:each="entry : ${componentOptions}" th:attr="data-component=${entry.key}">
+                        <li th:each="o : ${entry.value}" th:attr="data-code=${o.code}" th:text="${o.name}"></li>
+                    </ul>
+                </div>
             </main>
         </div>
     </body>

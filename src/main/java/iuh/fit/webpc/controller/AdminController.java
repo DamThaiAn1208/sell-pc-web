@@ -115,6 +115,7 @@ public class AdminController {
         model.addAttribute("categories", admin.allCategories());
         model.addAttribute("attributeGroups", admin.attributesByCategory());
         model.addAttribute("componentKeys", Arrays.stream(PcComponent.values()).map(PcComponent::code).collect(Collectors.toSet()));
+        model.addAttribute("componentOptions", admin.componentOptions());   // danh sách cho cửa sổ chọn linh kiện
 
         if (form.getId() != null) {
             Product product = admin.product(form.getId());
@@ -314,7 +315,7 @@ public class AdminController {
         return "admin/receipts";
     }
 
-    // Mở form lập phiếu nhập, có sẵn một dòng trống
+    // Mở form lập phiếu nhập
     @GetMapping("/receipts/new")
     public String newReceipt(Model model) {
         ReceiptForm form = new ReceiptForm();
