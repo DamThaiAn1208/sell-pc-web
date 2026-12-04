@@ -113,13 +113,13 @@ public class CartService {
     }
 
     private void line(List<CartLine> lines, List<String> alerts, Product p, int requested) {
-        if (!p.isActive() || p.getStock() <= 0) {
+        if (!p.isActive() || p.getSellableStock() <= 0) {
             alerts.add(p.getName() + " đã hết hàng hoặc ngừng kinh doanh. Vui lòng xóa khỏi giỏ trước khi đặt hàng.");
             lines.add(new CartLine(p, requested, p.getPrice().multiply(BigDecimal.valueOf(requested))));
             return;
         }
-        if (requested > p.getStock()) {
-            alerts.add(p.getName() + " chỉ còn " + p.getStock() + " sản phẩm. Vui lòng cập nhật số lượng.");
+        if (requested > p.getSellableStock()) {
+            alerts.add(p.getName() + " chỉ còn " + p.getSellableStock() + " sản phẩm. Vui lòng cập nhật số lượng.");
         }
         lines.add(new CartLine(p, requested, p.getPrice().multiply(BigDecimal.valueOf(requested))));
     }
@@ -143,7 +143,7 @@ public class CartService {
             u = lockAccount(u);
         }
         Product p = products.findById(productId).orElseThrow(NotFoundException::new);
-        if (!p.isActive() || p.getStock() <= 0) {
+        if (!p.isActive() || p.getSellableStock() <= 0) {
             throw new BusinessException("Sản phẩm đã hết hàng hoặc ngừng kinh doanh.");
         }
 
@@ -170,8 +170,8 @@ public class CartService {
     }
 
     private void checkStock(Product p, int quantity) {
-        if (quantity > p.getStock()) {
-            throw new BusinessException(p.getName() + " chỉ còn " + p.getStock() + " sản phẩm.");
+        if (quantity > p.getSellableStock()) {
+            throw new BusinessException(p.getName() + " chỉ còn " + p.getSellableStock() + " sản phẩm.");
         }
     }
 
@@ -226,7 +226,7 @@ public class CartService {
         UserAccount u = lockAccount(account);
         for (var entry : guest.entrySet()) {
             Product p = products.findById(entry.getKey()).orElse(null);
-            if (p == null || !p.isActive() || p.getStock() <= 0) {
+            if (p == null || !p.isActive() || p.getSellableStock() <= 0) {
                 alerts.add("Một sản phẩm trong giỏ khách không còn bán.");
                 continue;
             }
@@ -235,7 +235,7 @@ public class CartService {
                 em.refresh(item, LockModeType.PESSIMISTIC_WRITE);
             }
             int combined = (item.getId() == null ? 0 : item.getQuantity()) + Math.max(0, entry.getValue());
-            int accepted = Math.min(combined, p.getStock());
+            int accepted = Math.min(combined, p.getSellableStock());
             if (accepted < combined) {
                 alerts.add("Giỏ hàng " + p.getName() + " đã được điều chỉnh còn " + accepted + " theo tồn kho.");
             }

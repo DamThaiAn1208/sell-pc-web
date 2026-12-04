@@ -1,6 +1,7 @@
--- 333 đơn hàng mẫu cho các tài khoản trong seed-accounts.sql, kèm 6 phiếu nhập theo tháng.
+-- 370 đơn hàng mẫu (DHS0001 đến DHS0370, từ 14/06 đến 03/12/2026) cho các tài khoản trong seed-accounts.sql, kèm 7 phiếu nhập theo tháng.
 -- Đơn có mã DHSxxxx, phiếu nhập PNSyyyyMM. Phiếu nhập bù đúng lượng bán nên tồn kho hiện tại không đổi.
--- Chạy seed-accounts.sql trước. Chạy lại nhiều lần không tạo trùng.
+-- Chạy seed-accounts.sql trước. Chạy lại nhiều lần không tạo trùng: mỗi đơn và mỗi phiếu chỉ được thêm khi mã đó chưa có,
+-- nên chạy lại bản mới trên CSDL đã nạp bản cũ sẽ chỉ bổ sung các đơn DHS0334 trở đi và phiếu PNS202612.
 SET NAMES utf8mb4;
 
 CREATE TEMPORARY TABLE s_order (code VARCHAR(64), username VARCHAR(64), method VARCHAR(32), paid VARCHAR(32), status VARCHAR(32), created_at DATETIME(6), completed_at DATETIME(6), restored INT) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -343,7 +344,44 @@ INSERT INTO s_order VALUES
 ('DHS0330', 'nhudang', 'COD', 'PAID', 'COMPLETED', '2026-11-29 16:09:00', '2026-11-29 18:09:00', 0),
 ('DHS0331', 'hoaduong', 'COD', 'PAID', 'COMPLETED', '2026-11-29 17:21:00', '2026-11-29 19:21:00', 0),
 ('DHS0332', 'thinhvu', 'COD', 'PAID', 'COMPLETED', '2026-11-29 19:08:00', '2026-11-29 22:08:00', 0),
-('DHS0333', 'anhphan', 'COD', 'UNPAID', 'PENDING', '2026-11-29 19:33:00', NULL, 0);
+('DHS0333', 'anhphan', 'COD', 'UNPAID', 'PENDING', '2026-11-29 19:33:00', NULL, 0),
+('DHS0334', 'nhipham', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-11-30 09:04:00', '2026-11-30 12:04:00', 0),
+('DHS0335', 'lanpham', 'COD', 'PAID', 'COMPLETED', '2026-11-30 10:00:00', '2026-11-30 12:00:00', 0),
+('DHS0336', 'vypham', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-11-30 10:17:00', '2026-11-30 13:17:00', 0),
+('DHS0337', 'nhule', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-11-30 12:21:00', '2026-11-30 14:21:00', 0),
+('DHS0338', 'cuongvo', 'COD', 'UNPAID', 'CANCELLED', '2026-11-30 14:28:00', NULL, 1),
+('DHS0339', 'lando', 'COD', 'PAID', 'COMPLETED', '2026-11-30 15:40:00', '2026-11-30 17:40:00', 0),
+('DHS0340', 'quantran', 'COD', 'PAID', 'COMPLETED', '2026-11-30 16:03:00', '2026-11-30 18:03:00', 0),
+('DHS0341', 'chidang', 'COD', 'PAID', 'COMPLETED', '2026-11-30 16:27:00', '2026-11-30 18:27:00', 0),
+('DHS0342', 'namduong', 'COD', 'PAID', 'COMPLETED', '2026-11-30 17:42:00', '2026-11-30 20:42:00', 0),
+('DHS0343', 'trangtran', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-11-30 19:07:00', '2026-11-30 21:07:00', 0),
+('DHS0344', 'nganvu', 'COD', 'PAID', 'COMPLETED', '2026-11-30 20:59:00', '2026-11-30 23:59:00', 0),
+('DHS0345', 'quantran', 'COD', 'PAID', 'COMPLETED', '2026-12-01 12:35:00', '2026-12-01 14:35:00', 0),
+('DHS0346', 'quanvo', 'COD', 'PAID', 'COMPLETED', '2026-12-01 13:52:00', '2026-12-01 16:52:00', 0),
+('DHS0347', 'nhule', 'COD', 'PAID', 'COMPLETED', '2026-12-01 14:01:00', '2026-12-01 16:01:00', 0),
+('DHS0348', 'chidang', 'COD', 'PAID', 'COMPLETED', '2026-12-01 15:50:00', '2026-12-01 17:50:00', 0),
+('DHS0349', 'chibui', 'COD', 'PAID', 'COMPLETED', '2026-12-01 16:46:00', '2026-12-01 19:46:00', 0),
+('DHS0350', 'tramduong', 'COD', 'PAID', 'COMPLETED', '2026-12-01 17:21:00', '2026-12-01 20:21:00', 0),
+('DHS0351', 'tungtran', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-12-01 17:51:00', '2026-12-01 19:51:00', 0),
+('DHS0352', 'lanhuynh', 'COD', 'PAID', 'COMPLETED', '2026-12-01 18:23:00', '2026-12-01 20:23:00', 0),
+('DHS0353', 'yendang', 'COD', 'PAID', 'COMPLETED', '2026-12-01 19:15:00', '2026-12-01 22:15:00', 0),
+('DHS0354', 'datvo', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-12-01 20:26:00', '2026-12-01 22:26:00', 0),
+('DHS0355', 'tungtran', 'COD', 'UNPAID', 'CANCELLED', '2026-12-02 08:36:00', NULL, 1),
+('DHS0356', 'baovu', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-12-02 10:44:00', '2026-12-02 12:44:00', 0),
+('DHS0357', 'thinhle', 'COD', 'UNPAID', 'PENDING', '2026-12-02 15:16:00', NULL, 0),
+('DHS0358', 'thinhle', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-12-02 15:36:00', '2026-12-02 17:36:00', 0),
+('DHS0359', 'hanhuynh', 'COD', 'PAID', 'COMPLETED', '2026-12-02 16:38:00', '2026-12-02 19:38:00', 0),
+('DHS0360', 'khanhtran2', 'COD', 'UNPAID', 'SHIPPING', '2026-12-02 17:17:00', NULL, 0),
+('DHS0361', 'linhly', 'BANK_TRANSFER', 'PAID', 'COMPLETED', '2026-12-02 19:34:00', '2026-12-02 21:34:00', 0),
+('DHS0362', 'huongnguyen', 'COD', 'UNPAID', 'SHIPPING', '2026-12-02 20:01:00', NULL, 0),
+('DHS0363', 'baobui', 'COD', 'UNPAID', 'SHIPPING', '2026-12-02 20:16:00', NULL, 0),
+('DHS0364', 'khanhtran2', 'COD', 'UNPAID', 'PENDING', '2026-12-03 08:20:00', NULL, 0),
+('DHS0365', 'baovu', 'COD', 'UNPAID', 'PENDING', '2026-12-03 08:43:00', NULL, 0),
+('DHS0366', 'cuonghuynh', 'COD', 'UNPAID', 'PENDING', '2026-12-03 09:08:00', NULL, 0),
+('DHS0367', 'myly', 'COD', 'UNPAID', 'SHIPPING', '2026-12-03 09:25:00', NULL, 0),
+('DHS0368', 'chiphan', 'COD', 'PAID', 'COMPLETED', '2026-12-03 09:26:00', '2026-12-03 11:26:00', 0),
+('DHS0369', 'chidang', 'COD', 'UNPAID', 'SHIPPING', '2026-12-03 09:49:00', NULL, 0),
+('DHS0370', 'dungly', 'COD', 'UNPAID', 'PENDING', '2026-12-03 12:35:00', NULL, 0);
 INSERT INTO s_item VALUES
 ('DHS0001', 'VGA-AMD-RX7600XT', 1),
 ('DHS0001', 'CPU-AMD-R5-7600X', 1),
@@ -796,7 +834,62 @@ INSERT INTO s_item VALUES
 ('DHS0332', 'SSD-SAM-990PRO-1TB', 1),
 ('DHS0332', 'SSD-SAM-990EVO-1TB', 1),
 ('DHS0333', 'SSD-SAM-990EVO-1TB', 2),
-('DHS0333', 'RAM-COR-VENG-D5-32G-5600', 1);
+('DHS0333', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0334', 'VGA-AMD-RX7600XT', 2),
+('DHS0335', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0335', 'CPU-AMD-R7-9700X', 1),
+('DHS0336', 'SSD-SAM-990EVO-1TB', 2),
+('DHS0336', 'CPU-AMD-R7-9700X', 2),
+('DHS0337', 'VGA-AMD-RX7600XT', 1),
+('DHS0337', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0338', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0338', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0339', 'VGA-AMD-RX7600XT', 2),
+('DHS0339', 'CPU-AMD-R5-7600X', 1),
+('DHS0340', 'SSD-SAM-990PRO-1TB', 2),
+('DHS0340', 'CPU-AMD-R7-9700X', 1),
+('DHS0341', 'CPU-AMD-R7-9700X', 1),
+('DHS0341', 'CPU-AMD-R5-7600X', 1),
+('DHS0342', 'CPU-AMD-R5-7600X', 2),
+('DHS0343', 'RAM-COR-VENG-D5-32G-5600', 2),
+('DHS0344', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0345', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0345', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0346', 'VGA-AMD-RX7600XT', 2),
+('DHS0347', 'CPU-AMD-R5-7600X', 1),
+('DHS0348', 'CPU-AMD-R5-7600X', 1),
+('DHS0349', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0350', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0351', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0352', 'CPU-AMD-R7-9700X', 2),
+('DHS0352', 'CPU-AMD-R5-7600X', 1),
+('DHS0353', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0354', 'CPU-AMD-R5-7600X', 1),
+('DHS0354', 'SSD-SAM-990EVO-1TB', 2),
+('DHS0355', 'CPU-AMD-R5-7600X', 1),
+('DHS0355', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0356', 'VGA-AMD-RX7600XT', 1),
+('DHS0357', 'SSD-SAM-990PRO-1TB', 2),
+('DHS0358', 'CPU-AMD-R7-9700X', 1),
+('DHS0359', 'CPU-AMD-R5-7600X', 2),
+('DHS0359', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0360', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0360', 'VGA-AMD-RX7600XT', 2),
+('DHS0361', 'VGA-AMD-RX7600XT', 1),
+('DHS0361', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0362', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0363', 'RAM-COR-VENG-D5-32G-5600', 2),
+('DHS0363', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0364', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0364', 'RAM-COR-VENG-D5-32G-5600', 1),
+('DHS0365', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0365', 'RAM-COR-VENG-D5-32G-5600', 2),
+('DHS0366', 'SSD-SAM-990PRO-1TB', 1),
+('DHS0367', 'SSD-SAM-990EVO-1TB', 1),
+('DHS0367', 'CPU-AMD-R5-7600X', 1),
+('DHS0368', 'CPU-AMD-R5-7600X', 1),
+('DHS0369', 'CPU-AMD-R7-9700X', 1),
+('DHS0370', 'SSD-SAM-990EVO-1TB', 2);
 INSERT INTO s_event VALUES
 ('DHS0001', 'trungphan', 'PENDING', 'Khách hàng tạo đơn', '2026-06-14 19:11:00'),
 ('DHS0001', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-06-14 19:31:00'),
@@ -2041,14 +2134,139 @@ INSERT INTO s_event VALUES
 ('DHS0332', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-29 19:28:00'),
 ('DHS0332', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-29 20:08:00'),
 ('DHS0332', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-29 22:08:00'),
-('DHS0333', 'anhphan', 'PENDING', 'Khách hàng tạo đơn', '2026-11-29 19:33:00');
+('DHS0333', 'anhphan', 'PENDING', 'Khách hàng tạo đơn', '2026-11-29 19:33:00'),
+('DHS0334', 'nhipham', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 09:04:00'),
+('DHS0334', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 09:24:00'),
+('DHS0334', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 10:04:00'),
+('DHS0334', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 12:04:00'),
+('DHS0335', 'lanpham', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 10:00:00'),
+('DHS0335', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 10:20:00'),
+('DHS0335', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 11:00:00'),
+('DHS0335', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 12:00:00'),
+('DHS0336', 'vypham', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 10:17:00'),
+('DHS0336', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 10:37:00'),
+('DHS0336', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 11:17:00'),
+('DHS0336', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 13:17:00'),
+('DHS0337', 'nhule', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 12:21:00'),
+('DHS0337', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 12:41:00'),
+('DHS0337', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 13:21:00'),
+('DHS0337', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 14:21:00'),
+('DHS0338', 'cuongvo', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 14:28:00'),
+('DHS0338', 'admin', 'CANCELLED', 'Khách yêu cầu hủy; đã hoàn tồn', '2026-11-30 14:38:00'),
+('DHS0339', 'lando', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 15:40:00'),
+('DHS0339', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 16:00:00'),
+('DHS0339', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 16:40:00'),
+('DHS0339', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 17:40:00'),
+('DHS0340', 'quantran', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 16:03:00'),
+('DHS0340', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 16:23:00'),
+('DHS0340', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 17:03:00'),
+('DHS0340', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 18:03:00'),
+('DHS0341', 'chidang', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 16:27:00'),
+('DHS0341', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 16:47:00'),
+('DHS0341', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 17:27:00'),
+('DHS0341', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 18:27:00'),
+('DHS0342', 'namduong', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 17:42:00'),
+('DHS0342', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 18:02:00'),
+('DHS0342', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 18:42:00'),
+('DHS0342', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 20:42:00'),
+('DHS0343', 'trangtran', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 19:07:00'),
+('DHS0343', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 19:27:00'),
+('DHS0343', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 20:07:00'),
+('DHS0343', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 21:07:00'),
+('DHS0344', 'nganvu', 'PENDING', 'Khách hàng tạo đơn', '2026-11-30 20:59:00'),
+('DHS0344', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-11-30 21:19:00'),
+('DHS0344', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-11-30 21:59:00'),
+('DHS0344', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-11-30 23:59:00'),
+('DHS0345', 'quantran', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 12:35:00'),
+('DHS0345', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 12:55:00'),
+('DHS0345', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 13:35:00'),
+('DHS0345', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 14:35:00'),
+('DHS0346', 'quanvo', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 13:52:00'),
+('DHS0346', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 14:12:00'),
+('DHS0346', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 14:52:00'),
+('DHS0346', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 16:52:00'),
+('DHS0347', 'nhule', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 14:01:00'),
+('DHS0347', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 14:21:00'),
+('DHS0347', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 15:01:00'),
+('DHS0347', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 16:01:00'),
+('DHS0348', 'chidang', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 15:50:00'),
+('DHS0348', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 16:10:00'),
+('DHS0348', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 16:50:00'),
+('DHS0348', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 17:50:00'),
+('DHS0349', 'chibui', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 16:46:00'),
+('DHS0349', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 17:06:00'),
+('DHS0349', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 17:46:00'),
+('DHS0349', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 19:46:00'),
+('DHS0350', 'tramduong', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 17:21:00'),
+('DHS0350', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 17:41:00'),
+('DHS0350', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 18:21:00'),
+('DHS0350', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 20:21:00'),
+('DHS0351', 'tungtran', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 17:51:00'),
+('DHS0351', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 18:11:00'),
+('DHS0351', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 18:51:00'),
+('DHS0351', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 19:51:00'),
+('DHS0352', 'lanhuynh', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 18:23:00'),
+('DHS0352', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 18:43:00'),
+('DHS0352', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 19:23:00'),
+('DHS0352', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 20:23:00'),
+('DHS0353', 'yendang', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 19:15:00'),
+('DHS0353', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 19:35:00'),
+('DHS0353', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 20:15:00'),
+('DHS0353', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 22:15:00'),
+('DHS0354', 'datvo', 'PENDING', 'Khách hàng tạo đơn', '2026-12-01 20:26:00'),
+('DHS0354', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-01 20:46:00'),
+('DHS0354', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-01 21:26:00'),
+('DHS0354', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-01 22:26:00'),
+('DHS0355', 'tungtran', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 08:36:00'),
+('DHS0355', 'admin', 'CANCELLED', 'Khách yêu cầu hủy; đã hoàn tồn', '2026-12-02 08:46:00'),
+('DHS0356', 'baovu', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 10:44:00'),
+('DHS0356', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 11:04:00'),
+('DHS0356', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 11:44:00'),
+('DHS0356', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-02 12:44:00'),
+('DHS0357', 'thinhle', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 15:16:00'),
+('DHS0358', 'thinhle', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 15:36:00'),
+('DHS0358', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 15:56:00'),
+('DHS0358', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 16:36:00'),
+('DHS0358', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-02 17:36:00'),
+('DHS0359', 'hanhuynh', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 16:38:00'),
+('DHS0359', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 16:58:00'),
+('DHS0359', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 17:38:00'),
+('DHS0359', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-02 19:38:00'),
+('DHS0360', 'khanhtran2', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 17:17:00'),
+('DHS0360', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 17:37:00'),
+('DHS0360', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 18:17:00'),
+('DHS0361', 'linhly', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 19:34:00'),
+('DHS0361', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 19:54:00'),
+('DHS0361', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 20:34:00'),
+('DHS0361', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-02 21:34:00'),
+('DHS0362', 'huongnguyen', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 20:01:00'),
+('DHS0362', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 20:21:00'),
+('DHS0362', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 21:01:00'),
+('DHS0363', 'baobui', 'PENDING', 'Khách hàng tạo đơn', '2026-12-02 20:16:00'),
+('DHS0363', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-02 20:36:00'),
+('DHS0363', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-02 21:16:00'),
+('DHS0364', 'khanhtran2', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 08:20:00'),
+('DHS0365', 'baovu', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 08:43:00'),
+('DHS0366', 'cuonghuynh', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 09:08:00'),
+('DHS0367', 'myly', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 09:25:00'),
+('DHS0367', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-03 09:45:00'),
+('DHS0367', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-03 10:25:00'),
+('DHS0368', 'chiphan', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 09:26:00'),
+('DHS0368', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-03 09:46:00'),
+('DHS0368', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-03 10:26:00'),
+('DHS0368', 'admin', 'COMPLETED', 'Giao hàng và thu tiền thành công', '2026-12-03 11:26:00'),
+('DHS0369', 'chidang', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 09:49:00'),
+('DHS0369', 'admin', 'APPROVED', 'Quản trị viên duyệt đơn', '2026-12-03 10:09:00'),
+('DHS0369', 'admin', 'SHIPPING', 'Bắt đầu giao hàng', '2026-12-03 10:49:00'),
+('DHS0370', 'dungly', 'PENDING', 'Khách hàng tạo đơn', '2026-12-03 12:35:00');
 INSERT INTO s_receipt VALUES
 ('PNS202606', '2026-06-14 17:11:00', '2026-06-14 17:16:00'),
 ('PNS202607', '2026-07-02 14:26:00', '2026-07-02 14:31:00'),
 ('PNS202608', '2026-08-02 12:56:00', '2026-08-02 13:01:00'),
 ('PNS202609', '2026-09-01 15:38:00', '2026-09-01 15:43:00'),
 ('PNS202610', '2026-10-01 08:18:00', '2026-10-01 08:23:00'),
-('PNS202611', '2026-11-01 14:53:00', '2026-11-01 14:58:00');
+('PNS202611', '2026-11-01 14:53:00', '2026-11-01 14:58:00'),
+('PNS202612', '2026-11-30 07:20:00', '2026-11-30 07:25:00');
 INSERT INTO s_line VALUES
 ('PNS202606', 'VGA-AMD-RX7600XT', 3),
 ('PNS202606', 'CPU-AMD-R5-7600X', 1),
@@ -2083,7 +2301,13 @@ INSERT INTO s_line VALUES
 ('PNS202611', 'CPU-AMD-R5-7600X', 41),
 ('PNS202611', 'VGA-AMD-RX7600XT', 24),
 ('PNS202611', 'RAM-COR-VENG-D5-32G-5600', 49),
-('PNS202611', 'CPU-AMD-R7-9700X', 33);
+('PNS202611', 'CPU-AMD-R7-9700X', 33),
+('PNS202612', 'SSD-SAM-990EVO-1TB', 13),
+('PNS202612', 'RAM-COR-VENG-D5-32G-5600', 13),
+('PNS202612', 'CPU-AMD-R5-7600X', 12),
+('PNS202612', 'CPU-AMD-R7-9700X', 9),
+('PNS202612', 'SSD-SAM-990PRO-1TB', 9),
+('PNS202612', 'VGA-AMD-RX7600XT', 11);
 INSERT INTO s_move VALUES
 ('VGA-AMD-RX7600XT', 3, 3, 'PNS202606', 'Nhập hàng theo phiếu nhập', 'admin', '2026-06-14 17:16:00'),
 ('CPU-AMD-R5-7600X', 1, 1, 'PNS202606', 'Nhập hàng theo phiếu nhập', 'admin', '2026-06-14 17:16:00'),
@@ -2603,46 +2827,117 @@ INSERT INTO s_move VALUES
 ('SSD-SAM-990PRO-1TB', -1, 0, 'DHS0332', 'Đặt hàng', 'thinhvu', '2026-11-29 19:08:00'),
 ('SSD-SAM-990EVO-1TB', -1, 2, 'DHS0332', 'Đặt hàng', 'thinhvu', '2026-11-29 19:08:00'),
 ('SSD-SAM-990EVO-1TB', -2, 0, 'DHS0333', 'Đặt hàng', 'anhphan', '2026-11-29 19:33:00'),
-('RAM-COR-VENG-D5-32G-5600', -1, 0, 'DHS0333', 'Đặt hàng', 'anhphan', '2026-11-29 19:33:00');
+('RAM-COR-VENG-D5-32G-5600', -1, 0, 'DHS0333', 'Đặt hàng', 'anhphan', '2026-11-29 19:33:00'),
+('SSD-SAM-990EVO-1TB', 13, 13, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('RAM-COR-VENG-D5-32G-5600', 13, 13, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('CPU-AMD-R5-7600X', 12, 12, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('CPU-AMD-R7-9700X', 9, 9, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('SSD-SAM-990PRO-1TB', 9, 9, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('VGA-AMD-RX7600XT', 11, 11, 'PNS202612', 'Nhập hàng theo phiếu nhập', 'admin', '2026-11-30 07:25:00'),
+('VGA-AMD-RX7600XT', -2, 9, 'DHS0334', 'Đặt hàng', 'nhipham', '2026-11-30 09:04:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 12, 'DHS0335', 'Đặt hàng', 'lanpham', '2026-11-30 10:00:00'),
+('CPU-AMD-R7-9700X', -1, 8, 'DHS0335', 'Đặt hàng', 'lanpham', '2026-11-30 10:00:00'),
+('SSD-SAM-990EVO-1TB', -2, 11, 'DHS0336', 'Đặt hàng', 'vypham', '2026-11-30 10:17:00'),
+('CPU-AMD-R7-9700X', -2, 6, 'DHS0336', 'Đặt hàng', 'vypham', '2026-11-30 10:17:00'),
+('VGA-AMD-RX7600XT', -1, 8, 'DHS0337', 'Đặt hàng', 'nhule', '2026-11-30 12:21:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 11, 'DHS0337', 'Đặt hàng', 'nhule', '2026-11-30 12:21:00'),
+('SSD-SAM-990PRO-1TB', -1, 8, 'DHS0338', 'Đặt hàng', 'cuongvo', '2026-11-30 14:28:00'),
+('SSD-SAM-990EVO-1TB', -1, 10, 'DHS0338', 'Đặt hàng', 'cuongvo', '2026-11-30 14:28:00'),
+('SSD-SAM-990PRO-1TB', 1, 9, 'DHS0338', 'Hoàn tồn khi hủy đơn', 'admin', '2026-11-30 14:38:00'),
+('SSD-SAM-990EVO-1TB', 1, 11, 'DHS0338', 'Hoàn tồn khi hủy đơn', 'admin', '2026-11-30 14:38:00'),
+('VGA-AMD-RX7600XT', -2, 6, 'DHS0339', 'Đặt hàng', 'lando', '2026-11-30 15:40:00'),
+('CPU-AMD-R5-7600X', -1, 11, 'DHS0339', 'Đặt hàng', 'lando', '2026-11-30 15:40:00'),
+('SSD-SAM-990PRO-1TB', -2, 7, 'DHS0340', 'Đặt hàng', 'quantran', '2026-11-30 16:03:00'),
+('CPU-AMD-R7-9700X', -1, 5, 'DHS0340', 'Đặt hàng', 'quantran', '2026-11-30 16:03:00'),
+('CPU-AMD-R7-9700X', -1, 4, 'DHS0341', 'Đặt hàng', 'chidang', '2026-11-30 16:27:00'),
+('CPU-AMD-R5-7600X', -1, 10, 'DHS0341', 'Đặt hàng', 'chidang', '2026-11-30 16:27:00'),
+('CPU-AMD-R5-7600X', -2, 8, 'DHS0342', 'Đặt hàng', 'namduong', '2026-11-30 17:42:00'),
+('RAM-COR-VENG-D5-32G-5600', -2, 9, 'DHS0343', 'Đặt hàng', 'trangtran', '2026-11-30 19:07:00'),
+('SSD-SAM-990PRO-1TB', -1, 6, 'DHS0344', 'Đặt hàng', 'nganvu', '2026-11-30 20:59:00'),
+('SSD-SAM-990PRO-1TB', -1, 5, 'DHS0345', 'Đặt hàng', 'quantran', '2026-12-01 12:35:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 8, 'DHS0345', 'Đặt hàng', 'quantran', '2026-12-01 12:35:00'),
+('VGA-AMD-RX7600XT', -2, 4, 'DHS0346', 'Đặt hàng', 'quanvo', '2026-12-01 13:52:00'),
+('CPU-AMD-R5-7600X', -1, 7, 'DHS0347', 'Đặt hàng', 'nhule', '2026-12-01 14:01:00'),
+('CPU-AMD-R5-7600X', -1, 6, 'DHS0348', 'Đặt hàng', 'chidang', '2026-12-01 15:50:00'),
+('SSD-SAM-990EVO-1TB', -1, 10, 'DHS0349', 'Đặt hàng', 'chibui', '2026-12-01 16:46:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 7, 'DHS0350', 'Đặt hàng', 'tramduong', '2026-12-01 17:21:00'),
+('SSD-SAM-990EVO-1TB', -1, 9, 'DHS0351', 'Đặt hàng', 'tungtran', '2026-12-01 17:51:00'),
+('CPU-AMD-R7-9700X', -2, 2, 'DHS0352', 'Đặt hàng', 'lanhuynh', '2026-12-01 18:23:00'),
+('CPU-AMD-R5-7600X', -1, 5, 'DHS0352', 'Đặt hàng', 'lanhuynh', '2026-12-01 18:23:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 6, 'DHS0353', 'Đặt hàng', 'yendang', '2026-12-01 19:15:00'),
+('CPU-AMD-R5-7600X', -1, 4, 'DHS0354', 'Đặt hàng', 'datvo', '2026-12-01 20:26:00'),
+('SSD-SAM-990EVO-1TB', -2, 7, 'DHS0354', 'Đặt hàng', 'datvo', '2026-12-01 20:26:00'),
+('CPU-AMD-R5-7600X', -1, 3, 'DHS0355', 'Đặt hàng', 'tungtran', '2026-12-02 08:36:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 5, 'DHS0355', 'Đặt hàng', 'tungtran', '2026-12-02 08:36:00'),
+('CPU-AMD-R5-7600X', 1, 4, 'DHS0355', 'Hoàn tồn khi hủy đơn', 'admin', '2026-12-02 08:46:00'),
+('RAM-COR-VENG-D5-32G-5600', 1, 6, 'DHS0355', 'Hoàn tồn khi hủy đơn', 'admin', '2026-12-02 08:46:00'),
+('VGA-AMD-RX7600XT', -1, 3, 'DHS0356', 'Đặt hàng', 'baovu', '2026-12-02 10:44:00'),
+('SSD-SAM-990PRO-1TB', -2, 3, 'DHS0357', 'Đặt hàng', 'thinhle', '2026-12-02 15:16:00'),
+('CPU-AMD-R7-9700X', -1, 1, 'DHS0358', 'Đặt hàng', 'thinhle', '2026-12-02 15:36:00'),
+('CPU-AMD-R5-7600X', -2, 2, 'DHS0359', 'Đặt hàng', 'hanhuynh', '2026-12-02 16:38:00'),
+('SSD-SAM-990EVO-1TB', -1, 6, 'DHS0359', 'Đặt hàng', 'hanhuynh', '2026-12-02 16:38:00'),
+('SSD-SAM-990EVO-1TB', -1, 5, 'DHS0360', 'Đặt hàng', 'khanhtran2', '2026-12-02 17:17:00'),
+('VGA-AMD-RX7600XT', -2, 1, 'DHS0360', 'Đặt hàng', 'khanhtran2', '2026-12-02 17:17:00'),
+('VGA-AMD-RX7600XT', -1, 0, 'DHS0361', 'Đặt hàng', 'linhly', '2026-12-02 19:34:00'),
+('SSD-SAM-990EVO-1TB', -1, 4, 'DHS0361', 'Đặt hàng', 'linhly', '2026-12-02 19:34:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 5, 'DHS0362', 'Đặt hàng', 'huongnguyen', '2026-12-02 20:01:00'),
+('RAM-COR-VENG-D5-32G-5600', -2, 3, 'DHS0363', 'Đặt hàng', 'baobui', '2026-12-02 20:16:00'),
+('SSD-SAM-990PRO-1TB', -1, 2, 'DHS0363', 'Đặt hàng', 'baobui', '2026-12-02 20:16:00'),
+('SSD-SAM-990PRO-1TB', -1, 1, 'DHS0364', 'Đặt hàng', 'khanhtran2', '2026-12-03 08:20:00'),
+('RAM-COR-VENG-D5-32G-5600', -1, 2, 'DHS0364', 'Đặt hàng', 'khanhtran2', '2026-12-03 08:20:00'),
+('SSD-SAM-990EVO-1TB', -1, 3, 'DHS0365', 'Đặt hàng', 'baovu', '2026-12-03 08:43:00'),
+('RAM-COR-VENG-D5-32G-5600', -2, 0, 'DHS0365', 'Đặt hàng', 'baovu', '2026-12-03 08:43:00'),
+('SSD-SAM-990PRO-1TB', -1, 0, 'DHS0366', 'Đặt hàng', 'cuonghuynh', '2026-12-03 09:08:00'),
+('SSD-SAM-990EVO-1TB', -1, 2, 'DHS0367', 'Đặt hàng', 'myly', '2026-12-03 09:25:00'),
+('CPU-AMD-R5-7600X', -1, 1, 'DHS0367', 'Đặt hàng', 'myly', '2026-12-03 09:25:00'),
+('CPU-AMD-R5-7600X', -1, 0, 'DHS0368', 'Đặt hàng', 'chiphan', '2026-12-03 09:26:00'),
+('CPU-AMD-R7-9700X', -1, 0, 'DHS0369', 'Đặt hàng', 'chidang', '2026-12-03 09:49:00'),
+('SSD-SAM-990EVO-1TB', -2, 0, 'DHS0370', 'Đặt hàng', 'dungly', '2026-12-03 12:35:00');
 
 START TRANSACTION;
 
--- chỉ chạy khi chưa có dữ liệu mẫu và đủ admin, nhà cung cấp, sản phẩm, tài khoản
-SET @run = (SELECT COUNT(*) FROM customer_orders WHERE code LIKE 'DHS%') = 0
-       AND (SELECT COUNT(*) FROM user_accounts WHERE username = 'admin') = 1
+-- chỉ chạy khi đủ admin, nhà cung cấp, sản phẩm, tài khoản
+SET @run = (SELECT COUNT(*) FROM user_accounts WHERE username = 'admin') = 1
        AND (SELECT COUNT(*) FROM suppliers) > 0
        AND (SELECT COUNT(*) FROM products WHERE code IN ('CPU-AMD-R5-7600X', 'CPU-AMD-R7-9700X', 'VGA-AMD-RX7600XT', 'SSD-SAM-990EVO-1TB', 'SSD-SAM-990PRO-1TB', 'RAM-COR-VENG-D5-32G-5600')) = 6
        AND (SELECT COUNT(*) FROM user_accounts WHERE username IN ('andang', 'anhhoang', 'anhle', 'anhngo', 'anhoang', 'anhphan', 'anpham', 'anvu', 'baobui', 'baovu', 'chibui', 'chidang', 'chihoang', 'chiphan', 'cuonghuynh', 'cuongvo', 'datduong', 'datho', 'datvo', 'dungdo', 'dungly', 'dungvu', 'dungvu2', 'duydo', 'giangly', 'haihoang', 'hanhuynh', 'hieuvo', 'hoado', 'hoaduong', 'hoangvu', 'hoavo', 'huongduong', 'huongngo', 'huongnguyen', 'khanhdo', 'khanhtran', 'khanhtran2', 'lando', 'lanhuynh', 'lanpham', 'linhly', 'longly', 'longly2', 'longphan', 'longvo', 'myly', 'namduong', 'namhuynh', 'ngando', 'nganngo', 'nganvu', 'nghiabui', 'nghiaho', 'nghiatran', 'nhipham', 'nhubui', 'nhudang', 'nhule', 'phongngo', 'quanphan', 'quantran', 'quanvo', 'quyenle', 'sondang', 'sonpham', 'sonvo', 'tamdo', 'tamtran', 'thaobui', 'thaobui2', 'thaohuynh', 'thinhle', 'thinhphan', 'thinhvu', 'thuho', 'thule', 'thuvu', 'trambui', 'tramduong', 'trangdang', 'trangho', 'trangtran', 'trungphan', 'tungtran', 'tungvo', 'uyentran', 'vanhoang', 'vanphan', 'vinhvo', 'vydang', 'vyho', 'vypham', 'yendang', 'yenvo')) = 95;
 
+-- chỉ những đơn và phiếu chưa có trong CSDL mới được thêm
+CREATE TEMPORARY TABLE s_new_order (code VARCHAR(64) PRIMARY KEY) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TEMPORARY TABLE s_new_receipt (code VARCHAR(64) PRIMARY KEY) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO s_new_order SELECT s.code FROM s_order s WHERE @run AND s.code NOT IN (SELECT code FROM customer_orders);
+INSERT INTO s_new_receipt SELECT r.code FROM s_receipt r WHERE @run AND r.code NOT IN (SELECT code FROM stock_receipts);
+
 INSERT INTO stock_receipts (code, request_key, supplier_id, created_by_id, created_at, confirmed_at, confirmed, total, version)
 SELECT r.code, CONCAT('seed-receipt-', r.code), (SELECT MIN(id) FROM suppliers), a.id, r.created_at, r.confirmed_at, b'1',
        (SELECT SUM(l.qty * p.purchase_price) FROM s_line l JOIN products p ON p.code = l.product WHERE l.code = r.code), 0
-FROM s_receipt r JOIN user_accounts a ON a.username = 'admin' WHERE @run;
+FROM s_receipt r JOIN user_accounts a ON a.username = 'admin' WHERE r.code IN (SELECT code FROM s_new_receipt);
 
 INSERT INTO stock_receipt_items (receipt_id, product_id, quantity, unit_cost, line_total)
 SELECT r.id, p.id, l.qty, p.purchase_price, l.qty * p.purchase_price
-FROM s_line l JOIN stock_receipts r ON r.code = l.code JOIN products p ON p.code = l.product WHERE @run;
+FROM s_line l JOIN stock_receipts r ON r.code = l.code JOIN products p ON p.code = l.product WHERE l.code IN (SELECT code FROM s_new_receipt);
 
 INSERT INTO customer_orders (code, request_key, account_id, recipient, phone, address, note, payment_method, payment_status,
                              status, created_at, completed_at, stock_restored, total, version)
 SELECT s.code, CONCAT('seed-order-', s.code), a.id, a.full_name, a.phone, a.address, '', s.method, s.paid,
        s.status, s.created_at, s.completed_at, s.restored,
        (SELECT SUM(i.qty * p.price) FROM s_item i JOIN products p ON p.code = i.product WHERE i.code = s.code), 0
-FROM s_order s JOIN user_accounts a ON a.username = s.username WHERE @run ORDER BY s.created_at;
+FROM s_order s JOIN user_accounts a ON a.username = s.username WHERE s.code IN (SELECT code FROM s_new_order) ORDER BY s.created_at;
 
 INSERT INTO order_items (order_id, product_id, product_name, config_summary, unit_price, quantity, line_total)
 SELECT o.id, p.id, p.name, p.config_summary, p.price, i.qty, i.qty * p.price
-FROM s_item i JOIN customer_orders o ON o.code = i.code JOIN products p ON p.code = i.product WHERE @run;
+FROM s_item i JOIN customer_orders o ON o.code = i.code JOIN products p ON p.code = i.product WHERE i.code IN (SELECT code FROM s_new_order);
 
 INSERT INTO order_events (order_id, actor, status, note, created_at)
 SELECT o.id, e.actor, e.status, e.note, e.created_at
-FROM s_event e JOIN customer_orders o ON o.code = e.code WHERE @run ORDER BY e.created_at;
+FROM s_event e JOIN customer_orders o ON o.code = e.code WHERE e.code IN (SELECT code FROM s_new_order) ORDER BY e.created_at;
 
 INSERT INTO stock_movements (product_id, delta, balance, reference, reason, actor, created_at)
 SELECT p.id, m.delta, p.stock + m.extra, m.reference, m.reason, m.actor, m.created_at
-FROM s_move m JOIN products p ON p.code = m.product WHERE @run ORDER BY m.created_at;
+FROM s_move m JOIN products p ON p.code = m.product
+WHERE (m.reference IN (SELECT code FROM s_new_order) OR m.reference IN (SELECT code FROM s_new_receipt)) ORDER BY m.created_at;
 
 COMMIT;
-SELECT IF(@run, 'Đã thêm đơn hàng mẫu.', 'Bỏ qua: đã có dữ liệu mẫu hoặc thiếu tài khoản/sản phẩm.') AS ket_qua;
+SELECT IF(@run, CONCAT('Đã thêm ', (SELECT COUNT(*) FROM s_new_order), ' đơn và ', (SELECT COUNT(*) FROM s_new_receipt), ' phiếu nhập mẫu.'), 'Bỏ qua: thiếu tài khoản hoặc sản phẩm.') AS ket_qua;
 
-DROP TEMPORARY TABLE s_order, s_item, s_event, s_receipt, s_line, s_move;
+DROP TEMPORARY TABLE s_order, s_item, s_event, s_receipt, s_line, s_move, s_new_order, s_new_receipt;

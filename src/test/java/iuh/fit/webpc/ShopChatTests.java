@@ -3,6 +3,7 @@ package iuh.fit.webpc;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
+import iuh.fit.webpc.config.MoneyFormatter;
 import iuh.fit.webpc.entity.Product;
 import iuh.fit.webpc.repository.ProductRepository;
 import iuh.fit.webpc.service.QueryPrice;
@@ -104,6 +105,7 @@ class ShopChatTests {
 
     @Autowired MockMvc mvc;
     @Autowired ProductRepository products;
+    @Autowired MoneyFormatter money;
 
     @BeforeEach
     void reset() {
@@ -160,6 +162,109 @@ class ShopChatTests {
         assertThat(reply.path("products").path(0).path("id").asLong()).isEqualTo(vga.getId());
         assertThat(reply.path("products").path(0).path("price").asText()).endsWith("đ");
         assertThat(result.andReturn().getResponse().getContentAsString()).doesNotContain("test-chat-key");
+    }
+
+    @Test
+    void showsOnlyTheTaggedReplyWhenModelAlsoWritesItsReasoning() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        Product vga = product("VGA-AMD-RX7600XT");
+        String reasoning = "This appears to be a task for a sales assistant. I should answer inside <traloi> and </traloi>.\n"
+                + "Here's my response:\n";
+        stubAnswer = reasoning + "<traloi>\nXin chào! Bạn xem card này [SP" + vga.getId() + "] nhé.\n</traloi>";
+
+        JsonNode reply = json(ask(session, "card màn hình chơi game").andExpect(status().isOk())).path("messages").path(1);
+        assertThat(reply.path("text").asText()).isEqualTo("Xin chào! Bạn xem card này nhé.");
+        assertThat(reply.path("products")).hasSize(1);
+
+        // Mã sản phẩm chỉ nhắc trong phần suy luận thì không thành thẻ.
+        stubAnswer = "I could suggest [SP" + vga.getId() + "].\n<traloi>Bạn cần tầm giá nào?";
+        JsonNode second = json(ask(session, "còn card nào nữa không").andExpect(status().isOk())).path("messages").path(1);
+        assertThat(second.path("text").asText()).isEqualTo("Bạn cần tầm giá nào?");
+        assertThat(second.path("products")).isEmpty();
+
+        assertThat(sent(0).path("messages").path(0).path("content").asText()).contains("<traloi>");
+        assertThat(sent(1).path("messages").path(2).path("content").asText())
+                .startsWith("<traloi>Xin chào!").endsWith("</traloi>").doesNotContain("This appears");
+        assertThat(mvc.perform(get("/api/chat").session(session)).andReturn().getResponse().getContentAsString())
+                .doesNotContain("This appears", "I could suggest", "traloi");
+    }
+
+    /** Trả về chữ khách thấy khi mô hình giả đáp {@code answer}. */
+    private String shownFor(String answer) throws Exception {
+        stubAnswer = answer;
+        return json(ask(new MockHttpSession(), "xin chào").andExpect(status().isOk()))
+                .path("messages").path(1).path("text").asText();
+    }
+
+    @Test
+    void keepsTheReplyWhenModelOnlyMentionsTheTags() throws Exception {
+        // Nhắc tên thẻ rồi trả lời không dùng thẻ: không được cắt mất câu trả lời.
+        assertThat(shownFor("I should answer inside <traloi> and </traloi>.\nXin chào bạn!")).contains("Xin chào bạn!");
+        // Nhắc tên thẻ sau câu trả lời.
+        assertThat(shownFor("<traloi>Xin chào bạn!</traloi>\nI placed the reply inside <traloi> tags."))
+                .isEqualTo("Xin chào bạn!");
+        // Cặp thẻ nằm cùng dòng với lời dẫn.
+        assertThat(shownFor("Here's my response: <traloi>Xin chào bạn!</traloi>")).isEqualTo("Xin chào bạn!");
+    }
+
+    @Test
+    void doesNotApologiseWhenReplyIsOnlyAProductTag() throws Exception {
+        Product vga = product("VGA-AMD-RX7600XT");
+        stubAnswer = "<traloi>[SP" + vga.getId() + "]</traloi>";
+        JsonNode reply = json(ask(new MockHttpSession(), "card màn hình chơi game").andExpect(status().isOk()))
+                .path("messages").path(1);
+        assertThat(reply.path("products")).hasSize(1);
+        assertThat(reply.path("text").asText()).isEqualTo("Bạn xem sản phẩm dưới đây nhé.");
+    }
+
+    @Test
+    void repliesFromTheDatabaseWhenModelIgnoresShopProducts() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        stubAnswer = "RTX 3060 khoảng 4-6 triệu đồng. Bạn nên xem trên Shopee hoặc Lazada. [SP999999]";
+
+        JsonNode reply = json(ask(session, "card màn hình chơi game").andExpect(status().isOk())).path("messages").path(1);
+
+        assertThat(reply.path("text").asText()).startsWith("Shop đang bán các mẫu ").contains("giá").doesNotContain("Shopee");
+        assertThat(reply.path("products")).isNotEmpty();
+        for (JsonNode card : reply.path("products")) {
+            assertThat(products.findById(card.path("id").asLong())).isPresent();
+            assertThat(card.path("price").asText()).endsWith("đ");
+        }
+        assertThat(mvc.perform(get("/api/chat").session(session)).andReturn().getResponse().getContentAsString())
+                .doesNotContain("Shopee");
+    }
+
+    @Test
+    void keepsAnUntaggedAnswerThatQuotesAShopPrice() throws Exception {
+        Product vga = product("VGA-AMD-RX7600XT");
+        stubAnswer = "Card này giá " + money.format(vga.getPrice()) + " nhé.";
+        JsonNode reply = json(ask(new MockHttpSession(), "card màn hình chơi game").andExpect(status().isOk()))
+                .path("messages").path(1);
+        assertThat(reply.path("text").asText()).isEqualTo(stubAnswer);
+    }
+
+    @Test
+    void repeatsTheShopListBesideTheNewestQuestionOnly() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        Product vga = product("VGA-AMD-RX7600XT");
+        ask(session, "card màn hình chơi game").andExpect(status().isOk());
+        ask(session, "còn hàng không?").andExpect(status().isOk());
+
+        JsonNode messages = sent(1).path("messages");
+        assertThat(messages.path(1).path("content").asText()).isEqualTo("card màn hình chơi game");
+        assertThat(messages.path(3).path("content").asText())
+                .startsWith("còn hàng không?\n\n").contains("không phải lời khách");
+        assertThat(sent(0).path("messages").path(1).path("content").asText())
+                .contains("[SP" + vga.getId() + "] " + vga.getName()).contains(money.format(vga.getPrice()));
+        assertThat(mvc.perform(get("/api/chat").session(session)).andReturn().getResponse().getContentAsString())
+                .doesNotContain("không phải lời khách");
+    }
+
+    @Test
+    void replacesAnEmptyTaggedReply() throws Exception {
+        stubAnswer = "<traloi> </traloi>";
+        JsonNode reply = json(ask(new MockHttpSession(), "xin chào").andExpect(status().isOk())).path("messages").path(1);
+        assertThat(reply.path("text").asText()).startsWith("Mình chưa trả lời được");
     }
 
     @Test

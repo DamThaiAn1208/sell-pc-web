@@ -262,6 +262,28 @@ public class AdminService {
                 .getResultStream().collect(Collectors.groupingBy(a -> a.getCategory().getId(), LinkedHashMap::new, Collectors.toList()));
     }
 
+    /** Một sản phẩm có thể chọn làm linh kiện của bộ PC. */
+    public record ComponentOption(String code, String name) {
+    }
+
+    /**
+     * Sản phẩm đang bán gom theo loại linh kiện của bộ PC (cpu, gpu, ram...), cho cửa sổ "Chọn linh kiện"
+     * ở form sản phẩm. Mỗi loại chỉ chứa sản phẩm đúng loại đó, giống điều kiện kiểm tra khi lưu.
+     */
+    public Map<String, List<ComponentOption>> componentOptions() {
+        List<Product> active = em.createQuery(
+                "select p from Product p join fetch p.category where p.active = true order by p.name", Product.class)
+                .getResultList();
+        Map<String, List<ComponentOption>> result = new LinkedHashMap<>();
+        for (PcComponent part : PcComponent.values()) {
+            result.put(part.code(), active.stream()
+                    .filter(p -> part.matches(p.getCategory()))
+                    .map(p -> new ComponentOption(p.getCode(), p.getName()))
+                    .toList());
+        }
+        return result;
+    }
+
     String storeImage(MultipartFile upload) {
         if (upload.getSize() > 5 * 1024 * 1024)
             throw new BusinessException("Ảnh không được lớn hơn 5 MB.");

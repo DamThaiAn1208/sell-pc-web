@@ -39,8 +39,8 @@
                         <h1 th:text="${product.name}"></h1>
                         <p class="small muted product-subline">
                             <span class="badge"
-                                th:classappend="${product.stock > 0 and product.active ? 'badge-green' : 'badge-muted'}"
-                                th:text="${!product.active ? 'Ngừng kinh doanh' : (product.stock > 0 ? 'Còn hàng' : 'Hết hàng')}"></span>
+                                th:classappend="${product.sellableStock > 0 and product.active ? 'badge-green' : 'badge-muted'}"
+                                th:text="${!product.active ? 'Ngừng kinh doanh' : (product.sellableStock > 0 ? 'Còn hàng' : 'Hết hàng')}"></span>
                             <span th:text="${'Mã sản phẩm: ' + product.code}"></span>
                             ·
                             <span th:text="${product.category.name}"></span>
@@ -52,19 +52,19 @@
                                 <label for="product-quantity" class="label">Số lượng</label>
                                 <div class="quantity-control" data-quantity>
                                     <button type="button" data-step="-1" aria-label="Giảm số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('minus')}"></i></button>
+                                        th:disabled="${product.sellableStock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('minus')}"></i></button>
                                     <input id="product-quantity" type="number" name="quantity" value="1" min="1"
-                                        th:max="${product.stock}" th:disabled="${product.stock <= 0 or !product.active}"
+                                        th:max="${product.sellableStock}" th:disabled="${product.sellableStock <= 0 or !product.active}"
                                         aria-label="Số lượng sản phẩm">
                                     <button type="button" data-step="1" aria-label="Tăng số lượng"
-                                        th:disabled="${product.stock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('plus')}"></i></button>
+                                        th:disabled="${product.sellableStock <= 0 or !product.active}"><i th:replace="~{fragments/layout :: icon('plus')}"></i></button>
                                 </div>
                             </div>
-                            <div class="buy-actions" th:if="${product.stock > 0 and product.active}">
+                            <div class="buy-actions" th:if="${product.sellableStock > 0 and product.active}">
                                 <button type="submit" name="buyNow" value="true" class="btn">Mua ngay</button>
                                 <button type="submit" class="btn btn-secondary">Thêm vào giỏ hàng</button>
                             </div>
-                            <button th:unless="${product.stock > 0 and product.active}" type="button" class="btn btn-block"
+                            <button th:unless="${product.sellableStock > 0 and product.active}" type="button" class="btn btn-block"
                                 disabled>Sản phẩm hiện chưa thể đặt mua</button>
                         </form>
                         <small class="muted">Giá và tình trạng được kiểm tra lại khi đặt hàng.</small>
@@ -130,7 +130,7 @@
                 </div>
             </section>
         </main>
-        <div class="sticky-buy" data-sticky-buy hidden th:if="${product.stock > 0 and product.active}">
+        <div class="sticky-buy" data-sticky-buy hidden th:if="${product.sellableStock > 0 and product.active}">
             <div class="container sticky-buy-inner">
                 <img th:src="${product.imageUrl}" alt="" width="48" height="48">
                 <strong class="sticky-buy-name" th:text="${product.name}"></strong>

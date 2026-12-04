@@ -189,6 +189,52 @@ class CoreCommerceIntegrationTests {
     }
 
     @Test
+    void sellingPcBuildDeductsLinkedComponentsAndCancellingRestoresThem() {
+        PcFixture pc = tx.execute(status -> pcBuild(5, 3, 10));
+        cart.add(auth(customer), new MockHttpSession(), pc.build().getId(), 2);
+
+        CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.COD));
+
+        // Bộ PC trừ 2, mỗi linh kiện đã liên kết cũng trừ 2
+        assertThat(products.findById(pc.build().getId()).orElseThrow().getStock()).isEqualTo(3);
+        assertThat(products.findById(pc.cpu().getId()).orElseThrow().getStock()).isEqualTo(1);
+        assertThat(products.findById(pc.ram().getId()).orElseThrow().getStock()).isEqualTo(8);
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(pc.cpu().getId()))
+                .singleElement().satisfies(m -> {
+                    assertThat(m.getDelta()).isEqualTo(-2);
+                    assertThat(m.getReference()).isEqualTo(placed.getCode());
+                });
+
+        orders.cancelByCustomer(placed.getId(), customer, "Đổi ý");
+
+        assertThat(products.findById(pc.build().getId()).orElseThrow().getStock()).isEqualTo(5);
+        assertThat(products.findById(pc.cpu().getId()).orElseThrow().getStock()).isEqualTo(3);
+        assertThat(products.findById(pc.ram().getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThat(movements.findTop100ByProductIdOrderByCreatedAtDescIdDesc(pc.cpu().getId()))
+                .extracting(m -> m.getDelta()).containsExactlyInAnyOrder(-2, 2);
+    }
+
+    @Test
+    void pcBuildCannotBeSoldBeyondItsComponentStock() {
+        PcFixture pc = tx.execute(status -> pcBuild(5, 1, 10));
+        MockHttpSession session = new MockHttpSession();
+
+        // Chỉ còn 1 CPU nên chỉ lắp được 1 bộ, dù bộ PC còn 5
+        assertThatThrownBy(() -> cart.add(auth(customer), session, pc.build().getId(), 2))
+                .isInstanceOf(BusinessException.class);
+        cart.add(auth(customer), session, pc.build().getId(), 1);
+
+        // CPU bán hết trước khi khách đặt: không đặt được, không trừ gì
+        tx.executeWithoutResult(status -> products.findById(pc.cpu().getId()).orElseThrow().setStock(0));
+        assertThatThrownBy(() -> orders.place(customer, checkout(PaymentMethod.COD)))
+                .isInstanceOf(BusinessException.class).hasMessageContaining("linh kiện");
+
+        assertThat(products.findById(pc.build().getId()).orElseThrow().getStock()).isEqualTo(5);
+        assertThat(products.findById(pc.ram().getId()).orElseThrow().getStock()).isEqualTo(10);
+        assertThat(orderRepository.findByAccountIdOrderByCreatedAtDesc(customer.getId())).isEmpty();
+    }
+
+    @Test
     void bankTransferMustBeReconciledAndOrderMustFollowItsStateMachine() {
         cart.add(auth(customer), new MockHttpSession(), product.getId(), 1);
         CustomerOrder placed = orders.place(customer, checkout(PaymentMethod.BANK_TRANSFER));
@@ -347,6 +393,24 @@ class CoreCommerceIntegrationTests {
         product.setActive(true);
         product.setImageUrl("/images/product-pc.svg");
         return products.saveAndFlush(product);
+    }
+
+    private record PcFixture(Product build, Product cpu, Product ram) {
+    }
+
+    /** Một bộ PC (loại "PC Gaming") có CPU và RAM liên kết tới sản phẩm thật của cửa hàng. */
+    private PcFixture pcBuild(int buildStock, int cpuStock, int ramStock) {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        Product cpu = product("CPU-" + suffix, "CPU kiểm thử " + suffix, cpuStock, "5000000.00");
+        Product ram = product("RAM-" + suffix, "RAM kiểm thử " + suffix, ramStock, "1500000.00");
+        Category pcCategory = new Category();
+        pcCategory.setName("PC Gaming " + suffix);
+        categories.saveAndFlush(pcCategory);
+        Product build = product("PC-" + suffix, "Bộ PC kiểm thử " + suffix, buildStock, "20000000.00");
+        build.setCategory(pcCategory);
+        build.getComponentReferences().put("cpu", new ProductComponentReference(cpu.getName(), cpu, null));
+        build.getComponentReferences().put("ram", new ProductComponentReference(ram.getName(), ram, null));
+        return new PcFixture(products.saveAndFlush(build), cpu, ram);
     }
 
     private Authentication auth(UserAccount account) {

@@ -85,12 +85,43 @@ public class OrderService {
         order.setCreatedAt(LocalDateTime.now(clock));
         order.setTotal(BigDecimal.ZERO);
 
+        // Khóa mọi sản phẩm sẽ bị trừ tồn: sản phẩm trong giỏ và linh kiện của các bộ PC.
+        // Khóa theo thứ tự id để hai đơn chạy cùng lúc không chờ nhau vòng tròn (deadlock).
+        Map<Long, Product> locked = new HashMap<>();
+        SortedSet<Long> ids = new TreeSet<>();
         for (CartItem line : lines) {
-            Product p = products.lockById(line.getProduct().getId()).orElseThrow(NotFoundException::new);
-            em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
+            ids.add(line.getProduct().getId());
+            line.getProduct().getComponentsPerUnit().keySet().forEach(part -> ids.add(part.getId()));
+        }
+        ids.forEach(id -> lock(id, locked));
+
+        // Kiểm tra trước khi trừ: từng dòng đủ hàng, rồi tổng nhu cầu mỗi sản phẩm (kể cả phần dùng để lắp PC) không vượt tồn.
+        Map<Long, Integer> needed = new HashMap<>();
+        Map<Long, String> neededBy = new HashMap<>();   // linh kiện -> tên bộ PC cần nó, để báo lỗi rõ
+        for (CartItem line : lines) {
+            Product p = lock(line.getProduct().getId(), locked);
             if (!p.isActive() || line.getQuantity() < 1 || p.getStock() < line.getQuantity()) {
                 throw new BusinessException("Tồn kho của " + p.getName() + " đã thay đổi. Vui lòng cập nhật giỏ hàng.");
             }
+            needed.merge(p.getId(), line.getQuantity(), Integer::sum);
+            for (Map.Entry<Product, Integer> part : p.getComponentsPerUnit().entrySet()) {
+                Product component = lock(part.getKey().getId(), locked);
+                needed.merge(component.getId(), Math.multiplyExact(part.getValue(), line.getQuantity()), Math::addExact);
+                neededBy.putIfAbsent(component.getId(), p.getName());
+            }
+        }
+        for (Map.Entry<Long, Integer> need : needed.entrySet()) {
+            Product p = locked.get(need.getKey());
+            if (p.getStock() < need.getValue()) {
+                String build = neededBy.get(p.getId());
+                throw new BusinessException(build == null
+                        ? "Tồn kho của " + p.getName() + " đã thay đổi. Vui lòng cập nhật giỏ hàng."
+                        : "Không đủ linh kiện " + p.getName() + " để lắp " + build + ". Vui lòng giảm số lượng hoặc chọn sản phẩm khác.");
+            }
+        }
+
+        for (CartItem line : lines) {
+            Product p = locked.get(line.getProduct().getId());
 
             OrderItem item = new OrderItem();
             item.setOrder(order);
@@ -105,6 +136,15 @@ public class OrderService {
             order.setTotal(order.getTotal().add(item.getLineTotal()));
             p.setStock(p.getStock() - line.getQuantity());
             movement(p, -line.getQuantity(), order.getCode(), "Đặt hàng", account.getUsername());
+
+            // Bộ PC: trừ luôn tồn các linh kiện đã liên kết và ghi lại để hủy đơn hoàn đúng số này
+            for (Map.Entry<Product, Integer> part : p.getComponentsPerUnit().entrySet()) {
+                Product component = locked.get(part.getKey().getId());
+                int used = part.getValue() * line.getQuantity();
+                component.setStock(component.getStock() - used);
+                movement(component, -used, order.getCode(), "Lắp vào bộ PC " + p.getCode(), account.getUsername());
+                item.getComponents().merge(component, used, Integer::sum);
+            }
         }
 
         event(order, account.getUsername(), "Khách hàng tạo đơn");
@@ -226,13 +266,26 @@ public class OrderService {
         }
 
         if (!order.isStockRestored()) {
+            // Khóa theo thứ tự id cả sản phẩm của đơn lẫn linh kiện đã trừ cho bộ PC
+            Map<Long, Product> locked = new HashMap<>();
+            SortedSet<Long> ids = new TreeSet<>();
+            for (OrderItem line : order.getItems()) {
+                ids.add(line.getProduct().getId());
+                line.getComponents().keySet().forEach(part -> ids.add(part.getId()));
+            }
+            ids.forEach(id -> lock(id, locked));
+
             List<OrderItem> lines = new ArrayList<>(order.getItems());
             lines.sort(Comparator.comparing(i -> i.getProduct().getId()));
             for (OrderItem line : lines) {
-                Product p = products.lockById(line.getProduct().getId()).orElseThrow(NotFoundException::new);
-                em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
+                Product p = locked.get(line.getProduct().getId());
                 p.setStock(Math.addExact(p.getStock(), line.getQuantity()));
                 movement(p, line.getQuantity(), order.getCode(), "Hoàn tồn khi hủy đơn", actor);
+                for (Map.Entry<Product, Integer> part : line.getComponents().entrySet()) {
+                    Product component = locked.get(part.getKey().getId());
+                    component.setStock(Math.addExact(component.getStock(), part.getValue()));
+                    movement(component, part.getValue(), order.getCode(), "Hoàn linh kiện khi hủy bộ PC " + p.getCode(), actor);
+                }
             }
             order.setStockRestored(true);
         }
@@ -242,6 +295,15 @@ public class OrderService {
             order.setPaymentStatus(PaymentStatus.REFUND_PENDING);
         }
         event(order, actor, reason);
+    }
+
+    /** Khóa ghi một sản phẩm (đọc lại từ DB) và nhớ lại, để mỗi sản phẩm chỉ khóa một lần trong giao dịch. */
+    private Product lock(Long id, Map<Long, Product> locked) {
+        return locked.computeIfAbsent(id, key -> {
+            Product p = products.lockById(key).orElseThrow(NotFoundException::new);
+            em.refresh(p, LockModeType.PESSIMISTIC_WRITE);
+            return p;
+        });
     }
 
     private void expect(CustomerOrder order, OrderStatus expected) {

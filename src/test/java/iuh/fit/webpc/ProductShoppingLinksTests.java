@@ -117,6 +117,9 @@ class ProductShoppingLinksTests {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(form).contains("name=\"componentProductCodes[cpu]\"",
                 "name=\"componentManufacturerUrls[cpu]\"", "name=\"manufacturerUrl\"");
+        // Cửa sổ chọn linh kiện có sẵn danh sách sản phẩm đúng loại (CPU đang bán) để chọn thay vì gõ mã
+        assertThat(form).contains("data-component-picker", "data-pick-component", "data-component=\"cpu\"",
+                "data-code=\"CPU-AMD-R5-7600X\"");
     }
 
     private Product build(String code, String cpu) {
